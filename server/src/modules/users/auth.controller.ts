@@ -20,9 +20,10 @@ const SERVICE_ERRORS: Record<string, { status: number; message: string }> = {
   EMAIL_TAKEN:              { status: 409, message: "An account with this email already exists" },
   INVALID_INVITE_CODE:      { status: 400, message: "Invalid invite code — no matching organization found" },
   INVALID_CREDENTIALS:      { status: 401, message: "Invalid email or password" },
-   INVALID_REFRESH_TOKEN:    { status: 401, message: "Invalid or expired refresh token" },
+  INVALID_REFRESH_TOKEN:    { status: 401, message: "Invalid or expired refresh token" },
   ORG_NOT_FOUND:            { status: 500, message: "Associated organization not found" },
   INVALID_OR_EXPIRED_TOKEN: { status: 400, message: "This reset link is invalid or has expired" },
+  EMAIL_SEND_FAILED:        { status: 502, message: "We couldn't send the reset email right now. Please try again in a few minutes." },
 };
 
 function handleError(err: unknown, res: Response): void {
@@ -37,7 +38,6 @@ function handleError(err: unknown, res: Response): void {
 
 
 // ─── POST /auth/register/individual ──────────────────────────────────────────
-// Body: { name, email, password }
 
 export async function registerIndividualHandler(req: Request, res: Response): Promise<void> {
   const { name, email, password } = req.body;
@@ -49,7 +49,6 @@ export async function registerIndividualHandler(req: Request, res: Response): Pr
 
   try {
     const result = await registerIndividual({ name, email, password });
-    
     const response = setRefreshTokenCookie(res, result);
     res.status(201).json({ success: true, data: response });
   } catch (err) {
@@ -58,7 +57,6 @@ export async function registerIndividualHandler(req: Request, res: Response): Pr
 }
 
 // ─── POST /auth/register/create-org ──────────────────────────────────────────
-// Body: { name, email, password, orgName }
 
 export async function registerCreateOrgHandler(req: Request, res: Response): Promise<void> {
   const { name, email, password, orgName } = req.body;
@@ -81,7 +79,6 @@ export async function registerCreateOrgHandler(req: Request, res: Response): Pro
 }
 
 // ─── POST /auth/register/join-org ─────────────────────────────────────────────
-// Body: { name, email, password, inviteCode }
 
 export async function registerJoinOrgHandler(req: Request, res: Response): Promise<void> {
   const { name, email, password, inviteCode } = req.body;
@@ -104,8 +101,6 @@ export async function registerJoinOrgHandler(req: Request, res: Response): Promi
 }
 
 // ─── POST /auth/login ─────────────────────────────────────────────────────────
-// Body: { email, password }
-// Works for all roles — OWNER, ADMIN, MEMBER
 
 export async function loginHandler(req: Request, res: Response): Promise<void> {
   const { email, password } = req.body;
@@ -117,9 +112,7 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
 
   try {
     const result = await login({ email, password });
-    
     const response = setRefreshTokenCookie(res, result);
-    
     res.status(200).json({ success: true, data: response });
   } catch (err) {
     handleError(err, res);
@@ -127,7 +120,6 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
 }
 
 // ─── POST /auth/forgot-password ───────────────────────────────────────────────
-// Body: { email }
 
 export async function forgotPasswordHandler(req: Request, res: Response): Promise<void> {
   const { email } = req.body;
@@ -139,7 +131,10 @@ export async function forgotPasswordHandler(req: Request, res: Response): Promis
 
   try {
     await forgotPassword({ email });
-    // Always 200 — never reveal whether the email exists
+    // Always 200 here — this line only runs when nothing threw, i.e. either
+    // the account doesn't exist (silent by design) or the email genuinely
+    // sent. A real send failure throws EMAIL_SEND_FAILED above and is
+    // caught below instead of reaching this response.
     res.status(200).json({
       success: true,
       message: "If an account with that email exists, a reset link has been sent",
@@ -150,7 +145,6 @@ export async function forgotPasswordHandler(req: Request, res: Response): Promis
 }
 
 // ─── POST /auth/reset-password ────────────────────────────────────────────────
-// Body: { token, newPassword }
 
 export async function resetPasswordHandler(req: Request, res: Response): Promise<void> {
   const { token, newPassword } = req.body;
@@ -174,21 +168,17 @@ export async function resetPasswordHandler(req: Request, res: Response): Promise
 }
 
 // ─── GET /auth/me ─────────────────────────────────────────────────────────────
-// Protected — returns the decoded JWT payload (set by requireAuth middleware)
 
 export async function getMeHandler(req: Request, res: Response): Promise<void> {
   res.status(200).json({ success: true, data: req.user });
 }
 
-
 // ─── POST /auth/refresh ───────────────────────────────────────────────────────
-// Reads refresh token from HttpOnly cookie and rotates it.
 
 export async function refreshHandler(
   req: Request,
   res: Response
 ): Promise<void> {
-  
   const refreshToken = req.cookies?.refreshToken;
 
   if (!refreshToken) {
@@ -201,11 +191,8 @@ export async function refreshHandler(
 
   try {
     const result = await refreshSession(refreshToken);
-
-    // Replace the old refresh token with the newly rotated one
     const response = setRefreshTokenCookie(res, result);
 
-    // Never send the refresh token in the response body
     res.status(200).json({
       success: true,
       data: response,
@@ -215,9 +202,7 @@ export async function refreshHandler(
   }
 }
 
-
 // ─── POST /auth/logout ────────────────────────────────────────────────────────
-// Revokes the current refresh session and clears the refresh cookie.
 
 export async function logoutHandler(
   req: Request,
@@ -230,25 +215,13 @@ export async function logoutHandler(
      await logout(refreshToken);
     } catch (err) {
       console.error("[logoutHandler]", err);
-      // Continue anyway to clear the cookie
     }
   }
 
-  // const isProduction = process.env.NODE_ENV === "production";
-
-  // local development
-  // res.clearCookie("refreshToken", {
-  //   httpOnly: true,
-  //   secure: false,      // localhost is not HTTPS
-  //   sameSite: "lax",    // allows same-site cookies
-  //   path: "/",
-  // });
-
-  // production cross-site
   res.clearCookie("refreshToken", {
     httpOnly: true,
-    secure: true,       // required for sameSite=none
-    sameSite: "none",   // required for cross-site cookies
+    secure: true,
+    sameSite: "none",
     path: "/",
   });
 
@@ -258,28 +231,13 @@ export async function logoutHandler(
   });
 }
 
-
 //─── Set Refresh Token Cookie ────────────────────────────────────────────────
-// development local 
-// const setRefreshTokenCookie = (res: Response, data: any) => {
-//   res.cookie("refreshToken", data.refreshToken, {
-//     httpOnly: true,
-//     secure: false,      // localhost isn't HTTPS
-//     sameSite: "lax",    // works for localhost
-//     maxAge: REFRESH_MAX_AGE,
-//     path: "/",
-//   });
 
-//   const { refreshToken, ...response } = data;
-//   return response;
-// };
-
-// production cross-site
 const setRefreshTokenCookie = (res: Response, data: any) => {
   res.cookie("refreshToken", data.refreshToken, {
     httpOnly: true,
-    secure: true,       // REQUIRED for SameSite=None
-    sameSite: "none",   // REQUIRED for cross-site cookies
+    secure: true,
+    sameSite: "none",
     maxAge: REFRESH_MAX_AGE,
     path: "/",
   });

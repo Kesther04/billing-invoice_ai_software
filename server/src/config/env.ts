@@ -15,6 +15,15 @@ const envSchema = z.object({
   // OPENAI_API_KEY: z.string().optional(),
   // OPENAI_MODEL:   z.string().default("gpt-4o-mini"),
 
+  // SMTP (password reset emails) — required so a missing/misspelled var
+  // fails loudly at boot instead of silently breaking mail delivery later.
+  SMTP_HOST:   z.string().min(1, "SMTP_HOST is required"),
+  SMTP_PORT:   z.string().default("587"),
+  SMTP_SECURE: z.string().default("false"),
+  SMTP_USER:   z.string().min(1, "SMTP_USER is required"),
+  SMTP_PASS:   z.string().min(1, "SMTP_PASS is required"),
+  SMTP_FROM:   z.string().email("SMTP_FROM must be a valid email address"),
+
   // Optional
   FRONTEND_URL: z.string().default("https://traqbill.vercel.app").describe("The URL of the frontend application, used for CORS and reset links"),
 });
@@ -22,7 +31,7 @@ const envSchema = z.object({
 function loadEnv() {
   // We use process.env directly here
   const result = envSchema.safeParse(process.env);
-  
+
   if (!result.success) {
     console.error("❌  Invalid environment variables:");
     result.error.issues.forEach((e) => {

@@ -16,13 +16,20 @@ export const ResetPassword: React.FC = () => {
   const { resetPassword, isLoading, error } = useResetPassword();
   const urlParams = new URLSearchParams(window.location.search);
   const urlToken = urlParams.get("token");
-  const [form,setForm] = useState({ token: urlToken || "", newPassword: "" });
+  const [form, setForm] = useState({ token: urlToken || "", newPassword: "" });
   const { token, newPassword } = form;
+  const missingToken = !token;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await resetPassword(token, newPassword);
+    if (missingToken) return;
+    try {
+      await resetPassword(token, newPassword);
+    } catch {
+      // `error` is already set by the hook — nothing further to do here.
+    }
   };
-  
+
   return (
     <div
       className={`min-h-screen flex items-center justify-center ${t.bg(dark)} px-4`}
@@ -41,53 +48,52 @@ export const ResetPassword: React.FC = () => {
               transition={{ duration: 0.3 }}
             >
               {/* Header */}
-                <div className="mb-6">
-                    <div
-                    className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 ring-1 mb-3 ${
-                        dark
-                        ? "bg-emerald-600/15 ring-emerald-500/20 text-emerald-400"
-                        : "bg-emerald-50 ring-emerald-200 text-emerald-700"
-                    }`}
-                    >
-                    <User className="h-4 w-4" />
-                    <span className="text-xs font-medium">Reset</span>
-                    </div>
-                    <h1 className={`text-2xl font-bold mb-1 ${t.text(dark)}`}>
-                    Reset Password
-                    </h1>
-                    <p className={`text-sm ${t.textSub(dark)}`}>
-                    Enter your token and new password to reset your account.
-                    </p>
+              <div className="mb-6">
+                <div
+                  className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 ring-1 mb-3 ${
+                    dark
+                      ? "bg-emerald-600/15 ring-emerald-500/20 text-emerald-400"
+                      : "bg-emerald-50 ring-emerald-200 text-emerald-700"
+                  }`}
+                >
+                  <User className="h-4 w-4" />
+                  <span className="text-xs font-medium">Reset</span>
                 </div>
+                <h1 className={`text-2xl font-bold mb-1 ${t.text(dark)}`}>
+                  Reset Password
+                </h1>
+                <p className={`text-sm ${t.textSub(dark)}`}>
+                  Enter your new password below.
+                </p>
+              </div>
+
+              {missingToken && (
+                <p className={`text-sm mb-4 ${t.textDanger(dark)}`}>
+                  This reset link looks incomplete or has already been used.
+                  Please request a new one from the forgot-password page.
+                </p>
+              )}
 
               <form className="space-y-4" onSubmit={handleSubmit}>
-                <>
-                    {/* Error message */}
-                    {error && (
-                      <p className={`text-sm ${t.textDanger(dark)}`}>
-                        {error}
-                      </p>
-                    )}
-                  {/* <Input
-                    label="Token"
-                    type="text"
-                    value={token}
-                    onChange={(e) => setForm({...form, token: e.target.value})}
-                    placeholder="Enter your token"
-                    dark={dark}
-                  /> */}
-                  <Input
-                    label="Enter New Password"
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setForm({...form, newPassword: e.target.value})}
-                    placeholder="••••••••"
-                    dark={dark}
-                  />
-                  
-                </>
+                {error && (
+                  <p className={`text-sm ${t.textDanger(dark)}`}>
+                    {error}
+                  </p>
+                )}
+                <Input
+                  label="Enter New Password"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
+                  placeholder="••••••••"
+                  dark={dark}
+                />
 
-                <SoftButton type="submit" className="w-full !mt-6">
+                <SoftButton
+                  type="submit"
+                  className="w-full !mt-6"
+                  disabled={isLoading || missingToken}
+                >
                   <User className="h-4 w-4 mr-2 inline" />
                   {isLoading ? "Resetting password..." : "Reset Password"}
                 </SoftButton>

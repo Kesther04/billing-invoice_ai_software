@@ -51,22 +51,32 @@ const SALT_ROUNDS        = 12;
 const RESET_EXPIRY_MS    = 60 * 60 * 1000; // 1 hour
 
 // ─── Mailer setup ─────────────────────────────────────────────────────────────
+// Reads from the validated `env` object (not raw process.env) so a missing
+// or misspelled SMTP var fails the server at boot, not silently at send time.
 
 const mailer = nodemailer.createTransport({
-  host:   process.env.SMTP_HOST,
-  port:   Number(process.env.SMTP_PORT ?? 587),
-  secure: process.env.SMTP_SECURE === "true",
+  host:   env.SMTP_HOST,
+  port:   Number(env.SMTP_PORT),
+  secure: env.SMTP_SECURE === "true",
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    user: env.SMTP_USER,
+    pass: env.SMTP_PASS,
   },
 });
+
+// Verify the SMTP connection once at startup so a bad host/credentials shows
+// up immediately in your deploy logs, instead of only on someone's first
+// password-reset attempt in production.
+mailer.verify().then(
+  () => console.log("[mailer] SMTP connection verified — ready to send"),
+  (err) => console.error("[mailer] SMTP verification failed — reset emails will NOT send:", err)
+);
 
 async function sendResetEmail(toEmail: string, token: string): Promise<void> {
   const url = `${env.FRONTEND_URL.replace(/\/+$/, "")}/auth/reset-password?token=${token}`;
 
   await mailer.sendMail({
-    from:    `"TraqBill" <${process.env.SMTP_FROM ?? process.env.SMTP_USER}>`,
+    from:    `"TraqBill" <${env.SMTP_FROM}>`,
     to:      toEmail,
     subject: "Reset your TraqBill password",
     html: `
@@ -136,25 +146,20 @@ function generateInviteCode(): string {
 // ─── Register: Individual ─────────────────────────────────────────────────────
 
 export async function registerIndividual(dto: RegisterIndividualDto): Promise<AuthResponse> {
-  // 1. Guard: email already in use (user table)
   const existingUser = await findUserByEmail(dto.email);
   if (existingUser) throw new Error("EMAIL_TAKEN");
 
-  // 2. Guard: email already used as an org email
   const existingOrg = await findOrgByEmail(dto.email);
   if (existingOrg) throw new Error("EMAIL_TAKEN");
 
-  // 3. Hash
   const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
 
-  // 4. Persist (transaction: org + user)
   const { user, org } = await createIndividualWithOrg({
     userName:     dto.name,
     email:        dto.email,
     passwordHash,
   });
 
-  // 5. Issue tokens
   const tokens = await issueSession(
     buildPayload(user.id, user.email, user.role, org.id, org.type)
   );
@@ -165,20 +170,16 @@ export async function registerIndividual(dto: RegisterIndividualDto): Promise<Au
 // ─── Register: Create Organisation ───────────────────────────────────────────
 
 export async function registerCreateOrg(dto: RegisterCreateOrgDto): Promise<AuthResponse> {
-  // 1. Guard: duplicate email
   const existingUser = await findUserByEmail(dto.email);
   if (existingUser) throw new Error("EMAIL_TAKEN");
 
   const existingOrg = await findOrgByEmail(dto.email);
   if (existingOrg) throw new Error("EMAIL_TAKEN");
 
-  // 2. Hash
   const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
 
-  // 3. Generate a unique invite code for the new org
   const inviteCode = generateInviteCode();
 
-  // 4. Persist (transaction: org + user)
   const { user, org } = await createOrgWithAdmin({
     userName:     dto.name,
     email:        dto.email,
@@ -187,7 +188,6 @@ export async function registerCreateOrg(dto: RegisterCreateOrgDto): Promise<Auth
     inviteCode,
   });
 
-  // 5. Issue tokens
   const tokens = await issueSession(
     buildPayload(user.id, user.email, user.role, org.id, org.type)
   );
@@ -198,21 +198,16 @@ export async function registerCreateOrg(dto: RegisterCreateOrgDto): Promise<Auth
 // ─── Register: Join Organisation ─────────────────────────────────────────────
 
 export async function registerJoinOrg(dto: RegisterJoinOrgDto): Promise<AuthResponse> {
-  // 1. Guard: duplicate email
   const existingUser = await findUserByEmail(dto.email);
   if (existingUser) throw new Error("EMAIL_TAKEN");
 
-  // 2. Resolve invite code → org
   const org = await findOrgByInviteCode(dto.inviteCode);
   if (!org) throw new Error("INVALID_INVITE_CODE");
 
-  // 3. Only ORGANIZATION type orgs accept members
   if (org.type !== "ORGANIZATION") throw new Error("INVALID_INVITE_CODE");
 
-  // 4. Hash
   const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
 
-  // 5. Persist member user
   const user = await createMemberInOrg({
     userName:       dto.name,
     email:          dto.email,
@@ -220,7 +215,6 @@ export async function registerJoinOrg(dto: RegisterJoinOrgDto): Promise<AuthResp
     organizationId: org.id,
   });
 
-  // 6. Issue tokens
   const tokens = await issueSession(
     buildPayload(user.id, user.email, user.role, org.id, org.type)
   );
@@ -231,20 +225,16 @@ export async function registerJoinOrg(dto: RegisterJoinOrgDto): Promise<AuthResp
 // ─── Login (unified — all roles) ─────────────────────────────────────────────
 
 export async function login(dto: LoginDto): Promise<AuthResponse> {
-  // 1. Find user by email
   const user = await findUserByEmail(dto.email);
   if (!user) throw new Error("INVALID_CREDENTIALS");
 
-  // 2. Verify password against stored hash
   const valid = await bcrypt.compare(dto.password, user.password);
   if (!valid) throw new Error("INVALID_CREDENTIALS");
 
-  // 3. Load the user's organisation (always present due to schema constraint)
   const { findOrgById } = await import("./user.repository");
   const org = await findOrgById(user.organizationId);
   if (!org) throw new Error("ORG_NOT_FOUND"); // should never happen with cascade
 
-  // 4. Issue tokens
   const tokens = await issueSession(
     buildPayload(user.id, user.email, user.role, org.id, org.type)
   );
@@ -255,7 +245,9 @@ export async function login(dto: LoginDto): Promise<AuthResponse> {
 // ─── Forgot Password ──────────────────────────────────────────────────────────
 
 export async function forgotPassword(dto: ForgotPasswordDto): Promise<void> {
-  // Always return silently — prevents user enumeration attacks
+  // Intentionally silent when the account doesn't exist — this is the ONLY
+  // branch allowed to return quietly, and it exists purely to prevent
+  // email-enumeration. Everything past this point either succeeds or throws.
   const user = await findUserByEmail(dto.email);
   if (!user) return;
 
@@ -269,35 +261,36 @@ export async function forgotPassword(dto: ForgotPasswordDto): Promise<void> {
     expiresAt,
   });
 
-  // Non-blocking — email failure must not affect the HTTP response
-  sendResetEmail(user.email, rawToken).catch((err) =>
-    console.error("[auth.service] Reset email failed:", err)
-  );
+  // Awaited on purpose. A broken SMTP connection fails identically for
+  // every request that reaches this line, so surfacing it doesn't leak
+  // anything about this specific email — it just tells the caller (and
+  // your logs) that mail delivery is actually broken, instead of the
+  // request quietly "succeeding" while nothing gets sent.
+  try {
+    await sendResetEmail(user.email, rawToken);
+  } catch (err) {
+    console.error("[auth.service] Reset email failed to send:", err);
+    throw new Error("EMAIL_SEND_FAILED");
+  }
 }
 
 // ─── Reset Password ───────────────────────────────────────────────────────────
 
 export async function resetPassword(dto: ResetPasswordDto): Promise<void> {
-  // 1. Validate token (not used, not expired)
   const record = await findValidResetToken(dto.token);
   if (!record) throw new Error("INVALID_OR_EXPIRED_TOKEN");
 
-  // 2. Hash the new password
   const passwordHash = await bcrypt.hash(dto.newPassword, SALT_ROUNDS);
 
-  // 3. Persist new password and consume token (both must succeed)
   await updateUserPassword(record.userId, passwordHash);
   await markResetTokenUsed(record.id);
 }
 
 export async function refreshSession(refreshToken: string) {
-  // Verify JWT signature and expiry
   const payload = verifyRefreshToken(refreshToken);
 
-  // Hash incoming refresh token
   const tokenHash = hashToken(refreshToken);
 
-  // Find matching session
   const session = await findUserSessionByTokenHash(tokenHash);
 
   if (
@@ -308,7 +301,6 @@ export async function refreshSession(refreshToken: string) {
     throw new Error("INVALID_REFRESH_TOKEN");
   }
 
-  // Load user
   const { findUserById, findOrgById } = await import("./user.repository");
 
   const user = await findUserById(session.userId);
@@ -316,13 +308,11 @@ export async function refreshSession(refreshToken: string) {
     throw new Error("INVALID_REFRESH_TOKEN");
   }
 
-  // Load organisation
   const org = await findOrgById(user.organizationId);
   if (!org) {
     throw new Error("ORG_NOT_FOUND");
   }
 
-  // Generate new tokens
   const newAccessToken = signAccessToken(
     buildPayload(user.id, user.email, user.role, org.id, org.type)
   );
@@ -331,7 +321,6 @@ export async function refreshSession(refreshToken: string) {
     buildPayload(user.id, user.email, user.role, org.id, org.type)
   );
 
-  // Rotate refresh token
   await updateUserSession(session.id, {
     tokenHash: hashToken(newRefreshToken),
     lastUsedAt: new Date(),
@@ -345,7 +334,6 @@ export async function refreshSession(refreshToken: string) {
     refreshToken: newRefreshToken,
   };
 }
-
 
 // ─── Logout ───────────────────────────────────────────────────────────────────
 export async function logout(refreshToken: string) {

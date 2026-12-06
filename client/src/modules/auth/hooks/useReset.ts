@@ -6,17 +6,19 @@ export const useForgetPassword = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const forgotPassword = async (email: string) => {
+  const forgotPassword = async (email: string): Promise<string> => {
     setIsLoading(true);
     setError(null);
     try {
+      // Backend responds with a flat { success, message } — no `data` wrapper.
       const result = await authService.forgotPassword(email);
-      // Save token to localStorage, redirect user, etc.
-      console.log("Password reset email sent, redirecting...");
-      return result.data.message; // Return the success message instead of navigating
-    
+      return result.message;
     } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to send password reset email");
+      const message = err.response?.data?.message || "Failed to send password reset email. Please try again.";
+      setError(message);
+      // Rethrow so the caller actually knows this failed, instead of the
+      // page silently moving on to the "check your inbox" screen.
+      throw err;
     } finally {
       setIsLoading(false);
     }
@@ -26,25 +28,25 @@ export const useForgetPassword = () => {
 };
 
 export const useResetPassword = () => {
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const resetPassword = async (token: string, newPassword: string) => {
     setIsLoading(true);
     setError(null);
     try {
       const result = await authService.resetPassword(token, newPassword);
-      
-      console.log(`${result.message}, redirecting to login...`);
-      return navigate("/auth/login"); // Redirect to login after successful password reset
-    
+      navigate("/auth/login"); // Redirect to login after successful password reset
+      return result;
     } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to reset password");
+      const message = err.response?.data?.message || "Failed to reset password. Please try again.";
+      setError(message);
+      throw err;
     } finally {
       setIsLoading(false);
     }
   };
 
   return { resetPassword, isLoading, error };
-}
+};

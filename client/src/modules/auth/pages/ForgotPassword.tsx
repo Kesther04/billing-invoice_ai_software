@@ -63,13 +63,19 @@ function FormStep({
 }) {
   const [email, setEmail] = useState("");
   const { forgotPassword, isLoading, error } = useForgetPassword();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await forgotPassword(email).then((message) => {
-      console.log(message);
+    try {
+      await forgotPassword(email);
+      // Only reached if the request actually succeeded.
       onSuccess(email);
-    });
-  }
+    } catch {
+      // `error` is already set by the hook — stay on the form so the
+      // person actually sees it, instead of advancing regardless.
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
