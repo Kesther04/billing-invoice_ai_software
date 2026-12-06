@@ -129,6 +129,10 @@ model Invoice {
 
   notes          String?
 
+  // Logo/color/template snapshot used to render & PDF this invoice —
+  // stored per-invoice so a later brand change doesn't repaint old invoices.
+  brand          Json?
+
   // AI metadata — present only when source = ai
   aiPrompt       String?       // the prompt that produced this invoice
   aiConfidence   Float?        // parser confidence score (future use)

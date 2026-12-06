@@ -16,6 +16,13 @@ export interface LineItemInput {
   total:       number;
 }
 
+/* ── Mirrors the frontend InvoiceBrand interface ─────────────────────────────── */
+export interface InvoiceBrand {
+  logoUrl?:  string;
+  color?:    string;
+  template?: "classic" | "modern" | "minimal";
+}
+
 /* ── What the client sends when creating/updating an invoice ────────────────── */
 export interface CreateInvoiceBody {
   invoiceNumber?:  string;
@@ -32,6 +39,7 @@ export interface CreateInvoiceBody {
   total:           number;
   currency?:       string;
   notes?:          string;
+  brand?:          InvoiceBrand;
   // AI metadata — only present when source = ai
   source?:         "manual" | "ai";
   aiPrompt?:       string;
@@ -60,6 +68,7 @@ export interface InvoiceDTO {
   total:          number;
   currency:       string;
   notes?:         string;
+  brand?:         InvoiceBrand;
   clientId?:      string;
   createdAt:      string;
   updatedAt:      string;

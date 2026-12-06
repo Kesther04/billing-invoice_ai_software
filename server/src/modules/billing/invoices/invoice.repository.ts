@@ -23,6 +23,7 @@ function toDTO(invoice: {
   total: number;
   currency: string;
   notes: string | null;
+  brand: unknown;
   clientId: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -56,6 +57,7 @@ function toDTO(invoice: {
     total:          invoice.total,
     currency:       invoice.currency,
     notes:          invoice.notes ?? undefined,
+    brand:          (invoice.brand as InvoiceDTO["brand"]) ?? undefined,
     clientId:       invoice.clientId ?? undefined,
     createdAt:      invoice.createdAt.toISOString(),
     updatedAt:      invoice.updatedAt.toISOString(),
@@ -94,6 +96,7 @@ export async function createInvoice(
       total:          body.total,
       currency:       body.currency ?? "USD",
       notes:          body.notes,
+      brand:          body.brand as object | undefined,
       aiPrompt:       body.aiPrompt,
       aiConfidence:   body.aiConfidence,
 
@@ -178,6 +181,10 @@ export async function updateInvoice(
       ...(body.total         !== undefined ? { total:          body.total }          : {}),
       ...(body.currency      ? { currency:        body.currency }         : {}),
       ...(body.notes         !== undefined ? { notes:          body.notes }          : {}),
+      // Brand is replaced wholesale, same as from/to — the frontend always
+      // sends the full current brand object, so a dropped key (e.g. a
+      // removed logo) is a real removal, not a partial patch.
+      ...(body.brand         !== undefined ? { brand:          body.brand as object } : {}),
       ...(body.clientId      ? { client: { connect: { id: body.clientId } } }       : {}),
       // Replace all line items on update
       ...(body.lineItems ? {

@@ -146,6 +146,7 @@ export const InvoiceScalarFieldEnum = {
   total: 'total',
   currency: 'currency',
   notes: 'notes',
+  brand: 'brand',
   aiPrompt: 'aiPrompt',
   aiConfidence: 'aiConfidence',
   promptRunId: 'promptRunId',

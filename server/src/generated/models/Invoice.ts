@@ -108,6 +108,7 @@ export type InvoiceCountAggregateOutputType = {
   total: number
   currency: number
   notes: number
+  brand: number
   aiPrompt: number
   aiConfidence: number
   promptRunId: number
@@ -202,6 +203,7 @@ export type InvoiceCountAggregateInputType = {
   total?: true
   currency?: true
   notes?: true
+  brand?: true
   aiPrompt?: true
   aiConfidence?: true
   promptRunId?: true
@@ -315,6 +317,7 @@ export type InvoiceGroupByOutputType = {
   total: number
   currency: string
   notes: string | null
+  brand: runtime.JsonValue | null
   aiPrompt: string | null
   aiConfidence: number | null
   promptRunId: string | null
@@ -364,6 +367,7 @@ export type InvoiceWhereInput = {
   total?: Prisma.FloatFilter<"Invoice"> | number
   currency?: Prisma.StringFilter<"Invoice"> | string
   notes?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  brand?: Prisma.JsonNullableFilter<"Invoice">
   aiPrompt?: Prisma.StringNullableFilter<"Invoice"> | string | null
   aiConfidence?: Prisma.FloatNullableFilter<"Invoice"> | number | null
   promptRunId?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -395,6 +399,7 @@ export type InvoiceOrderByWithRelationInput = {
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  brand?: Prisma.SortOrderInput | Prisma.SortOrder
   aiPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   aiConfidence?: Prisma.SortOrderInput | Prisma.SortOrder
   promptRunId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -429,6 +434,7 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   total?: Prisma.FloatFilter<"Invoice"> | number
   currency?: Prisma.StringFilter<"Invoice"> | string
   notes?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  brand?: Prisma.JsonNullableFilter<"Invoice">
   aiPrompt?: Prisma.StringNullableFilter<"Invoice"> | string | null
   aiConfidence?: Prisma.FloatNullableFilter<"Invoice"> | number | null
   promptRunId?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -460,6 +466,7 @@ export type InvoiceOrderByWithAggregationInput = {
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  brand?: Prisma.SortOrderInput | Prisma.SortOrder
   aiPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   aiConfidence?: Prisma.SortOrderInput | Prisma.SortOrder
   promptRunId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -494,6 +501,7 @@ export type InvoiceScalarWhereWithAggregatesInput = {
   total?: Prisma.FloatWithAggregatesFilter<"Invoice"> | number
   currency?: Prisma.StringWithAggregatesFilter<"Invoice"> | string
   notes?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
+  brand?: Prisma.JsonNullableWithAggregatesFilter<"Invoice">
   aiPrompt?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   aiConfidence?: Prisma.FloatNullableWithAggregatesFilter<"Invoice"> | number | null
   promptRunId?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
@@ -520,6 +528,7 @@ export type InvoiceCreateInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   createdAt?: Date | string
@@ -547,6 +556,7 @@ export type InvoiceUncheckedCreateInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -574,6 +584,7 @@ export type InvoiceUpdateInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -601,6 +612,7 @@ export type InvoiceUncheckedUpdateInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -628,6 +640,7 @@ export type InvoiceCreateManyInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -654,6 +667,7 @@ export type InvoiceUpdateManyMutationInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -676,6 +690,7 @@ export type InvoiceUncheckedUpdateManyInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -712,6 +727,7 @@ export type InvoiceCountOrderByAggregateInput = {
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  brand?: Prisma.SortOrder
   aiPrompt?: Prisma.SortOrder
   aiConfidence?: Prisma.SortOrder
   promptRunId?: Prisma.SortOrder
@@ -1015,6 +1031,7 @@ export type InvoiceCreateWithoutOrganizationInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   createdAt?: Date | string
@@ -1041,6 +1058,7 @@ export type InvoiceUncheckedCreateWithoutOrganizationInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -1096,6 +1114,7 @@ export type InvoiceScalarWhereInput = {
   total?: Prisma.FloatFilter<"Invoice"> | number
   currency?: Prisma.StringFilter<"Invoice"> | string
   notes?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  brand?: Prisma.JsonNullableFilter<"Invoice">
   aiPrompt?: Prisma.StringNullableFilter<"Invoice"> | string | null
   aiConfidence?: Prisma.FloatNullableFilter<"Invoice"> | number | null
   promptRunId?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -1122,6 +1141,7 @@ export type InvoiceCreateWithoutCreatedByInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   createdAt?: Date | string
@@ -1148,6 +1168,7 @@ export type InvoiceUncheckedCreateWithoutCreatedByInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -1200,6 +1221,7 @@ export type InvoiceCreateWithoutClientInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   createdAt?: Date | string
@@ -1226,6 +1248,7 @@ export type InvoiceUncheckedCreateWithoutClientInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -1278,6 +1301,7 @@ export type InvoiceCreateWithoutLineItemsInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   createdAt?: Date | string
@@ -1304,6 +1328,7 @@ export type InvoiceUncheckedCreateWithoutLineItemsInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -1346,6 +1371,7 @@ export type InvoiceUpdateWithoutLineItemsInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1372,6 +1398,7 @@ export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1398,6 +1425,7 @@ export type InvoiceCreateWithoutPromptRunInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   createdAt?: Date | string
@@ -1424,6 +1452,7 @@ export type InvoiceUncheckedCreateWithoutPromptRunInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   organizationId: string
@@ -1476,6 +1505,7 @@ export type InvoiceCreateManyOrganizationInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -1501,6 +1531,7 @@ export type InvoiceUpdateWithoutOrganizationInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1527,6 +1558,7 @@ export type InvoiceUncheckedUpdateWithoutOrganizationInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1553,6 +1585,7 @@ export type InvoiceUncheckedUpdateManyWithoutOrganizationInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1578,6 +1611,7 @@ export type InvoiceCreateManyCreatedByInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -1603,6 +1637,7 @@ export type InvoiceUpdateWithoutCreatedByInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1629,6 +1664,7 @@ export type InvoiceUncheckedUpdateWithoutCreatedByInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1655,6 +1691,7 @@ export type InvoiceUncheckedUpdateManyWithoutCreatedByInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1680,6 +1717,7 @@ export type InvoiceCreateManyClientInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   promptRunId?: string | null
@@ -1705,6 +1743,7 @@ export type InvoiceUpdateWithoutClientInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1731,6 +1770,7 @@ export type InvoiceUncheckedUpdateWithoutClientInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1757,6 +1797,7 @@ export type InvoiceUncheckedUpdateManyWithoutClientInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1782,6 +1823,7 @@ export type InvoiceCreateManyPromptRunInput = {
   total?: number
   currency?: string
   notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
   aiConfidence?: number | null
   organizationId: string
@@ -1807,6 +1849,7 @@ export type InvoiceUpdateWithoutPromptRunInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1833,6 +1876,7 @@ export type InvoiceUncheckedUpdateWithoutPromptRunInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1859,6 +1903,7 @@ export type InvoiceUncheckedUpdateManyWithoutPromptRunInput = {
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1915,6 +1960,7 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   total?: boolean
   currency?: boolean
   notes?: boolean
+  brand?: boolean
   aiPrompt?: boolean
   aiConfidence?: boolean
   promptRunId?: boolean
@@ -1947,6 +1993,7 @@ export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   total?: boolean
   currency?: boolean
   notes?: boolean
+  brand?: boolean
   aiPrompt?: boolean
   aiConfidence?: boolean
   promptRunId?: boolean
@@ -1977,6 +2024,7 @@ export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   total?: boolean
   currency?: boolean
   notes?: boolean
+  brand?: boolean
   aiPrompt?: boolean
   aiConfidence?: boolean
   promptRunId?: boolean
@@ -2007,6 +2055,7 @@ export type InvoiceSelectScalar = {
   total?: boolean
   currency?: boolean
   notes?: boolean
+  brand?: boolean
   aiPrompt?: boolean
   aiConfidence?: boolean
   promptRunId?: boolean
@@ -2017,7 +2066,7 @@ export type InvoiceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNumber" | "status" | "source" | "fromParty" | "toParty" | "issueDate" | "dueDate" | "subtotal" | "taxRate" | "taxAmount" | "discountAmount" | "total" | "currency" | "notes" | "aiPrompt" | "aiConfidence" | "promptRunId" | "organizationId" | "clientId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
+export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNumber" | "status" | "source" | "fromParty" | "toParty" | "issueDate" | "dueDate" | "subtotal" | "taxRate" | "taxAmount" | "discountAmount" | "total" | "currency" | "notes" | "brand" | "aiPrompt" | "aiConfidence" | "promptRunId" | "organizationId" | "clientId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
 export type InvoiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   client?: boolean | Prisma.Invoice$clientArgs<ExtArgs>
@@ -2064,6 +2113,7 @@ export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     total: number
     currency: string
     notes: string | null
+    brand: runtime.JsonValue | null
     aiPrompt: string | null
     aiConfidence: number | null
     promptRunId: string | null
@@ -2515,6 +2565,7 @@ export interface InvoiceFieldRefs {
   readonly total: Prisma.FieldRef<"Invoice", 'Float'>
   readonly currency: Prisma.FieldRef<"Invoice", 'String'>
   readonly notes: Prisma.FieldRef<"Invoice", 'String'>
+  readonly brand: Prisma.FieldRef<"Invoice", 'Json'>
   readonly aiPrompt: Prisma.FieldRef<"Invoice", 'String'>
   readonly aiConfidence: Prisma.FieldRef<"Invoice", 'Float'>
   readonly promptRunId: Prisma.FieldRef<"Invoice", 'String'>

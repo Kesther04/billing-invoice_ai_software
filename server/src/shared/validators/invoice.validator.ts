@@ -17,6 +17,16 @@ const lineItemSchema = z.object({
   unitPrice:   z.number().min(0, "Unit price must be >= 0"),
 });
 
+/* Logo comes in as a data URL from the frontend's file upload — cap the
+   string length (~1.1MB of base64, matching the editor's 600KB file limit
+   plus encoding overhead) so an oversized payload fails validation instead
+   of bloating the row or the request body. */
+const brandSchema = z.object({
+  logoUrl:  z.string().max(1_500_000, "Logo is too large").optional(),
+  color:    z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "Expected a hex color").optional(),
+  template: z.enum(["classic", "modern", "minimal"]).optional(),
+});
+
 export const createInvoiceSchema = z.object({
   invoiceNumber:  z.string().optional(),
   status:         z.enum(["draft", "pending", "paid", "overdue", "cancelled"]).optional(),
@@ -29,6 +39,7 @@ export const createInvoiceSchema = z.object({
   discountAmount: z.number().min(0).optional().default(0),
   currency:       z.string().length(3).optional().default("USD"),
   notes:          z.string().optional(),
+  brand:          brandSchema.optional(),
   clientId:       z.string().uuid().optional(),
 });
 
@@ -44,6 +55,7 @@ export const updateInvoiceSchema = z.object({
   discountAmount: z.number().min(0).optional(),
   currency:       z.string().length(3).optional(),
   notes:          z.string().optional(),
+  brand:          brandSchema.optional(),
   clientId:       z.string().uuid().optional().nullable(),
 });
 
