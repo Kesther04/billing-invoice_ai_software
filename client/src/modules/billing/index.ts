@@ -11,7 +11,8 @@ export { default as InvoicePromptInput } from "./components/InvoicePromptInput";
 export { default as PromptHistoryList } from "./components/PromptHistoryList";
 
 export { useAI } from "./hooks/useAI";
-export {useInvoice} from "./hooks/useInvoice";
+export { useInvoice } from "./hooks/useInvoice";
+export { useBrandSettings } from "./hooks/useBrandSettings";
 
 export * from "./types";
 export * from "./api";

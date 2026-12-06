@@ -4,11 +4,13 @@ import { nanoid } from "nanoid";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../../shared/themes/ThemeContext";
 import { formatCurrency, DEFAULT_CURRENCY } from "../../../shared/utils/formatCurrency";
-import type { Invoice, InvoiceStatus, LineItem } from "../types";
+import ErrorBanner from "../../../shared/components/ErrorBanner";
+import type { Invoice, InvoiceBrand, InvoiceStatus, LineItem } from "../types";
 import InvoiceEditor from "../components/InvoiceEditor";
 import InvoicePreview from "../components/InvoicePreview";
 import InvoiceStatusBadge from "../components/InvoiceStatusBadge";
 import { useInvoice } from "../hooks/useInvoice";
+import { useBrandSettings } from "../hooks/useBrandSettings";
 
 /* ─────────────────────────────────────────────────────────────────
    TYPES
@@ -20,16 +22,6 @@ interface PreviewState   { name: "preview";  invoice: Invoice }
 interface EditState      { name: "edit";     invoice: Invoice }
 interface CreateState    { name: "create";   invoice: Invoice }
 type ViewState = ListViewState | PreviewState | EditState | CreateState;
-
-/* ─────────────────────────────────────────────────────────────────
-   DEV-ONLY MOCK DATA
-   Used only as a fallback while the API isn't wired up yet, or while
-   working offline. Remove this block once invoiceService.list() is
-   reliably backed by a real endpoint — shipping mock data to a real
-   signup is the exact "fake numbers" problem we've been avoiding
-   everywhere else in this product.
-───────────────────────────────────────────────────────────────── */
-const MOCK_INVOICES: Invoice[] = [];
 
 /* ─────────────────────────────────────────────────────────────────
    HELPERS
@@ -44,7 +36,7 @@ function relDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-function makeFreshInvoice(): Invoice {
+function makeFreshInvoice(brand?: InvoiceBrand): Invoice {
   const today = new Date();
   const due   = new Date(today);
   due.setDate(due.getDate() + 30);
@@ -59,6 +51,7 @@ function makeFreshInvoice(): Invoice {
     lineItems: [{ id: nanoid(), description: "", quantity: 1, unitPrice: 0, total: 0 }],
     subtotal: 0, taxRate: 10, taxAmount: 0, discountAmount: 0, total: 0,
     currency: DEFAULT_CURRENCY, notes: "",
+    brand: brand ?? { color: "#10b981", template: "classic" },
     createdAt: today.toISOString(), updatedAt: today.toISOString(),
   };
 }
@@ -86,34 +79,38 @@ export default function InvoiceListPage() {
   const navigate = useNavigate();
 
   /* ── state ─────────────────────────────────────────────────── */
-  const [invoices, setInvoices]         = useState<Invoice[]>(MOCK_INVOICES);
+  const [invoices, setInvoices]         = useState<Invoice[]>([]);
   const [isLoading, setIsLoading]       = useState(true);
+  const [listError, setListError]       = useState<string | null>(null);
   const [view, setView]                 = useState<ViewState>({ name: "list" });
   const [query, setQuery]               = useState("");
   const [activeFilter, setActiveFilter] = useState<InvoiceStatus | "all">("all");
   const [isSaving, setIsSaving]         = useState(false);
+  const [saveError, setSaveError]       = useState<string | null>(null);
   const [saved, setSaved]               = useState(false);
 
-  const { listInvoices, createInvoice, updateInvoice } = useInvoice()
-  /* ── load from API ─────────────────────────────────────────── */
-  useEffect(() => {
-  const loadInvoices = async () => {
-    try {
-      const invoices = await listInvoices();
-      if (invoices) {
-        setInvoices(invoices);
-      }
+  const { listInvoices, createInvoice, updateInvoice } = useInvoice();
+  const { lastBrand, rememberBrand } = useBrandSettings();
 
+  /* ── load from API ─────────────────────────────────────────── */
+  const loadInvoices = useCallback(async () => {
+    setIsLoading(true);
+    setListError(null);
+    try {
+      const result = await listInvoices();
+      if (result) setInvoices(result);
     } catch (error) {
-      console.error(error);
-      setInvoices(MOCK_INVOICES);
+      setListError(
+        error instanceof Error ? error.message : "Couldn't load your invoices. Check your connection and try again."
+      );
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [listInvoices]);
 
-  loadInvoices();
-}, [listInvoices]);
+  useEffect(() => {
+    loadInvoices();
+  }, [loadInvoices]);
 
   /* ── derived ────────────────────────────────────────────────── */
   const filtered = useMemo(() =>
@@ -183,6 +180,7 @@ export default function InvoiceListPage() {
     if (!activeInvoice) return;
 
     setIsSaving(true);
+    setSaveError(null);
 
     try {
       let result: Invoice;
@@ -191,7 +189,7 @@ export default function InvoiceListPage() {
         const inv = await createInvoice(activeInvoice);
 
         if (!inv) {
-          throw new Error("Invoice creation failed: result is null");
+          throw new Error("Invoice creation failed — please try again.");
         }
         result = inv;
 
@@ -200,7 +198,7 @@ export default function InvoiceListPage() {
         const inv = await updateInvoice(activeInvoice.id, activeInvoice);
 
         if (!inv) {
-          throw new Error("Invoice update failed: result is null");
+          throw new Error("Invoice update failed — please try again.");
         }
         result = inv;
 
@@ -211,6 +209,8 @@ export default function InvoiceListPage() {
         );
       }
 
+      if (result.brand) rememberBrand(result.brand);
+
       setView({
         name: "preview",
         invoice: result,
@@ -219,7 +219,7 @@ export default function InvoiceListPage() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
-      console.error(err);
+      setSaveError(err instanceof Error ? err.message : "Couldn't save this invoice. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -228,6 +228,7 @@ export default function InvoiceListPage() {
     view.name,
     createInvoice,
     updateInvoice,
+    rememberBrand,
   ]);
 
   /* ── step indicator logic ──────────────────────────────────── */
@@ -301,6 +302,13 @@ export default function InvoiceListPage() {
           )}
         </AnimatePresence>
 
+        {/* ── Save error ── */}
+        {saveError && (view.name === "edit" || view.name === "create") && (
+          <div className="mb-5">
+            <ErrorBanner message={saveError} dark={dark} />
+          </div>
+        )}
+
         {/* ── Step content ── */}
         <AnimatePresence mode="wait">
 
@@ -329,12 +337,18 @@ export default function InvoiceListPage() {
                 </p>
               </div>
 
+              {listError && (
+                <div className="mb-6">
+                  <ErrorBanner message={listError} dark={dark} onRetry={loadInvoices} />
+                </div>
+              )}
+
               {/* ── Create new invoice button ── */}
               <div className="flex flex-col md:flex-row items-stretch xs:items-center justify-center gap-3 mb-8">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
-                  onClick={() => setView({ name: "create", invoice: makeFreshInvoice() })}
+                  onClick={() => setView({ name: "create", invoice: makeFreshInvoice(lastBrand) })}
                   className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all"
                 >
                   <span>✦</span>
@@ -419,13 +433,15 @@ export default function InvoiceListPage() {
                     >
                       <span className={`text-4xl ${muted}`}>◎</span>
                       <p className={`text-sm ${muted}`}>
-                        {query || activeFilter !== "all"
+                        {listError
+                          ? "Couldn't load invoices right now"
+                          : query || activeFilter !== "all"
                           ? "No invoices match your search or filter"
                           : "No invoices yet — create your first one"}
                       </p>
-                      {!query && activeFilter === "all" && (
+                      {!query && activeFilter === "all" && !listError && (
                         <button
-                          onClick={() => setView({ name: "create", invoice: makeFreshInvoice() })}
+                          onClick={() => setView({ name: "create", invoice: makeFreshInvoice(lastBrand) })}
                           className={`text-xs font-medium transition-colors ${dark ? "text-emerald-400 hover:text-emerald-300" : "text-emerald-600 hover:text-emerald-500"}`}
                         >
                           + Create invoice →

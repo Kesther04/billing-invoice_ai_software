@@ -1,5 +1,15 @@
 export type InvoiceStatus = "draft" | "pending" | "paid" | "overdue" | "cancelled";
 
+export type InvoiceTemplateVariant = "classic" | "modern" | "minimal";
+
+export interface InvoiceBrand {
+  /** Data-URL (or hosted URL, once a real upload endpoint exists) of the business logo. */
+  logoUrl?: string;
+  /** Hex color driving the document's accent — header band, totals, dividers. */
+  color?: string;
+  template?: InvoiceTemplateVariant;
+}
+
 export interface Party {
   name?: string;
   email?: string;
@@ -31,6 +41,8 @@ export interface Invoice {
   total: number;
   currency: string;
   notes?: string;
+  /** Logo/color/template snapshot used to render & PDF this invoice. */
+  brand?: InvoiceBrand;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,4 +75,3 @@ export interface ParsedInvoiceDraft {
   notes?: string;
   aiConfidence?: number;
 }
-

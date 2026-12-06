@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
-import type { Invoice, LineItem } from "../types";
+import type { Invoice, InvoiceTemplateVariant, LineItem } from "../types";
 import InvoiceLineItems from "./InvoiceLineItems";
 import CurrencySelect from "../../../shared/currency/currencySelect";
 import { DEFAULT_CURRENCY, formatCurrency } from "../../../shared/utils/formatCurrency";
@@ -99,6 +99,16 @@ function Textarea({
 
 const STATUSES = ["draft", "pending", "paid", "overdue", "cancelled"] as const;
 
+const BRAND_PRESETS = ["#10b981", "#6366f1", "#2563eb", "#e11d48", "#d97706", "#7c3aed", "#475569"];
+
+const TEMPLATE_VARIANTS: { value: InvoiceTemplateVariant; label: string; blurb: string }[] = [
+  { value: "classic", label: "Classic", blurb: "Logo beside the invoice number, colored rule under the header" },
+  { value: "modern", label: "Modern", blurb: "Full-width colored header band, logo centered" },
+  { value: "minimal", label: "Minimal", blurb: "No color band — quiet lines, lots of whitespace" },
+];
+
+const MAX_LOGO_BYTES = 600 * 1024; // 600KB — keeps PDFs and payload size sane
+
 export default function InvoiceEditor({
   dark,
   invoice,
@@ -110,11 +120,40 @@ export default function InvoiceEditor({
   onSave,
   isSaving,
 }: Props) {
+  const [logoError, setLogoError] = useState<string | null>(null);
+
   const section = `rounded-2xl border p-4 sm:p-6 mb-4 ${
     dark ? "bg-[#0f1117] border-zinc-800" : "bg-white border-zinc-200"
   }`;
   const heading = `text-sm font-semibold mb-4 ${dark ? "text-zinc-300" : "text-zinc-700"}`;
   const divider = `border-t my-6 ${dark ? "border-zinc-800" : "border-zinc-100"}`;
+
+  const brand = invoice.brand ?? {};
+
+  const setBrand = (updates: Partial<NonNullable<Invoice["brand"]>>) => {
+    onUpdate({ brand: { ...brand, ...updates } });
+  };
+
+  const handleLogoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow re-selecting the same file later
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setLogoError("Please choose an image file (PNG, JPG or SVG).");
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setLogoError("That logo is too large — please use an image under 600KB.");
+      return;
+    }
+
+    setLogoError(null);
+    const reader = new FileReader();
+    reader.onload = () => setBrand({ logoUrl: reader.result as string });
+    reader.onerror = () => setLogoError("Couldn't read that file — try a different image.");
+    reader.readAsDataURL(file);
+  };
 
   return (
     <motion.div
@@ -203,6 +242,113 @@ export default function InvoiceEditor({
               onChange={(v) => onUpdate({ taxRate: parseFloat(v) || 0 })}
               dark={dark}
             />
+          </Field>
+        </div>
+      </div>
+
+      {/* Branding & Template */}
+      <div className={section}>
+        <p className={heading}>Branding &amp; Template</p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
+          {/* Logo */}
+          <div>
+            <Field label="Logo" dark={dark}>
+              <div className="flex items-center gap-3">
+                <div
+                  className={`w-14 h-14 rounded-xl border flex items-center justify-center overflow-hidden shrink-0 ${
+                    dark ? "bg-zinc-900 border-zinc-700" : "bg-zinc-50 border-zinc-200"
+                  }`}
+                >
+                  {brand.logoUrl ? (
+                    <img src={brand.logoUrl} alt="Logo preview" className="w-full h-full object-contain" />
+                  ) : (
+                    <span className={`text-xs ${dark ? "text-zinc-600" : "text-zinc-400"}`}>No logo</span>
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    className={`text-xs font-medium cursor-pointer px-3 py-1.5 rounded-lg border transition-colors ${
+                      dark
+                        ? "border-zinc-700 text-zinc-300 hover:border-emerald-500/50"
+                        : "border-zinc-200 text-zinc-600 hover:border-emerald-300"
+                    }`}
+                  >
+                    Upload logo
+                    <input type="file" accept="image/*" className="hidden" onChange={handleLogoFile} />
+                  </label>
+                  {brand.logoUrl && (
+                    <button
+                      onClick={() => setBrand({ logoUrl: undefined })}
+                      className={`text-xs ${dark ? "text-zinc-500 hover:text-red-400" : "text-zinc-400 hover:text-red-500"}`}
+                    >
+                      Remove logo
+                    </button>
+                  )}
+                </div>
+              </div>
+            </Field>
+            {logoError && <p className="text-xs text-red-500 mt-2">{logoError}</p>}
+          </div>
+
+          {/* Brand color */}
+          <div>
+            <Field label="Brand Color" dark={dark}>
+              <div className="flex flex-wrap items-center gap-2">
+                {BRAND_PRESETS.map((hex) => (
+                  <button
+                    key={hex}
+                    onClick={() => setBrand({ color: hex })}
+                    aria-label={`Use ${hex} as brand color`}
+                    className={`w-7 h-7 rounded-full transition-transform ${
+                      (brand.color ?? "#10b981").toLowerCase() === hex
+                        ? "ring-2 ring-offset-2 scale-105 " + (dark ? "ring-white ring-offset-[#0f1117]" : "ring-zinc-900 ring-offset-white")
+                        : ""
+                    }`}
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+                <input
+                  type="text"
+                  value={brand.color ?? "#10b981"}
+                  onChange={(e) => setBrand({ color: e.target.value })}
+                  className={`w-24 rounded-lg px-2 py-1.5 text-xs font-mono outline-none border ${
+                    dark ? "bg-zinc-900 border-zinc-700 text-zinc-200" : "bg-zinc-50 border-zinc-200 text-zinc-800"
+                  }`}
+                  placeholder="#10b981"
+                />
+              </div>
+            </Field>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <Field label="Template" dark={dark}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {TEMPLATE_VARIANTS.map((tpl) => {
+                const active = (brand.template ?? "classic") === tpl.value;
+                return (
+                  <button
+                    key={tpl.value}
+                    onClick={() => setBrand({ template: tpl.value })}
+                    className={`text-left rounded-xl border p-3 transition-all ${
+                      active
+                        ? dark
+                          ? "border-emerald-500 bg-emerald-950/20"
+                          : "border-emerald-400 bg-emerald-50/60"
+                        : dark
+                        ? "border-zinc-700 hover:border-zinc-500"
+                        : "border-zinc-200 hover:border-zinc-300"
+                    }`}
+                  >
+                    <p className={`text-sm font-semibold mb-0.5 ${dark ? "text-zinc-100" : "text-zinc-800"}`}>
+                      {tpl.label}
+                    </p>
+                    <p className={`text-xs ${dark ? "text-zinc-500" : "text-zinc-400"}`}>{tpl.blurb}</p>
+                  </button>
+                );
+              })}
+            </div>
           </Field>
         </div>
       </div>

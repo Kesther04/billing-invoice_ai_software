@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTheme } from "../../../shared/themes/ThemeContext";
+import ErrorBanner from "../../../shared/components/ErrorBanner";
+import Loader from "../../../shared/components/Loader";
 import type { Invoice, LineItem } from "../types";
 import InvoicePreview from "../components/InvoicePreview";
 import InvoiceEditor from "../components/InvoiceEditor";
@@ -20,35 +22,37 @@ export default function InvoiceDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
-  const [invoice, setInvoice]   = useState<Invoice | null>(null);
-  const [isLoading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [view, setView]         = useState<LocalView>("preview");
-  const [isSaving, setIsSaving] = useState(false);
-  const [saved, setSaved]       = useState(false);
+  const [invoice, setInvoice]     = useState<Invoice | null>(null);
+  const [isLoading, setLoading]   = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [view, setView]           = useState<LocalView>("preview");
+  const [isSaving, setIsSaving]   = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saved, setSaved]         = useState(false);
 
   const { getInvoice, updateInvoice } = useInvoice();
 
-  useEffect(() => {
+  const loadInvoice = useCallback(async () => {
     if (!id) return;
     setLoading(true);
-
-    const loadInvoice = async () => {
-      try {
-        const invoice = await getInvoice(id);
-        if (invoice) {
-          setInvoice(invoice);
-        }
-      } catch (error) {
-        console.error(error);
-        setNotFound(true);
-      } finally {
-        setLoading(false);
+    setLoadError(null);
+    try {
+      const result = await getInvoice(id);
+      if (result) {
+        setInvoice(result);
+      } else {
+        setLoadError("This invoice doesn't exist or you don't have access to it.");
       }
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Couldn't load this invoice. Please try again.");
+    } finally {
+      setLoading(false);
     }
-    loadInvoice()
+  }, [id, getInvoice]);
 
-  }, [id]);
+  useEffect(() => {
+    loadInvoice();
+  }, [loadInvoice]);
 
   const patch = (updates: Partial<Invoice>) => {
     setInvoice((inv) => (inv ? recalc({ ...inv, ...updates }) : inv));
@@ -81,12 +85,18 @@ export default function InvoiceDetailsPage() {
   const handleSave = async () => {
     if (!invoice) return;
     setIsSaving(true);
+    setSaveError(null);
     try {
       const result = await updateInvoice(invoice.id, invoice);
+      if (!result) {
+        throw new Error("Couldn't save your changes — please try again.");
+      }
       setInvoice(result);
       setView("preview");
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Couldn't save your changes. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -98,22 +108,30 @@ export default function InvoiceDetailsPage() {
   if (isLoading) {
     return (
       <div className={`min-h-screen ${bg} flex items-center justify-center`}>
-        <div className="w-6 h-6 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+        <Loader />
       </div>
     );
   }
 
-  if (notFound || !invoice) {
+  if (loadError || !invoice) {
     return (
       <div className={`min-h-screen ${bg} flex flex-col items-center justify-center gap-4 text-center px-4`}>
         <span className={`text-4xl ${muted}`}>◎</span>
-        <p className={`text-sm ${muted}`}>This invoice doesn't exist or you don't have access to it.</p>
-        <button
-          onClick={() => navigate("/billing/invoices")}
-          className={`text-xs font-medium ${dark ? "text-emerald-400 hover:text-emerald-300" : "text-emerald-600 hover:text-emerald-500"}`}
-        >
-          ← Back to invoices
-        </button>
+        <p className={`text-sm ${muted}`}>{loadError ?? "This invoice doesn't exist or you don't have access to it."}</p>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={loadInvoice}
+            className={`text-xs font-medium ${dark ? "text-zinc-300 hover:text-white" : "text-zinc-600 hover:text-zinc-900"}`}
+          >
+            Try again
+          </button>
+          <button
+            onClick={() => navigate("/billing/invoices")}
+            className={`text-xs font-medium ${dark ? "text-emerald-400 hover:text-emerald-300" : "text-emerald-600 hover:text-emerald-500"}`}
+          >
+            ← Back to invoices
+          </button>
+        </div>
       </div>
     );
   }
@@ -134,6 +152,12 @@ export default function InvoiceDetailsPage() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {saveError && (
+          <div className="mb-5">
+            <ErrorBanner message={saveError} dark={dark} />
+          </div>
+        )}
 
         <AnimatePresence mode="wait">
           {view === "preview" ? (
