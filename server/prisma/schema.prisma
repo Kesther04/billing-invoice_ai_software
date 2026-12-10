@@ -13,6 +13,7 @@ datasource db {
 enum InvoiceStatus {
   draft
   pending
+  viewed
   paid
   overdue
   cancelled
@@ -141,6 +142,12 @@ model Invoice {
   organizationId String
   clientId       String?
   createdById    String?
+
+  publicToken       String?   @unique   // unguessable slug for the public invoice page
+  paymentLink       String?             // Paystack hosted payment page URL
+  flutterwaveReference String?             // Paystack transaction reference
+  sentAt            DateTime?
+  viewedAt          DateTime?
 
   organization Organization @relation(fields: [organizationId], references: [id])
   client       Client?      @relation(fields: [clientId], references: [id])

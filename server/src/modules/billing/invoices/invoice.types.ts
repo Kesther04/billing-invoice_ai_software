@@ -1,6 +1,6 @@
+// server/src/modules/billing/invoices/invoice.types.ts
 import type { Prisma } from "../../../generated/client";
 
-/* ── Mirrors the frontend Party interface ───────────────────────────────────── */
 export interface Party {
   name?:    string;
   email?:   string;
@@ -8,7 +8,6 @@ export interface Party {
   address?: string;
 }
 
-/* ── Mirrors the frontend LineItem interface ────────────────────────────────── */
 export interface LineItemInput {
   description: string;
   quantity:    number;
@@ -16,17 +15,15 @@ export interface LineItemInput {
   total:       number;
 }
 
-/* ── Mirrors the frontend InvoiceBrand interface ─────────────────────────────── */
 export interface InvoiceBrand {
   logoUrl?:  string;
   color?:    string;
   template?: "classic" | "modern" | "minimal";
 }
 
-/* ── What the client sends when creating/updating an invoice ────────────────── */
 export interface CreateInvoiceBody {
   invoiceNumber?:  string;
-  status?:         "draft" | "pending" | "paid" | "overdue" | "cancelled";
+  status?:         "draft" | "pending" | "viewed" | "paid" | "overdue" | "cancelled";
   from:            Party;
   to:              Party;
   issueDate:       string;
@@ -40,7 +37,6 @@ export interface CreateInvoiceBody {
   currency?:       string;
   notes?:          string;
   brand?:          InvoiceBrand;
-  // AI metadata — only present when source = ai
   source?:         "manual" | "ai";
   aiPrompt?:       string;
   aiConfidence?:   number;
@@ -50,30 +46,33 @@ export interface CreateInvoiceBody {
 
 export type UpdateInvoiceBody = Partial<CreateInvoiceBody>;
 
-/* ── What the API returns for an invoice (maps DB → frontend Invoice) ────────── */
 export interface InvoiceDTO {
-  id:             string;
-  invoiceNumber:  string;
-  status:         "draft" | "pending" | "paid" | "overdue" | "cancelled";
-  source:         "manual" | "ai";
-  from:           Party;
-  to:             Party;
-  issueDate:      string;
-  dueDate:        string;
-  lineItems:      (LineItemInput & { id: string })[];
-  subtotal:       number;
-  taxRate:        number;
-  taxAmount:      number;
-  discountAmount: number;
-  total:          number;
-  currency:       string;
-  notes?:         string;
-  brand?:         InvoiceBrand;
-  clientId?:      string;
-  createdAt:      string;
-  updatedAt:      string;
+  id:                string;
+  invoiceNumber:     string;
+  status:            "draft" | "pending" | "viewed" | "paid" | "overdue" | "cancelled";
+  source:            "manual" | "ai";
+  from:              Party;
+  to:                Party;
+  issueDate:         string;
+  dueDate:           string;
+  lineItems:         (LineItemInput & { id: string })[];
+  subtotal:          number;
+  taxRate:           number;
+  taxAmount:         number;
+  discountAmount:    number;
+  total:             number;
+  currency:          string;
+  notes?:            string;
+  brand?:            InvoiceBrand;
+  clientId?:         string;
+  // Sending / tracking — new for Phase 8
+  publicToken?:      string;
+  paymentLink?:      string;
+  sentAt?:           string;
+  viewedAt?:         string;
+  createdAt:         string;
+  updatedAt:         string;
 }
 
-/* ── Prisma input alias ─────────────────────────────────────────────────────── */
 export type InvoiceCreateInput = Prisma.InvoiceCreateInput;
 export type InvoiceUpdateInput = Prisma.InvoiceUpdateInput;

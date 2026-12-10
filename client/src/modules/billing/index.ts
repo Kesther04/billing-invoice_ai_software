@@ -14,5 +14,9 @@ export { useAI } from "./hooks/useAI";
 export { useInvoice } from "./hooks/useInvoice";
 export { useBrandSettings } from "./hooks/useBrandSettings";
 
+// client/src/modules/billing/index.ts — add these two lines
+export { default as PublicInvoicePage } from "./pages/PublicInvoicePage";
+export { default as InvoiceViewReceipt } from "./components/InvoiceViewReceipt";
+
 export * from "./types";
 export * from "./api";

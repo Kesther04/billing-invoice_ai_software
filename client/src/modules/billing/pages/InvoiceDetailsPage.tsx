@@ -8,6 +8,10 @@ import type { Invoice, LineItem } from "../types";
 import InvoicePreview from "../components/InvoicePreview";
 import InvoiceEditor from "../components/InvoiceEditor";
 import { useInvoice } from "../hooks/useInvoice";
+import InvoiceViewReceipt from "../components/InvoiceViewReceipt";
+import { invoiceBillingService } from "../api";
+
+
 
 type LocalView = "preview" | "edit";
 
@@ -102,6 +106,24 @@ export default function InvoiceDetailsPage() {
     }
   };
 
+    
+  // inside the component, near handleSave:
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+
+  const handleSend = async () => {
+    if (!invoice) return;
+    setIsSending(true);
+    setSendError(null);
+    try {
+      setInvoice(await invoiceBillingService.send(invoice.id));
+    } catch (error) {
+      setSendError(error instanceof Error ? error.message : "Couldn't send this invoice.");
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   const bg = dark ? "bg-[#080a0f]" : "bg-zinc-50";
   const muted = dark ? "text-zinc-500" : "text-zinc-400";
 
@@ -168,6 +190,14 @@ export default function InvoiceDetailsPage() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
+            
+              <InvoiceViewReceipt invoice={invoice} dark={dark} />
+              {invoice.status === "draft" && (
+                <button onClick={handleSend} disabled={isSending} className="/* same style as the Save button */">
+                  {isSending ? "Sending…" : "Send Invoice"}
+                </button>
+              )}
+
               <InvoicePreview
                 dark={dark}
                 invoice={invoice}

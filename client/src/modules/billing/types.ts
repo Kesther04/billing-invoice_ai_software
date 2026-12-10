@@ -1,4 +1,30 @@
-export type InvoiceStatus = "draft" | "pending" | "paid" | "overdue" | "cancelled";
+// client/src/modules/billing/types.ts — only the changed parts
+export type InvoiceStatus = "draft" | "pending" | "viewed" | "paid" | "overdue" | "cancelled";
+
+export interface Invoice {
+  id: string;
+  invoiceNumber: string;
+  status: InvoiceStatus;
+  from: Party;
+  to: Party;
+  issueDate: string;
+  dueDate: string;
+  lineItems: LineItem[];
+  subtotal: number;
+  taxRate: number;
+  taxAmount: number;
+  discountAmount: number;
+  total: number;
+  currency: string;
+  notes?: string;
+  brand?: InvoiceBrand;
+  publicToken?: string;
+  paymentLink?: string;
+  sentAt?: string;
+  viewedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export type InvoiceTemplateVariant = "classic" | "modern" | "minimal";
 
@@ -23,28 +49,6 @@ export interface LineItem {
   quantity: number;
   unitPrice: number;
   total: number;
-}
-
-export interface Invoice {
-  id: string;
-  invoiceNumber: string;
-  status: InvoiceStatus;
-  from: Party;
-  to: Party;
-  issueDate: string;
-  dueDate: string;
-  lineItems: LineItem[];
-  subtotal: number;
-  taxRate: number;
-  taxAmount: number;
-  discountAmount: number;
-  total: number;
-  currency: string;
-  notes?: string;
-  /** Logo/color/template snapshot used to render & PDF this invoice. */
-  brand?: InvoiceBrand;
-  createdAt: string;
-  updatedAt: string;
 }
 
 /* AI generation — a prompt run that produced (or attempted) an invoice draft.

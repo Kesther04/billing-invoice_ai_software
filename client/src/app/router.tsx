@@ -6,6 +6,7 @@ import { DashboardPage } from "../modules/revenue-intelligence";
 import { AutomationSettingsPage } from "../modules/revenue-automation";
 import { ClientsPage } from "../modules/clients";
 import HomeLandingPage from "./Home";
+import { PublicInvoicePage } from "../modules/billing";
 
 export const router = createBrowserRouter([
   {
@@ -33,7 +34,10 @@ export const router = createBrowserRouter([
       }
     ],
   },
-
+  
+  // New: the public invoice page clients open from their email, no login
+  { path: "/invoice/:token", element: <PublicInvoicePage /> },
+  
   {
     element: <MainLayout />,
     children: [

@@ -1,32 +1,26 @@
-type InvoiceStatus = "draft" | "pending" | "paid" | "overdue" | "cancelled";
+// server/src/modules/billing/invoices/invoice.status.ts
+type InvoiceStatus = "draft" | "pending" | "viewed" | "paid" | "overdue" | "cancelled";
 
-/* Valid transitions from each status.
-   Keeps the service from having to reason about this inline. */
 const VALID_TRANSITIONS: Record<InvoiceStatus, InvoiceStatus[]> = {
   draft:     ["pending", "cancelled"],
-  pending:   ["paid", "overdue", "cancelled"],
+  pending:   ["viewed", "paid", "overdue", "cancelled"],
+  viewed:    ["paid", "overdue", "cancelled"],
   overdue:   ["paid", "cancelled"],
-  paid:      [],                              // terminal — no further transitions
-  cancelled: [],                              // terminal
+  paid:      [],
+  cancelled: [],
 };
 
-export function isValidTransition(
-  from: InvoiceStatus,
-  to: InvoiceStatus
-): boolean {
+export function isValidTransition(from: InvoiceStatus, to: InvoiceStatus): boolean {
   return VALID_TRANSITIONS[from]?.includes(to) ?? false;
 }
 
 /**
  * Computes the effective status for an invoice based on its due date.
- * Called on read to auto-detect overdue invoices without a background job.
- * Only upgrades "pending" → "overdue"; never modifies paid/cancelled.
+ * Unpaid invoices (pending OR viewed) flip to overdue once the due date
+ * passes, without a background job.
  */
-export function resolveStatus(
-  status: InvoiceStatus,
-  dueDate: Date
-): InvoiceStatus {
-  if (status === "pending" && dueDate < new Date()) {
+export function resolveStatus(status: InvoiceStatus, dueDate: Date): InvoiceStatus {
+  if ((status === "pending" || status === "viewed") && dueDate < new Date()) {
     return "overdue";
   }
   return status;

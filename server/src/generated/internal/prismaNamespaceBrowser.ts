@@ -153,6 +153,11 @@ export const InvoiceScalarFieldEnum = {
   organizationId: 'organizationId',
   clientId: 'clientId',
   createdById: 'createdById',
+  publicToken: 'publicToken',
+  paymentLink: 'paymentLink',
+  flutterwaveReference: 'flutterwaveReference',
+  sentAt: 'sentAt',
+  viewedAt: 'viewedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

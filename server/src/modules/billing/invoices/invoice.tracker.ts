@@ -1,17 +1,6 @@
-/**
- * invoice.tracker.ts — View receipt / open tracking
- *
- * DEFERRED: This is a Layer 2 feature. Implementing it requires a
- * tracking pixel endpoint and email link instrumentation that aren't
- * in Layer 1 scope. The file exists so import paths don't break when
- * the feature is added.
- *
- * When implemented, this will:
- * - Generate a unique tracking token per sent invoice
- * - Expose GET /billing/invoices/:id/track?t=TOKEN (1×1 pixel response)
- * - Record the view event (timestamp, IP) and update invoice status to "viewed"
- * - Emit a real-time notification to the dashboard
- */
+// server/src/modules/billing/invoices/invoice.tracker.ts
+import * as invoiceRepository from "./invoice.repository";
+import type { InvoiceDTO } from "./invoice.types";
 
 export interface ViewEvent {
   invoiceId:  string;
@@ -20,12 +9,13 @@ export interface ViewEvent {
   userAgent?: string;
 }
 
-// Placeholder — replace with real implementation in Layer 2
-export async function recordView(_event: ViewEvent): Promise<void> {
-  // TODO: persist view event to DB and notify dashboard
-}
-
-export async function getViewHistory(_invoiceId: string): Promise<ViewEvent[]> {
-  // TODO: query view events from DB
-  return [];
+/**
+ * Records the moment a client opens the public invoice page and moves
+ * status pending → viewed. Called from the public /view endpoint, so it
+ * takes no organizationId — the invoice was already resolved by token.
+ */
+export async function recordView(event: ViewEvent): Promise<InvoiceDTO | null> {
+  // TODO: once there's an events table, also insert `event` as its own row
+  // (ip/userAgent) rather than only keeping the single viewedAt timestamp.
+  return invoiceRepository.markViewed(event.invoiceId);
 }

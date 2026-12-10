@@ -12,6 +12,7 @@
 export const InvoiceStatus = {
   draft: 'draft',
   pending: 'pending',
+  viewed: 'viewed',
   paid: 'paid',
   overdue: 'overdue',
   cancelled: 'cancelled'

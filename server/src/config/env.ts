@@ -24,6 +24,7 @@ const envSchema = z.object({
   SMTP_PASS:   z.string().min(1, "SMTP_PASS is required"),
   SMTP_FROM:   z.string().email("SMTP_FROM must be a valid email address"),
 
+  FLUTTERWAVE_SECRET_KEY: z.string().min(1, "FLUTTERWAVE_SECRET_KEY is required"),
   // Optional
   FRONTEND_URL: z.string().default("https://traqbill.vercel.app").describe("The URL of the frontend application, used for CORS and reset links"),
 });

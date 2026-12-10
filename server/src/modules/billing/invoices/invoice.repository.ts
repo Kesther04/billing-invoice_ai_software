@@ -1,12 +1,10 @@
+// server/src/modules/billing/invoices/invoice.repository.ts
 import prisma from "../../../config/prisma";
 import type { CreateInvoiceBody, InvoiceDTO, UpdateInvoiceBody } from "./invoice.types";
-import { resolveStatus } from "./invoice.status";
+import { resolveStatus, isTerminal } from "./invoice.status";
 import { nanoid } from "nanoid";
 import { Prisma } from "../../../generated/client";
 
-/* ── Serializer — maps Prisma row + line items to InvoiceDTO ─────────────────
-   fromParty/toParty are stored as Json in Prisma, cast here.
-   Field names map: DB fromParty/toParty → frontend from/to            ──────── */
 function toDTO(invoice: {
   id: string;
   invoiceNumber: string;
@@ -25,20 +23,15 @@ function toDTO(invoice: {
   notes: string | null;
   brand: unknown;
   clientId: string | null;
+  publicToken: string | null;
+  paymentLink: string | null;
+  sentAt: Date | null;
+  viewedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
-  lineItems: {
-    id: string;
-    description: string;
-    quantity: number;
-    unitPrice: number;
-    total: number;
-  }[];
+  lineItems: { id: string; description: string; quantity: number; unitPrice: number; total: number }[];
 }): InvoiceDTO {
-  const status = resolveStatus(
-    invoice.status as InvoiceDTO["status"],
-    invoice.dueDate
-  );
+  const status = resolveStatus(invoice.status as InvoiceDTO["status"], invoice.dueDate);
 
   return {
     id:             invoice.id,
@@ -59,6 +52,10 @@ function toDTO(invoice: {
     notes:          invoice.notes ?? undefined,
     brand:          (invoice.brand as InvoiceDTO["brand"]) ?? undefined,
     clientId:       invoice.clientId ?? undefined,
+    publicToken:    invoice.publicToken ?? undefined,
+    paymentLink:    invoice.paymentLink ?? undefined,
+    sentAt:         invoice.sentAt?.toISOString(),
+    viewedAt:       invoice.viewedAt?.toISOString(),
     createdAt:      invoice.createdAt.toISOString(),
     updatedAt:      invoice.updatedAt.toISOString(),
   };
@@ -66,15 +63,18 @@ function toDTO(invoice: {
 
 const INCLUDE_LINE_ITEMS = { lineItems: true } as const;
 
-/* ── Generate a sequential invoice number ────────────────────────────────────
-   Format: INV-{YEAR}-{6-char nanoid}. Simple and collision-resistant enough
-   for MVP; replace with a DB sequence if strict sequential numbering matters. */
 function generateInvoiceNumber(): string {
   const year = new Date().getFullYear();
   return `INV-${year}-${nanoid(6).toUpperCase()}`;
 }
 
-/* ── Create ─────────────────────────────────────────────────────────────────── */
+/** Long, random, URL-safe — this is the only thing standing between a
+ *  stranger and someone else's invoice, since the public route has no auth. */
+export function generatePublicToken(): string {
+  return nanoid(32);
+}
+
+/* ── Create / List / Get / Update / Delete — unchanged from Layer 1 ─────────── */
 export async function createInvoice(
   body: CreateInvoiceBody,
   organizationId: string,
@@ -99,13 +99,10 @@ export async function createInvoice(
       brand:          body.brand as object | undefined,
       aiPrompt:       body.aiPrompt,
       aiConfidence:   body.aiConfidence,
-
       ...(body.promptRunId ? { promptRunId: body.promptRunId } : {}),
-
       organization:   { connect: { id: organizationId } },
-      ...(body.clientId    ? { client:    { connect: { id: body.clientId    } } } : {}),
-      ...(createdById      ? { createdBy: { connect: { id: createdById      } } } : {}),
-
+      ...(body.clientId ? { client:    { connect: { id: body.clientId } } } : {}),
+      ...(createdById   ? { createdBy: { connect: { id: createdById } } } : {}),
       lineItems: {
         create: body.lineItems.map((li) => ({
           description: li.description,
@@ -114,7 +111,6 @@ export async function createInvoice(
           total:       li.total,
         })),
       },
-
     } as Prisma.InvoiceCreateInput,
     include: INCLUDE_LINE_ITEMS,
   });
@@ -122,13 +118,9 @@ export async function createInvoice(
   return toDTO(invoice);
 }
 
-/* ── List ────────────────────────────────────────────────────────────────────── */
 export async function listInvoices(
   organizationId: string,
-  filters?: {
-    status?: string;
-    clientId?: string;
-  }
+  filters?: { status?: string; clientId?: string }
 ): Promise<InvoiceDTO[]> {
   const invoices = await prisma.invoice.findMany({
     where: {
@@ -139,54 +131,39 @@ export async function listInvoices(
     include: INCLUDE_LINE_ITEMS,
     orderBy: { createdAt: "desc" },
   });
-
   return invoices.map(toDTO);
 }
 
-/* ── Get one ─────────────────────────────────────────────────────────────────── */
-export async function getInvoice(
-  id: string,
-  organizationId: string
-): Promise<InvoiceDTO | null> {
-  const invoice = await prisma.invoice.findFirst({
-    where:   { id, organizationId },
-    include: INCLUDE_LINE_ITEMS,
-  });
-
+export async function getInvoice(id: string, organizationId: string): Promise<InvoiceDTO | null> {
+  const invoice = await prisma.invoice.findFirst({ where: { id, organizationId }, include: INCLUDE_LINE_ITEMS });
   return invoice ? toDTO(invoice) : null;
 }
 
-/* ── Update ─────────────────────────────────────────────────────────────────── */
 export async function updateInvoice(
   id: string,
   organizationId: string,
   body: UpdateInvoiceBody
 ): Promise<InvoiceDTO | null> {
-  // Confirm invoice belongs to this org before updating
   const existing = await prisma.invoice.findFirst({ where: { id, organizationId } });
   if (!existing) return null;
 
   const invoice = await prisma.invoice.update({
     where: { id },
     data: {
-      ...(body.status        ? { status:         body.status as any }    : {}),
-      ...(body.from          ? { fromParty:       body.from as object }  : {}),
-      ...(body.to            ? { toParty:         body.to   as object }  : {}),
-      ...(body.issueDate     ? { issueDate:       new Date(body.issueDate) } : {}),
-      ...(body.dueDate       ? { dueDate:         new Date(body.dueDate)   } : {}),
-      ...(body.subtotal      !== undefined ? { subtotal:       body.subtotal }       : {}),
-      ...(body.taxRate       !== undefined ? { taxRate:        body.taxRate }        : {}),
-      ...(body.taxAmount     !== undefined ? { taxAmount:      body.taxAmount }      : {}),
+      ...(body.status         ? { status:         body.status as any } : {}),
+      ...(body.from           ? { fromParty:      body.from as object } : {}),
+      ...(body.to             ? { toParty:        body.to   as object } : {}),
+      ...(body.issueDate      ? { issueDate:      new Date(body.issueDate) } : {}),
+      ...(body.dueDate        ? { dueDate:        new Date(body.dueDate)   } : {}),
+      ...(body.subtotal       !== undefined ? { subtotal:       body.subtotal }       : {}),
+      ...(body.taxRate        !== undefined ? { taxRate:        body.taxRate }        : {}),
+      ...(body.taxAmount      !== undefined ? { taxAmount:      body.taxAmount }      : {}),
       ...(body.discountAmount !== undefined ? { discountAmount: body.discountAmount } : {}),
-      ...(body.total         !== undefined ? { total:          body.total }          : {}),
-      ...(body.currency      ? { currency:        body.currency }         : {}),
-      ...(body.notes         !== undefined ? { notes:          body.notes }          : {}),
-      // Brand is replaced wholesale, same as from/to — the frontend always
-      // sends the full current brand object, so a dropped key (e.g. a
-      // removed logo) is a real removal, not a partial patch.
-      ...(body.brand         !== undefined ? { brand:          body.brand as object } : {}),
-      ...(body.clientId      ? { client: { connect: { id: body.clientId } } }       : {}),
-      // Replace all line items on update
+      ...(body.total          !== undefined ? { total:          body.total }          : {}),
+      ...(body.currency       ? { currency:       body.currency }        : {}),
+      ...(body.notes          !== undefined ? { notes:          body.notes }          : {}),
+      ...(body.brand          !== undefined ? { brand:          body.brand as object } : {}),
+      ...(body.clientId       ? { client: { connect: { id: body.clientId } } }        : {}),
       ...(body.lineItems ? {
         lineItems: {
           deleteMany: {},
@@ -205,29 +182,67 @@ export async function updateInvoice(
   return toDTO(invoice);
 }
 
-/* ── Delete ─────────────────────────────────────────────────────────────────── */
-export async function deleteInvoice(
-  id: string,
-  organizationId: string
-): Promise<boolean> {
+export async function deleteInvoice(id: string, organizationId: string): Promise<boolean> {
   const existing = await prisma.invoice.findFirst({ where: { id, organizationId } });
   if (!existing) return false;
-
   await prisma.invoice.delete({ where: { id } });
   return true;
 }
 
-/* ── Mark as sent (status: draft → pending) ─────────────────────────────────── */
+/* ── Mark as sent (status: draft → pending) ──────────────────────────────────
+   Stamps the public token, the Paystack link/reference and sentAt in one go,
+   since those only ever get set at send-time. */
+// server/src/modules/billing/invoices/invoice.repository.ts — markSent only
 export async function markSent(
   id: string,
-  organizationId: string
+  organizationId: string,
+  data: { publicToken: string; paymentLink?: string; flutterwaveReference?: string }
 ): Promise<InvoiceDTO | null> {
   const existing = await prisma.invoice.findFirst({ where: { id, organizationId } });
   if (!existing || existing.status !== "draft") return null;
 
   const invoice = await prisma.invoice.update({
-    where:   { id },
-    data:    { status: "pending" },
+    where: { id },
+    data: {
+      status:                "pending",
+      sentAt:                new Date(),
+      publicToken:           data.publicToken,
+      paymentLink:           data.paymentLink,
+      flutterwaveReference:  data.flutterwaveReference,
+    },
+    include: INCLUDE_LINE_ITEMS,
+  });
+
+  return toDTO(invoice);
+}
+
+/* ── Public lookup by token — no organizationId scoping, this IS the
+   unauthenticated path the client opens from their email. ──────────────── */
+export async function findByPublicToken(token: string): Promise<InvoiceDTO | null> {
+  const invoice = await prisma.invoice.findUnique({
+    where:   { publicToken: token },
+    include: INCLUDE_LINE_ITEMS,
+  });
+  return invoice ? toDTO(invoice) : null;
+}
+
+/* ── Mark viewed (status: pending → viewed) ───────────────────────────────
+   Idempotent: a second, third, nth open updates nothing once viewedAt is
+   already set, and never downgrades a paid/cancelled invoice. */
+export async function markViewed(id: string): Promise<InvoiceDTO | null> {
+  const existing = await prisma.invoice.findUnique({ where: { id }, include: INCLUDE_LINE_ITEMS });
+  if (!existing) return null;
+
+  if (existing.viewedAt || isTerminal(existing.status as any)) {
+    return toDTO(existing);
+  }
+
+  const invoice = await prisma.invoice.update({
+    where: { id },
+    data: {
+      viewedAt: new Date(),
+      ...(existing.status === "pending" ? { status: "viewed" } : {}),
+    },
     include: INCLUDE_LINE_ITEMS,
   });
 

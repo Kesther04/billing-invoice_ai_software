@@ -1,26 +1,23 @@
+// server/src/modules/billing/invoices/invoice.routes.ts
 import { Router } from "express";
 import {
-  createInvoice,
-  listInvoices,
-  getInvoice,
-  updateInvoice,
-  deleteInvoice,
-  sendInvoice,
+  createInvoice, listInvoices, getInvoice, updateInvoice, deleteInvoice, sendInvoice,
+  getPublicInvoice, trackInvoiceView,
 } from "./invoice.controller";
 import { authMiddleware } from "../../../shared/middlewares/auth.middleware";
 
 const router = Router();
 
+/**
+ * Public routes — no auth, the token itself is the access control.
+ * Must be registered before authMiddleware, since router.use() applies
+ * to every route registered after it.
+ */
+router.get("/public/:token",        getPublicInvoice);
+router.post("/public/:token/view",  trackInvoiceView);
+
 router.use(authMiddleware);
 
-/**
- * POST   /billing/invoices        — create (manual or AI-confirmed)
- * GET    /billing/invoices        — list (filter by ?status=&clientId=)
- * GET    /billing/invoices/:id    — get one
- * PATCH  /billing/invoices/:id    — update
- * DELETE /billing/invoices/:id    — delete
- * POST   /billing/invoices/:id/send — send to client (draft → pending)
- */
 router.post("/",          createInvoice);
 router.get("/",           listInvoices);
 router.get("/:id",        getInvoice);

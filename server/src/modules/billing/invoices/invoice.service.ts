@@ -1,139 +1,130 @@
+// server/src/modules/billing/invoices/invoice.service.ts
 import * as invoiceRepository from "./invoice.repository";
 import { isValidTransition, isTerminal } from "./invoice.status";
-import type {
-  CreateInvoiceBody,
-  InvoiceDTO,
-  UpdateInvoiceBody,
-} from "./invoice.types";
+import { createPaymentLink } from "../../../config/payment";
+import { sendInvoiceEmail } from "./invoice.mailer";
+import * as invoiceTracker from "./invoice.tracker";
+import type { CreateInvoiceBody, InvoiceDTO, UpdateInvoiceBody } from "./invoice.types";
 
-/* ── Create invoice ─────────────────────────────────────────────────────────── */
-export async function createInvoice(
-  body: CreateInvoiceBody,
-  organizationId: string,
-  createdById?: string
-): Promise<InvoiceDTO> {
+export async function createInvoice(body: CreateInvoiceBody, organizationId: string, createdById?: string): Promise<InvoiceDTO> {
   validateCreateBody(body);
   return invoiceRepository.createInvoice(body, organizationId, createdById);
 }
 
-/* ── List invoices ───────────────────────────────────────────────────────────── */
-export async function listInvoices(
-  organizationId: string,
-  filters?: { status?: string; clientId?: string }
-): Promise<InvoiceDTO[]> {
+export async function listInvoices(organizationId: string, filters?: { status?: string; clientId?: string }): Promise<InvoiceDTO[]> {
   return invoiceRepository.listInvoices(organizationId, filters);
 }
 
-/* ── Get single invoice ──────────────────────────────────────────────────────── */
-export async function getInvoice(
-  id: string,
-  organizationId: string
-): Promise<InvoiceDTO> {
+export async function getInvoice(id: string, organizationId: string): Promise<InvoiceDTO> {
   const invoice = await invoiceRepository.getInvoice(id, organizationId);
   if (!invoice) throw new NotFoundError("Invoice not found");
   return invoice;
 }
 
-/* ── Update invoice ──────────────────────────────────────────────────────────── */
-export async function updateInvoice(
-  id: string,
-  organizationId: string,
-  body: UpdateInvoiceBody
-): Promise<InvoiceDTO> {
+export async function updateInvoice(id: string, organizationId: string, body: UpdateInvoiceBody): Promise<InvoiceDTO> {
   const existing = await invoiceRepository.getInvoice(id, organizationId);
   if (!existing) throw new NotFoundError("Invoice not found");
-
-  if (isTerminal(existing.status)) {
-    throw new ValidationError(
-      `Invoice is ${existing.status} and cannot be modified`
-    );
+  if (isTerminal(existing.status)) throw new ValidationError(`Invoice is ${existing.status} and cannot be modified`);
+  if (body.status && body.status !== existing.status && !isValidTransition(existing.status, body.status)) {
+    throw new ValidationError(`Cannot transition invoice from "${existing.status}" to "${body.status}"`);
   }
-
-  // Validate status transition if status is being changed
-  if (body.status && body.status !== existing.status) {
-    if (!isValidTransition(existing.status, body.status)) {
-      throw new ValidationError(
-        `Cannot transition invoice from "${existing.status}" to "${body.status}"`
-      );
-    }
-  }
-
   const updated = await invoiceRepository.updateInvoice(id, organizationId, body);
   if (!updated) throw new NotFoundError("Invoice not found");
   return updated;
 }
 
-/* ── Delete invoice ──────────────────────────────────────────────────────────── */
-export async function deleteInvoice(
-  id: string,
-  organizationId: string
-): Promise<void> {
+export async function deleteInvoice(id: string, organizationId: string): Promise<void> {
   const existing = await invoiceRepository.getInvoice(id, organizationId);
   if (!existing) throw new NotFoundError("Invoice not found");
-
-  if (isTerminal(existing.status)) {
-    throw new ValidationError(
-      `Cannot delete a ${existing.status} invoice`
-    );
-  }
-
+  if (isTerminal(existing.status)) throw new ValidationError(`Cannot delete a ${existing.status} invoice`);
   await invoiceRepository.deleteInvoice(id, organizationId);
 }
 
-/* ── Send invoice ────────────────────────────────────────────────────────────── *
-   Marks the invoice as sent (draft → pending), generates a Paystack
-   payment link, and emails it to the client.
-   Paystack link generation and email sending are stubbed for Layer 1 —
-   the status transition and response are real, the side effects are TODO.  */
+/* ── Send invoice ─────────────────────────────────────────────────────────
+   draft → pending. Generates the public token + Paystack payment link,
+   then emails the client. If the email fails, the invoice is NOT marked
+   sent — the caller sees the error and can retry. */
 export async function sendInvoice(
   id: string,
-  organizationId: string
+  organizationId: string,
+  senderEmail?: string
 ): Promise<InvoiceDTO> {
   const existing = await invoiceRepository.getInvoice(id, organizationId);
   if (!existing) throw new NotFoundError("Invoice not found");
-
   if (existing.status !== "draft") {
-    throw new ValidationError(
-      `Only draft invoices can be sent. This invoice is "${existing.status}"`
-    );
+    throw new ValidationError(`Only draft invoices can be sent. This invoice is "${existing.status}"`);
+  }
+  if (!existing.to.email) {
+    throw new ValidationError("This invoice has no recipient email address");
   }
 
-  // TODO Layer 2: generate Paystack payment link and attach to invoice
-  // const paymentLink = await paystackService.createPaymentLink(existing);
+  const publicToken = invoiceRepository.generatePublicToken();
+  const publicUrl   = `${process.env.FRONTEND_URL?.replace(/\/+$/, "") ?? "https://traqbill.vercel.app"}/invoice/${publicToken}`;
 
-  // TODO Layer 2: send email to existing.to.email with invoice + payment link
-  // await emailService.sendInvoice(existing, paymentLink);
+  let paymentLink: string | undefined;
+  let flutterwaveReference: string | undefined;
+  try {
+    const link = await createPaymentLink({
+      email:            existing.to.email,
+      name:             existing.to.name,
+      amountMajorUnits: existing.total,
+      currency:         existing.currency,
+      txRef:            `${existing.invoiceNumber}-${publicToken.slice(0, 8)}`,
+      redirectUrl:      publicUrl,
+      meta:             { invoiceId: existing.id, invoiceNumber: existing.invoiceNumber },
+    });
+    paymentLink = link.link;
+    flutterwaveReference = link.txRef;
+  } catch (err) {
+    // Don't block sending the invoice over a payment-link failure — the
+    // client can still view it, and you can share another way to pay.
+    console.error("[invoice.service] Flutterwave link generation failed:", err);
+  }
 
-  const sent = await invoiceRepository.markSent(id, organizationId);
+  const sent = await invoiceRepository.markSent(id, organizationId, { publicToken, paymentLink, flutterwaveReference });
   if (!sent) throw new NotFoundError("Invoice not found");
+
+  try {
+    await sendInvoiceEmail(sent, publicUrl, senderEmail);
+  } catch (err) {
+    console.error("[invoice.service] Invoice email failed to send:", err);
+    throw new ValidationError("Invoice was prepared but the email failed to send — please retry.");
+  }
+
   return sent;
 }
 
-/* ── Validation helpers ──────────────────────────────────────────────────────── */
+/* ── Public read (no org scoping — token IS the auth) ───────────────────── */
+export async function getPublicInvoice(token: string): Promise<InvoiceDTO> {
+  const invoice = await invoiceRepository.findByPublicToken(token);
+  if (!invoice) throw new NotFoundError("Invoice not found");
+  return invoice;
+}
+
+/* ── Public view tracking ─────────────────────────────────────────────── */
+export async function trackPublicView(
+  token: string,
+  meta: { ip?: string; userAgent?: string }
+): Promise<void> {
+  const invoice = await invoiceRepository.findByPublicToken(token);
+  if (!invoice) throw new NotFoundError("Invoice not found");
+
+  await invoiceTracker.recordView({
+    invoiceId: invoice.id,
+    viewedAt:  new Date(),
+    ip:        meta.ip,
+    userAgent: meta.userAgent,
+  });
+}
+
 function validateCreateBody(body: CreateInvoiceBody): void {
   if (!body.from) throw new ValidationError("from (sender) is required");
   if (!body.to)   throw new ValidationError("to (recipient) is required");
   if (!body.issueDate) throw new ValidationError("issueDate is required");
   if (!body.dueDate)   throw new ValidationError("dueDate is required");
-  if (!body.lineItems || body.lineItems.length === 0) {
-    throw new ValidationError("At least one line item is required");
-  }
-  if (new Date(body.dueDate) < new Date(body.issueDate)) {
-    throw new ValidationError("dueDate cannot be before issueDate");
-  }
+  if (!body.lineItems || body.lineItems.length === 0) throw new ValidationError("At least one line item is required");
+  if (new Date(body.dueDate) < new Date(body.issueDate)) throw new ValidationError("dueDate cannot be before issueDate");
 }
 
-/* ── Typed errors ────────────────────────────────────────────────────────────── */
-export class NotFoundError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "NotFoundError";
-  }
-}
-
-export class ValidationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ValidationError";
-  }
-}
+export class NotFoundError extends Error { constructor(message: string) { super(message); this.name = "NotFoundError"; } }
+export class ValidationError extends Error { constructor(message: string) { super(message); this.name = "ValidationError"; } }

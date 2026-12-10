@@ -98,31 +98,48 @@ export async function deleteInvoice(req: Request, res: Response): Promise<void> 
   }
 }
 
-/* ── POST /billing/invoices/:id/send ─────────────────────────────────────────── */
+/* ── POST /billing/invoices/:id/send ─────────────────────────────────────── */
 export async function sendInvoice(req: Request, res: Response): Promise<void> {
   const organizationId = req.user?.organizationId;
+  const senderEmail    = req.user?.email;
 
-  if (!organizationId) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
-  }
+  if (!organizationId) { res.status(401).json({ message: "Unauthorized" }); return; }
 
   try {
-    const invoice = await invoiceService.sendInvoice((req as any).params.id, organizationId);
+    const invoice = await invoiceService.sendInvoice((req as any).params.id, organizationId, senderEmail);
     res.status(200).json(invoice);
   } catch (err) {
     handleError(err, res);
   }
 }
 
-/* ── Error handler ───────────────────────────────────────────────────────────── */
-function handleError(err: unknown, res: Response): void {
-  if (err instanceof NotFoundError) {
-    res.status(404).json({ message: err.message });
-  } else if (err instanceof ValidationError) {
-    res.status(400).json({ message: err.message });
-  } else {
-    const message = err instanceof Error ? err.message : "Internal server error";
-    res.status(500).json({ message });
+/* ── GET /billing/invoices/public/:token — public, no auth ──────────────── */
+export async function getPublicInvoice(req: Request, res: Response): Promise<void> {
+  try {
+    const invoice = await invoiceService.getPublicInvoice((req as any).params.token);
+    res.status(200).json(invoice);
+  } catch (err) {
+    handleError(err, res);
   }
+}
+
+/* ── POST /billing/invoices/public/:token/view — public, no auth ────────── */
+export async function trackInvoiceView(req: Request, res: Response): Promise<void> {
+  try {
+    await invoiceService.trackPublicView((req as any).params.token, {
+      ip:        req.ip,
+      userAgent: req.headers["user-agent"],
+    });
+    res.status(204).send();
+  } catch (err) {
+    // Tracking must never surface an error state to the client's browser —
+    // the invoice they're looking at is unaffected either way.
+    res.status(204).send();
+  }
+}
+
+function handleError(err: unknown, res: Response): void {
+  if (err instanceof NotFoundError) res.status(404).json({ message: err.message });
+  else if (err instanceof ValidationError) res.status(400).json({ message: err.message });
+  else res.status(500).json({ message: err instanceof Error ? err.message : "Internal server error" });
 }
