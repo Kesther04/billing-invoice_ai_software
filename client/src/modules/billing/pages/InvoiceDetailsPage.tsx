@@ -109,7 +109,7 @@ export default function InvoiceDetailsPage() {
     
   // inside the component, near handleSave:
   const [isSending, setIsSending] = useState(false);
-  const [sendError, setSendError] = useState<string | null>(null);
+  const [_, setSendError] = useState<string | null>(null);
 
   const handleSend = async () => {
     if (!invoice) return;
