@@ -57,3 +57,13 @@ export type PromptRun = Prisma.PromptRunModel
  * 
  */
 export type UserSession = Prisma.UserSessionModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model PaymentWebhookEvent
+ * 
+ */
+export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel

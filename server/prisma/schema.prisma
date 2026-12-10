@@ -19,6 +19,15 @@ enum InvoiceStatus {
   cancelled
 }
 
+enum PaymentStatus {
+  unpaid
+  pending
+  paid
+  failed
+  refunded
+}
+
+
 enum InvoiceSource {
   manual
   ai
@@ -52,6 +61,7 @@ model Organization {
   invoices  Invoice[]
   users     User[]
   promptRuns   PromptRun[]
+  payments  Payment[]
   // ← Add this back-relation (optional since organizationId? in token)
   passwordResetTokens PasswordResetToken[]
 }
@@ -155,6 +165,7 @@ model Invoice {
   promptRun    PromptRun?   @relation(fields: [promptRunId], references: [id])
 
   lineItems    LineItem[]
+  payments  Payment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -224,4 +235,49 @@ model UserSession {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// ─── new models, place after the Invoice/LineItem block ─────────────────
+model Payment {
+  id                     String        @id @default(uuid())
+  invoiceId              String
+  organizationId         String
+  provider               String        @default("flutterwave")
+  txRef                  String        @unique   // our own reference, one per generated link
+  confirmedTransactionId String?                 // Flutterwave's transaction id, set once a webhook confirms it (informational — not the idempotency key)
+  amount                 Float
+  currency               String
+  status                 PaymentStatus @default(unpaid)
+  checkoutUrl            String
+  paidAt                 DateTime?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  invoice       Invoice               @relation(fields: [invoiceId], references: [id])
+  organization  Organization          @relation(fields: [organizationId], references: [id])
+  webhookEvents PaymentWebhookEvent[]
+
+  @@index([invoiceId])
+  @@index([organizationId])
+  @@index([status])
+}
+
+// Idempotency ledger — one row per Flutterwave webhook delivery we've
+// actually applied. The unique constraint on providerTransactionId is what
+// makes "a repeated event never records a payment twice" hold even under
+// concurrent/duplicate delivery, independent of Payment.status (which is
+// mutable and can legitimately change across retries/new attempts).
+model PaymentWebhookEvent {
+  id                    String   @id @default(uuid())
+  paymentId             String
+  provider              String   @default("flutterwave")
+  providerTransactionId String   @unique
+  eventType             String
+  status                String
+  payload               Json
+  receivedAt            DateTime @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId])
 }
