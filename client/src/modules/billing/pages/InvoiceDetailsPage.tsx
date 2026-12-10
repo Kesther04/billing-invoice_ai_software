@@ -11,8 +11,6 @@ import { useInvoice } from "../hooks/useInvoice";
 import InvoiceViewReceipt from "../components/InvoiceViewReceipt";
 import { invoiceBillingService } from "../api";
 
-
-
 type LocalView = "preview" | "edit";
 
 function recalc(inv: Invoice): Invoice {
@@ -33,6 +31,8 @@ export default function InvoiceDetailsPage() {
   const [isSaving, setIsSaving]   = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved]         = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const { getInvoice, updateInvoice } = useInvoice();
 
@@ -105,11 +105,6 @@ export default function InvoiceDetailsPage() {
       setIsSaving(false);
     }
   };
-
-    
-  // inside the component, near handleSave:
-  const [isSending, setIsSending] = useState(false);
-  const [_, setSendError] = useState<string | null>(null);
 
   const handleSend = async () => {
     if (!invoice) return;
@@ -190,13 +185,7 @@ export default function InvoiceDetailsPage() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
-            
               <InvoiceViewReceipt invoice={invoice} dark={dark} />
-              {invoice.status === "draft" && (
-                <button onClick={handleSend} disabled={isSending} className="/* same style as the Save button */">
-                  {isSending ? "Sending…" : "Send Invoice"}
-                </button>
-              )}
 
               <InvoicePreview
                 dark={dark}
@@ -204,7 +193,10 @@ export default function InvoiceDetailsPage() {
                 onEdit={() => setView("edit")}
                 onSave={handleSave}
                 onReset={() => navigate("/billing/invoices")}
+                onSend={handleSend}
                 isSaving={isSaving}
+                isSending={isSending}
+                sendError={sendError}
               />
             </motion.div>
           ) : (

@@ -12,7 +12,10 @@ interface Props {
   onEdit: () => void;
   onSave: () => void;
   onReset: () => void;
+  onSend?: () => void;
   isSaving?: boolean;
+  isSending?: boolean;
+  sendError?: string | null;
 }
 
 const fmt = (n = 0, currency: string = DEFAULT_CURRENCY) => formatCurrency(n, currency);
@@ -58,14 +61,19 @@ function SummaryRow({
   );
 }
 
-export default function InvoicePreview({ dark, invoice, onEdit, onSave, onReset, isSaving }: Props) {
+export default function InvoicePreview({
+  dark, invoice, onEdit, onSave, onReset, onSend, isSaving, isSending, sendError,
+}: Props) {
+
   const docRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [copied, setCopied] = useState<"invoice" | "payment" | null>(null);
 
   const brandColor = invoice.brand?.color || "#10b981";
   const template = invoice.brand?.template ?? "classic";
   const logoUrl = invoice.brand?.logoUrl;
+  const isDraft = (invoice.status ?? "draft") === "draft";
 
   const card = dark ? "bg-[#0f1117] border-zinc-800" : "bg-white border-zinc-200";
   const muted = dark ? "text-zinc-500" : "text-zinc-400";
@@ -83,6 +91,20 @@ export default function InvoicePreview({ dark, invoice, onEdit, onSave, onReset,
       setIsExporting(false);
     }
   };
+
+  const copyLink = async (kind: "invoice" | "payment", url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(kind);
+      setTimeout(() => setCopied(null), 2000);
+    } catch {
+      // clipboard can fail silently (permissions, insecure context) — not worth surfacing an error for
+    }
+  };
+
+  const publicInvoiceUrl = invoice.publicToken
+    ? `${window.location.origin}/invoice/${invoice.publicToken}`
+    : null;
 
   const Logo = logoUrl ? (
     <img src={logoUrl} alt="Business logo" className="h-10 w-auto object-contain" />
@@ -116,27 +138,71 @@ export default function InvoicePreview({ dark, invoice, onEdit, onSave, onReset,
           >
             {isExporting ? "Generating…" : "Download PDF"}
           </motion.button>
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={onEdit}
-            className={`px-3.5 sm:px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
-              dark
-                ? "border-zinc-700 text-zinc-300 hover:border-zinc-500"
-                : "border-zinc-200 text-zinc-600 hover:border-zinc-400"
-            }`}
-          >
-            Edit
-          </motion.button>
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={onSave}
-            disabled={isSaving}
-            className="px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all disabled:opacity-60"
-          >
-            {isSaving ? "Saving…" : "Save Invoice"}
-          </motion.button>
+
+          {isDraft ? (
+            <>
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                onClick={onEdit}
+                className={`px-3.5 sm:px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
+                  dark
+                    ? "border-zinc-700 text-zinc-300 hover:border-zinc-500"
+                    : "border-zinc-200 text-zinc-600 hover:border-zinc-400"
+                }`}
+              >
+                Edit
+              </motion.button>
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                onClick={onSave}
+                disabled={isSaving}
+                className="px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all disabled:opacity-60"
+              >
+                {isSaving ? "Saving…" : "Save Invoice"}
+              </motion.button>
+              {onSend && (
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  onClick={onSend}
+                  disabled={isSending}
+                  className="px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/25 transition-all disabled:opacity-60"
+                >
+                  {isSending ? "Sending…" : "Send Invoice"}
+                </motion.button>
+              )}
+            </>
+          ) : (
+            <>
+              {publicInvoiceUrl && (
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => copyLink("invoice", publicInvoiceUrl)}
+                  className={`px-3.5 sm:px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
+                    dark
+                      ? "border-zinc-700 text-zinc-300 hover:border-zinc-500"
+                      : "border-zinc-200 text-zinc-600 hover:border-zinc-400"
+                  }`}
+                >
+                  {copied === "invoice" ? "Copied ✓" : "Copy Invoice Link"}
+                </motion.button>
+              )}
+              {invoice.paymentLink && (
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => copyLink("payment", invoice.paymentLink!)}
+                  className="px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all"
+                >
+                  {copied === "payment" ? "Copied ✓" : "Copy Payment Link"}
+                </motion.button>
+              )}
+            </>
+          )}
         </div>
       </div>
+
+      {sendError && (
+        <p className="text-xs text-red-500 mb-3 text-right">{sendError}</p>
+      )}
 
       {exportError && (
         <p className="text-xs text-red-500 mb-3 text-right">{exportError}</p>

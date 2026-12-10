@@ -180,6 +180,7 @@ export function useInvoice() {
     },
     [authLoading, accessToken]
   );
+  
 
   const clearCurrentInvoice = useCallback(() => {
     setState((s) => ({
@@ -189,13 +190,47 @@ export function useInvoice() {
     }));
   }, []);
 
+
+  const [sending, setSending] = useState(false);
+
+
+  const sendInvoice = useCallback(
+    async (id: string): Promise<Invoice | null> => {
+      if (authLoading || !accessToken) return null;
+
+      setState((s) => ({ ...s, error: null }));
+      setSending(true);
+
+      try {
+        const sent = await invoiceBillingService.send(id);
+        setState((s) => ({
+          ...s,
+          currentInvoice: sent,
+          invoices: s.invoices.map((inv) => (inv.id === id ? sent : inv)),
+        }));
+        return sent;
+      } catch (err) {
+        setState((s) => ({
+          ...s,
+          error: err instanceof Error ? err.message : "Failed to send invoice.",
+        }));
+        return null;
+      } finally {
+        setSending(false);
+      }
+    },
+    [authLoading, accessToken]
+  );
+
+  // add `sending` and `sendInvoice` to the returned object at the bottom
   return {
     state,
-
-    listInvoices,
-    getInvoice,
-    createInvoice,
-    updateInvoice,
-    clearCurrentInvoice,
+    listInvoices, getInvoice, createInvoice, updateInvoice, clearCurrentInvoice,
+    sendInvoice, sending, // ← new
   };
+
+  
+
+
+  
 }

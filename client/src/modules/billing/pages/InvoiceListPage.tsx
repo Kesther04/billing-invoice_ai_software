@@ -88,8 +88,9 @@ export default function InvoiceListPage() {
   const [isSaving, setIsSaving]         = useState(false);
   const [saveError, setSaveError]       = useState<string | null>(null);
   const [saved, setSaved]               = useState(false);
+  const [sendError, setSendError]       = useState<string | null>(null); // ← new
 
-  const { listInvoices, createInvoice, updateInvoice } = useInvoice();
+  const { listInvoices, createInvoice, updateInvoice, sendInvoice, sending } = useInvoice(); // ← sendInvoice, sending added
   const { lastBrand, rememberBrand } = useBrandSettings();
 
   /* ── load from API ─────────────────────────────────────────── */
@@ -230,6 +231,22 @@ export default function InvoiceListPage() {
     updateInvoice,
     rememberBrand,
   ]);
+
+  /* ── send — flips draft → pending, generates the payment link, emails the client ── */
+  const handleSend = useCallback(async () => {
+    if (!activeInvoice) return;
+
+    setSendError(null);
+
+    const result = await sendInvoice(activeInvoice.id);
+
+    if (result) {
+      setInvoices((prev) => prev.map((inv) => (inv.id === result.id ? result : inv)));
+      setView({ name: "preview", invoice: result });
+    } else {
+      setSendError("Couldn't send this invoice. Please try again.");
+    }
+  }, [activeInvoice, sendInvoice]);
 
   /* ── step indicator logic ──────────────────────────────────── */
   const steps: { name: ViewName; label: string }[] = view.name === "list"
@@ -541,7 +558,10 @@ export default function InvoiceListPage() {
                 onEdit={() => setView({ name: "edit", invoice: activeInvoice })}
                 onSave={handleSave}
                 onReset={() => setView({ name: "list" })}
+                onSend={handleSend}
                 isSaving={isSaving}
+                isSending={sending}
+                sendError={sendError}
               />
             </motion.div>
           )}
