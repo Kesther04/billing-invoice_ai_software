@@ -11,6 +11,7 @@ import InvoicePreview from "../components/InvoicePreview";
 import InvoiceStatusBadge from "../components/InvoiceStatusBadge";
 import { useInvoice } from "../hooks/useInvoice";
 import { useBrandSettings } from "../hooks/useBrandSettings";
+import { Plus, Sparkles } from "lucide-react";
 
 /* ─────────────────────────────────────────────────────────────────
    TYPES
@@ -368,7 +369,7 @@ export default function InvoiceListPage() {
                   onClick={() => setView({ name: "create", invoice: makeFreshInvoice(lastBrand) })}
                   className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all"
                 >
-                  <span>✦</span>
+                  <Plus className="w-4 h-4 stroke-[2.2]" />
                   Create New Invoice
                 </motion.button>
                 <motion.button
@@ -381,7 +382,7 @@ export default function InvoiceListPage() {
                       : "border-zinc-200 text-zinc-600 hover:border-emerald-300"
                   }`}
                 >
-                  <span>⚡</span>
+                  <Sparkles className="w-4 h-4" />
                   Describe it instead
                 </motion.button>
               </div>

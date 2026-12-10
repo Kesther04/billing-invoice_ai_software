@@ -1,5 +1,6 @@
 // server/src/modules/billing/invoices/invoice.service.ts
 import * as invoiceRepository from "./invoice.repository";
+import * as paymentRepository from "../../revenue-automation/payments/payment.repository";
 import { isValidTransition, isTerminal } from "./invoice.status";
 import { createPaymentLink } from "../../../config/payment";
 import { sendInvoiceEmail } from "./invoice.mailer";
@@ -75,9 +76,16 @@ export async function sendInvoice(
     });
     paymentLink = link.link;
     flutterwaveReference = link.txRef;
+
+    await paymentRepository.createPayment({
+      invoiceId:      existing.id,
+      organizationId,
+      txRef:          link.txRef,
+      amount:         existing.total,
+      currency:       existing.currency,
+      checkoutUrl:    link.link,
+    });
   } catch (err) {
-    // Don't block sending the invoice over a payment-link failure — the
-    // client can still view it, and you can share another way to pay.
     console.error("[invoice.service] Flutterwave link generation failed:", err);
   }
 

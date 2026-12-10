@@ -7,6 +7,7 @@ import revRouter from "./modules/revenue-intelligence";
 import {clientRouter} from "./modules/clients";
 import cookieParser from "cookie-parser";
 import { errorMiddleware } from "./shared/middlewares/error.middleware";
+import revenueAutomationRouter from "./modules/revenue-automation";
 
 // express configuration
 const app = express();
@@ -54,6 +55,7 @@ app.use("/auth", authRouter); // Mount all auth routes under /auth
 app.use("/billing", billRouter ); // Mount all invoice and AI routes under /billing
 app.use("/revenue", revRouter); // Mount all revenue analytics routes under /revenue
 app.use("/clients", clientRouter); // Mount all client routes under /clients
+app.use("/", revenueAutomationRouter); // Mounts /payment-links and /payments/webhook
 
 // rate limiting
 // (add rate-limit.middleware here if/when it's wired in)
