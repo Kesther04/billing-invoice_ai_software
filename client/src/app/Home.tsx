@@ -148,7 +148,7 @@ const steps: StepData[] = [
     num: "01",
     title: "Describe the Work",
     desc: "Type a natural-language prompt. No forms, no fields — just describe the work and let AI do the rest.",
-    tag: "⚡ Prompt-based input",
+    tag: "▸ Prompt-based input",
   },
   {
     num: "02",
@@ -160,13 +160,13 @@ const steps: StepData[] = [
     num: "03",
     title: "Send & Auto-Follow Up",
     desc: "Invoice goes out instantly. TraqBill tracks opens, monitors due dates, and sends polite automated reminders.",
-    tag: "🔄 Zero manual follow-up",
+    tag: "↻ Zero manual follow-up",
   },
   {
     num: "04",
     title: "Track Revenue in Real Time",
     desc: "Watch payments land on your live dashboard. See cashflow trends, outstanding balances and top clients.",
-    tag: "📊 Live revenue intelligence",
+    tag: "▣ Live revenue intelligence",
   },
 ];
 
@@ -836,7 +836,7 @@ export default function HomeLandingPage(): React.ReactElement {
                 <motion.div key="panel-2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
                   <div className={`flex gap-3 items-start p-3 rounded-xl border ${t.border(dark)} ${dark ? "bg-slate-800/40" : "bg-slate-50"}`}>
                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0 ${dark ? "bg-emerald-900/60 text-emerald-400" : "bg-emerald-50 text-emerald-600"}`}>
-                      🔔
+                      ●
                     </div>
                     <div>
                       <div className={`text-xs font-semibold ${t.text(dark)}`}>Automated Reminder Sequence</div>
@@ -848,8 +848,8 @@ export default function HomeLandingPage(): React.ReactElement {
                       { done: true,  label: "✓ Invoice sent — Day 0"       },
                       { done: true,  label: "✓ Viewed by client — Day 2"   },
                       { done: true,  label: "✓ Friendly reminder — Day 12" },
-                      { done: false, label: "⏳ Final notice — Day 14"     },
-                      { done: false, label: "⏳ Escalation — Day 21"       },
+                      { done: false, label: "○ Final notice — Day 14"     },
+                      { done: false, label: "○ Escalation — Day 21"       },
                     ].map((row, i) => (
                       <div key={i} className="flex items-center gap-2.5">
                         <div className={`w-2 h-2 rounded-full shrink-0 ${row.done ? "bg-emerald-500" : t.border(dark)}`} />
