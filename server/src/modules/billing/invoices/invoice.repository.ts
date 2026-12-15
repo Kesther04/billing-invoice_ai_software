@@ -2,6 +2,7 @@
 import prisma from "../../../config/prisma";
 import type { CreateInvoiceBody, InvoiceDTO, UpdateInvoiceBody } from "./invoice.types";
 import { resolveStatus, isTerminal } from "./invoice.status";
+import { recomputeBalanceDue } from "./invoice.balance";
 import { nanoid } from "nanoid";
 import { Prisma } from "../../../generated/client";
 
@@ -20,9 +21,13 @@ function toDTO(invoice: {
   discountAmount: number;
   total: number;
   currency: string;
+  amountPaid: number;
+  balanceDue: number;
+  depositAmount: number | null;
   notes: string | null;
   brand: unknown;
   clientId: string | null;
+  recurringInvoiceId: string | null;
   publicToken: string | null;
   paymentLink: string | null;
   sentAt: Date | null;
@@ -49,9 +54,13 @@ function toDTO(invoice: {
     discountAmount: invoice.discountAmount,
     total:          invoice.total,
     currency:       invoice.currency,
+    amountPaid:     invoice.amountPaid,
+    balanceDue:     invoice.balanceDue,
+    depositAmount:  invoice.depositAmount ?? undefined,
     notes:          invoice.notes ?? undefined,
     brand:          (invoice.brand as InvoiceDTO["brand"]) ?? undefined,
     clientId:       invoice.clientId ?? undefined,
+    recurringInvoiceId: invoice.recurringInvoiceId ?? undefined,
     publicToken:    invoice.publicToken ?? undefined,
     paymentLink:    invoice.paymentLink ?? undefined,
     sentAt:         invoice.sentAt?.toISOString(),
@@ -74,7 +83,7 @@ export function generatePublicToken(): string {
   return nanoid(32);
 }
 
-/* ── Create / List / Get / Update / Delete — unchanged from Layer 1 ─────────── */
+/* ── Create / List / Get / Update / Delete ──────────────────────────────── */
 export async function createInvoice(
   body: CreateInvoiceBody,
   organizationId: string,
@@ -95,6 +104,11 @@ export async function createInvoice(
       discountAmount: body.discountAmount,
       total:          body.total,
       currency:       body.currency ?? "USD",
+      // A brand-new invoice always starts fully unpaid — amountPaid only
+      // ever moves via a confirmed payment (payment.repository), never here.
+      amountPaid:     0,
+      balanceDue:     body.total,
+      depositAmount:  body.depositAmount,
       notes:          body.notes,
       brand:          body.brand as object | undefined,
       aiPrompt:       body.aiPrompt,
@@ -103,6 +117,7 @@ export async function createInvoice(
       organization:   { connect: { id: organizationId } },
       ...(body.clientId ? { client:    { connect: { id: body.clientId } } } : {}),
       ...(createdById   ? { createdBy: { connect: { id: createdById } } } : {}),
+      ...(body.recurringInvoiceId ? { recurringInvoice: { connect: { id: body.recurringInvoiceId } } } : {}),
       lineItems: {
         create: body.lineItems.map((li) => ({
           description: li.description,
@@ -159,8 +174,14 @@ export async function updateInvoice(
       ...(body.taxRate        !== undefined ? { taxRate:        body.taxRate }        : {}),
       ...(body.taxAmount      !== undefined ? { taxAmount:      body.taxAmount }      : {}),
       ...(body.discountAmount !== undefined ? { discountAmount: body.discountAmount } : {}),
-      ...(body.total          !== undefined ? { total:          body.total }          : {}),
+      // Editing line items changes the total, which can change the
+      // outstanding balance even though no new payment happened — keep
+      // balanceDue in lockstep with (possibly unchanged) amountPaid.
+      ...(body.total          !== undefined
+        ? { total: body.total, balanceDue: recomputeBalanceDue(body.total, existing.amountPaid) }
+        : {}),
       ...(body.currency       ? { currency:       body.currency }        : {}),
+      ...(body.depositAmount  !== undefined ? { depositAmount: body.depositAmount } : {}),
       ...(body.notes          !== undefined ? { notes:          body.notes }          : {}),
       ...(body.brand          !== undefined ? { brand:          body.brand as object } : {}),
       ...(body.clientId       ? { client: { connect: { id: body.clientId } } }        : {}),
@@ -192,7 +213,6 @@ export async function deleteInvoice(id: string, organizationId: string): Promise
 /* ── Mark as sent (status: draft → pending) ──────────────────────────────────
    Stamps the public token, the Paystack link/reference and sentAt in one go,
    since those only ever get set at send-time. */
-// server/src/modules/billing/invoices/invoice.repository.ts — markSent only
 export async function markSent(
   id: string,
   organizationId: string,
@@ -228,7 +248,7 @@ export async function findByPublicToken(token: string): Promise<InvoiceDTO | nul
 
 /* ── Mark viewed (status: pending → viewed) ───────────────────────────────
    Idempotent: a second, third, nth open updates nothing once viewedAt is
-   already set, and never downgrades a paid/cancelled invoice. */
+   already set, and never downgrades a paid/partially_paid/cancelled invoice. */
 export async function markViewed(id: string): Promise<InvoiceDTO | null> {
   const existing = await prisma.invoice.findUnique({ where: { id }, include: INCLUDE_LINE_ITEMS });
   if (!existing) return null;

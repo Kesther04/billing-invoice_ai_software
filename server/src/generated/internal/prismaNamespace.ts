@@ -393,7 +393,8 @@ export const ModelName = {
   PromptRun: 'PromptRun',
   UserSession: 'UserSession',
   Payment: 'Payment',
-  PaymentWebhookEvent: 'PaymentWebhookEvent'
+  PaymentWebhookEvent: 'PaymentWebhookEvent',
+  RecurringInvoice: 'RecurringInvoice'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -409,7 +410,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "passwordResetToken" | "client" | "invoice" | "lineItem" | "promptRun" | "userSession" | "payment" | "paymentWebhookEvent"
+    modelProps: "organization" | "user" | "passwordResetToken" | "client" | "invoice" | "lineItem" | "promptRun" | "userSession" | "payment" | "paymentWebhookEvent" | "recurringInvoice"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1153,6 +1154,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RecurringInvoice: {
+      payload: Prisma.$RecurringInvoicePayload<ExtArgs>
+      fields: Prisma.RecurringInvoiceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecurringInvoiceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecurringInvoiceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>
+        }
+        findFirst: {
+          args: Prisma.RecurringInvoiceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecurringInvoiceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>
+        }
+        findMany: {
+          args: Prisma.RecurringInvoiceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>[]
+        }
+        create: {
+          args: Prisma.RecurringInvoiceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>
+        }
+        createMany: {
+          args: Prisma.RecurringInvoiceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecurringInvoiceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>[]
+        }
+        delete: {
+          args: Prisma.RecurringInvoiceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>
+        }
+        update: {
+          args: Prisma.RecurringInvoiceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>
+        }
+        deleteMany: {
+          args: Prisma.RecurringInvoiceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecurringInvoiceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecurringInvoiceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>[]
+        }
+        upsert: {
+          args: Prisma.RecurringInvoiceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringInvoicePayload>
+        }
+        aggregate: {
+          args: Prisma.RecurringInvoiceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecurringInvoice>
+        }
+        groupBy: {
+          args: Prisma.RecurringInvoiceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecurringInvoiceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecurringInvoiceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecurringInvoiceCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1260,6 +1335,9 @@ export const InvoiceScalarFieldEnum = {
   discountAmount: 'discountAmount',
   total: 'total',
   currency: 'currency',
+  amountPaid: 'amountPaid',
+  balanceDue: 'balanceDue',
+  depositAmount: 'depositAmount',
   notes: 'notes',
   brand: 'brand',
   aiPrompt: 'aiPrompt',
@@ -1268,6 +1346,7 @@ export const InvoiceScalarFieldEnum = {
   organizationId: 'organizationId',
   clientId: 'clientId',
   createdById: 'createdById',
+  recurringInvoiceId: 'recurringInvoiceId',
   publicToken: 'publicToken',
   paymentLink: 'paymentLink',
   flutterwaveReference: 'flutterwaveReference',
@@ -1330,6 +1409,7 @@ export const PaymentScalarFieldEnum = {
   confirmedTransactionId: 'confirmedTransactionId',
   amount: 'amount',
   currency: 'currency',
+  kind: 'kind',
   status: 'status',
   checkoutUrl: 'checkoutUrl',
   paidAt: 'paidAt',
@@ -1352,6 +1432,29 @@ export const PaymentWebhookEventScalarFieldEnum = {
 } as const
 
 export type PaymentWebhookEventScalarFieldEnum = (typeof PaymentWebhookEventScalarFieldEnum)[keyof typeof PaymentWebhookEventScalarFieldEnum]
+
+
+export const RecurringInvoiceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  clientId: 'clientId',
+  createdById: 'createdById',
+  frequency: 'frequency',
+  interval: 'interval',
+  dayOfMonth: 'dayOfMonth',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  nextRunDate: 'nextRunDate',
+  occurrencesCount: 'occurrencesCount',
+  maxOccurrences: 'maxOccurrences',
+  status: 'status',
+  template: 'template',
+  lastGeneratedInvoiceId: 'lastGeneratedInvoiceId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecurringInvoiceScalarFieldEnum = (typeof RecurringInvoiceScalarFieldEnum)[keyof typeof RecurringInvoiceScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1535,6 +1638,20 @@ export type ListEnumPromptRunStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
 
 
 /**
+ * Reference to a field of type 'PaymentKind'
+ */
+export type EnumPaymentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentKind'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentKind[]'
+ */
+export type ListEnumPaymentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'PaymentStatus'
  */
 export type EnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentStatus'>
@@ -1549,6 +1666,20 @@ export type ListEnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'RecurrenceFrequency'
+ */
+export type EnumRecurrenceFrequencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecurrenceFrequency'>
+    
+
+
+/**
+ * Reference to a field of type 'RecurrenceFrequency[]'
+ */
+export type ListEnumRecurrenceFrequencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecurrenceFrequency[]'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -1559,6 +1690,20 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RecurringInvoiceStatus'
+ */
+export type EnumRecurringInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecurringInvoiceStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'RecurringInvoiceStatus[]'
+ */
+export type ListEnumRecurringInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecurringInvoiceStatus[]'>
     
 
 /**
@@ -1666,6 +1811,7 @@ export type GlobalOmitConfig = {
   userSession?: Prisma.UserSessionOmit
   payment?: Prisma.PaymentOmit
   paymentWebhookEvent?: Prisma.PaymentWebhookEventOmit
+  recurringInvoice?: Prisma.RecurringInvoiceOmit
 }
 
 /* Types for Logging */

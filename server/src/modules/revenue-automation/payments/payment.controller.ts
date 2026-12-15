@@ -9,7 +9,11 @@ export async function generatePaymentLink(req: Request, res: Response): Promise<
   if (!organizationId) { res.status(401).json({ message: "Unauthorized" }); return; }
 
   try {
-    const link = await paymentService.generatePaymentLink(req.body.invoiceId, organizationId);
+    const link = await paymentService.generatePaymentLink(
+      req.body.invoiceId,
+      organizationId,
+      req.body.amount // Phase 10 — optional deposit/partial amount
+    );
     res.status(201).json(link);
   } catch (err) {
     handleError(err, res);

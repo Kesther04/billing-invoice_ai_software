@@ -1,8 +1,9 @@
 // server/src/modules/revenue-automation/payments/payment.repository.ts
 import prisma from "../../../config/prisma";
 import { Prisma } from "../../../generated/client";
-import type { PaymentLinkDTO } from "./payment.types";
+import type { PaymentLinkDTO, PaymentKindValue } from "./payment.types";
 import type { PaymentStatusValue } from "../../../shared/constants/paymentStatus";
+import { recomputeBalanceDue, statusForBalance, type BalanceAffectingStatus } from "../../billing/invoices/invoice.balance";
 
 const INCLUDE_INVOICE = {
   invoice: { select: { invoiceNumber: true, toParty: true } },
@@ -13,6 +14,7 @@ type PaymentRow = {
   invoiceId: string;
   amount: number;
   currency: string;
+  kind: string;
   status: string;
   checkoutUrl: string;
   paidAt: Date | null;
@@ -29,6 +31,7 @@ function toPaymentLinkDTO(row: PaymentRow): PaymentLinkDTO {
     clientName:    toParty?.name ?? "—",
     amount:        row.amount,
     currency:      row.currency,
+    kind:          row.kind as PaymentLinkDTO["kind"],
     url:           row.checkoutUrl,
     status:        row.status as PaymentLinkDTO["status"],
     expiresAt:     null,
@@ -44,6 +47,7 @@ export async function createPayment(input: {
   amount:         number;
   currency:       string;
   checkoutUrl:    string;
+  kind?:          PaymentKindValue;
 }): Promise<PaymentLinkDTO> {
   const payment = await prisma.payment.create({
     data: {
@@ -52,6 +56,7 @@ export async function createPayment(input: {
       txRef:          input.txRef,
       amount:         input.amount,
       currency:       input.currency,
+      kind:           (input.kind ?? "full") as any,
       checkoutUrl:    input.checkoutUrl,
       status:         "unpaid",
     },
@@ -110,10 +115,27 @@ export async function recordWebhookEventIfNew(params: {
 }
 
 /**
- * Applies a confirmed/failed result to the Payment row and, only when it
- * resolves to "paid", flips the Invoice to paid too — both writes in one
- * transaction so they can never disagree. Guarded against double-paying
- * an invoice that's already paid or cancelled via the updateMany WHERE.
+ * Applies a confirmed/failed result to the Payment row and, when the
+ * payment confirms as "paid", folds payment.amount into the invoice's
+ * running balance — both writes in one transaction so they can never
+ * disagree.
+ *
+ * Phase 10: a confirmed payment no longer always flips the invoice straight
+ * to "paid". It adds payment.amount to the invoice's amountPaid and only
+ * reaches "paid" once that covers the full total; anything less lands on
+ * "partially_paid" — which is exactly what lets a deposit, a later partial
+ * payment, and a final balance payment compose correctly (deposit → still
+ * partially_paid with a reduced balance; final payment → paid, balance 0).
+ *
+ * The amountPaid bump is applied as an atomic DB-level `increment`
+ * (guarded by `status: { not: "cancelled" }` via updateMany, since
+ * Prisma's unique `update()` can't carry an extra WHERE condition) rather
+ * than a read-then-write, so two payments confirming for the same invoice
+ * concurrently (e.g. a deposit and a same-second manual partial payment)
+ * can never lose one of the increments to a race. The resulting
+ * status/balanceDue are then derived from the already-incremented value
+ * via the same recomputeBalanceDue/statusForBalance helpers
+ * invoice.balance.test.ts exercises directly.
  *
  * Only ever called once per Flutterwave transaction id, because the
  * caller (payment.service) gates on recordWebhookEventIfNew first.
@@ -123,9 +145,9 @@ export async function applyPaymentResult(params: {
   invoiceId:              string;
   confirmedTransactionId: string;
   status:                 PaymentStatusValue;
-}): Promise<{ invoiceMarkedPaid: boolean }> {
+}): Promise<{ invoiceMarkedPaid: boolean; invoiceStatus?: BalanceAffectingStatus; amountPaid?: number; balanceDue?: number }> {
   return prisma.$transaction(async (tx) => {
-    await tx.payment.update({
+    const payment = await tx.payment.update({
       where: { id: params.paymentId },
       data: {
         status:                 params.status,
@@ -134,15 +156,36 @@ export async function applyPaymentResult(params: {
       },
     });
 
-    let invoiceMarkedPaid = false;
-    if (params.status === "paid") {
-      const result = await tx.invoice.updateMany({
-        where: { id: params.invoiceId, status: { notIn: ["paid", "cancelled"] } },
-        data:  { status: "paid" },
-      });
-      invoiceMarkedPaid = result.count > 0;
+    if (params.status !== "paid") {
+      return { invoiceMarkedPaid: false };
     }
 
-    return { invoiceMarkedPaid };
+    // Atomic — never lost under concurrent confirmations for the same invoice.
+    const increment = await tx.invoice.updateMany({
+      where: { id: params.invoiceId, status: { not: "cancelled" } },
+      data:  { amountPaid: { increment: payment.amount } },
+    });
+
+    if (increment.count === 0) {
+      // Invoice missing, or already cancelled — a cancelled invoice is never
+      // automatically resurrected by a late/duplicate payment confirmation.
+      return { invoiceMarkedPaid: false };
+    }
+
+    const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: params.invoiceId } });
+    const balanceDue = recomputeBalanceDue(invoice.total, invoice.amountPaid);
+    const status = statusForBalance(balanceDue);
+
+    const updated = await tx.invoice.update({
+      where: { id: params.invoiceId },
+      data:  { balanceDue, status: status as any },
+    });
+
+    return {
+      invoiceMarkedPaid: status === "paid",
+      invoiceStatus:     updated.status as BalanceAffectingStatus,
+      amountPaid:        updated.amountPaid,
+      balanceDue:        updated.balanceDue,
+    };
   });
 }

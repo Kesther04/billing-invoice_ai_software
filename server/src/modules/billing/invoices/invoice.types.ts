@@ -21,9 +21,12 @@ export interface InvoiceBrand {
   template?: "classic" | "modern" | "minimal";
 }
 
+export type InvoiceStatusValue =
+  | "draft" | "pending" | "viewed" | "partially_paid" | "paid" | "overdue" | "cancelled";
+
 export interface CreateInvoiceBody {
   invoiceNumber?:  string;
-  status?:         "draft" | "pending" | "viewed" | "paid" | "overdue" | "cancelled";
+  status?:         InvoiceStatusValue;
   from:            Party;
   to:              Party;
   issueDate:       string;
@@ -42,6 +45,11 @@ export interface CreateInvoiceBody {
   aiConfidence?:   number;
   promptRunId?:    string;
   clientId?:       string;
+  /** Phase 10 — require this amount up front instead of the full total. */
+  depositAmount?:  number;
+  /** Phase 10 — set only when this invoice is being stamped out by a
+   *  RecurringInvoice run; never set directly by the client. */
+  recurringInvoiceId?: string;
 }
 
 export type UpdateInvoiceBody = Partial<CreateInvoiceBody>;
@@ -49,7 +57,7 @@ export type UpdateInvoiceBody = Partial<CreateInvoiceBody>;
 export interface InvoiceDTO {
   id:                string;
   invoiceNumber:     string;
-  status:            "draft" | "pending" | "viewed" | "paid" | "overdue" | "cancelled";
+  status:            InvoiceStatusValue;
   source:            "manual" | "ai";
   from:              Party;
   to:                Party;
@@ -70,6 +78,11 @@ export interface InvoiceDTO {
   paymentLink?:      string;
   sentAt?:           string;
   viewedAt?:         string;
+  // Phase 10 — partial/deposit payments + balance tracking
+  amountPaid:        number;
+  balanceDue:        number;
+  depositAmount?:    number;
+  recurringInvoiceId?: string;
   createdAt:         string;
   updatedAt:         string;
 }

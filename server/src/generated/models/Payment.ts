@@ -43,6 +43,7 @@ export type PaymentMinAggregateOutputType = {
   confirmedTransactionId: string | null
   amount: number | null
   currency: string | null
+  kind: $Enums.PaymentKind | null
   status: $Enums.PaymentStatus | null
   checkoutUrl: string | null
   paidAt: Date | null
@@ -59,6 +60,7 @@ export type PaymentMaxAggregateOutputType = {
   confirmedTransactionId: string | null
   amount: number | null
   currency: string | null
+  kind: $Enums.PaymentKind | null
   status: $Enums.PaymentStatus | null
   checkoutUrl: string | null
   paidAt: Date | null
@@ -75,6 +77,7 @@ export type PaymentCountAggregateOutputType = {
   confirmedTransactionId: number
   amount: number
   currency: number
+  kind: number
   status: number
   checkoutUrl: number
   paidAt: number
@@ -101,6 +104,7 @@ export type PaymentMinAggregateInputType = {
   confirmedTransactionId?: true
   amount?: true
   currency?: true
+  kind?: true
   status?: true
   checkoutUrl?: true
   paidAt?: true
@@ -117,6 +121,7 @@ export type PaymentMaxAggregateInputType = {
   confirmedTransactionId?: true
   amount?: true
   currency?: true
+  kind?: true
   status?: true
   checkoutUrl?: true
   paidAt?: true
@@ -133,6 +138,7 @@ export type PaymentCountAggregateInputType = {
   confirmedTransactionId?: true
   amount?: true
   currency?: true
+  kind?: true
   status?: true
   checkoutUrl?: true
   paidAt?: true
@@ -236,6 +242,7 @@ export type PaymentGroupByOutputType = {
   confirmedTransactionId: string | null
   amount: number
   currency: string
+  kind: $Enums.PaymentKind
   status: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt: Date | null
@@ -275,6 +282,7 @@ export type PaymentWhereInput = {
   confirmedTransactionId?: Prisma.StringNullableFilter<"Payment"> | string | null
   amount?: Prisma.FloatFilter<"Payment"> | number
   currency?: Prisma.StringFilter<"Payment"> | string
+  kind?: Prisma.EnumPaymentKindFilter<"Payment"> | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFilter<"Payment"> | string
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -294,6 +302,7 @@ export type PaymentOrderByWithRelationInput = {
   confirmedTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -316,6 +325,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   confirmedTransactionId?: Prisma.StringNullableFilter<"Payment"> | string | null
   amount?: Prisma.FloatFilter<"Payment"> | number
   currency?: Prisma.StringFilter<"Payment"> | string
+  kind?: Prisma.EnumPaymentKindFilter<"Payment"> | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFilter<"Payment"> | string
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -335,6 +345,7 @@ export type PaymentOrderByWithAggregationInput = {
   confirmedTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -359,6 +370,7 @@ export type PaymentScalarWhereWithAggregatesInput = {
   confirmedTransactionId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   amount?: Prisma.FloatWithAggregatesFilter<"Payment"> | number
   currency?: Prisma.StringWithAggregatesFilter<"Payment"> | string
+  kind?: Prisma.EnumPaymentKindWithAggregatesFilter<"Payment"> | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Payment"> | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
@@ -373,6 +385,7 @@ export type PaymentCreateInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -392,6 +405,7 @@ export type PaymentUncheckedCreateInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -407,6 +421,7 @@ export type PaymentUpdateInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -426,6 +441,7 @@ export type PaymentUncheckedUpdateInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -443,6 +459,7 @@ export type PaymentCreateManyInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -457,6 +474,7 @@ export type PaymentUpdateManyMutationInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -473,6 +491,7 @@ export type PaymentUncheckedUpdateManyInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -499,6 +518,7 @@ export type PaymentCountOrderByAggregateInput = {
   confirmedTransactionId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -519,6 +539,7 @@ export type PaymentMaxOrderByAggregateInput = {
   confirmedTransactionId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -535,6 +556,7 @@ export type PaymentMinOrderByAggregateInput = {
   confirmedTransactionId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -635,6 +657,10 @@ export type PaymentUncheckedUpdateManyWithoutInvoiceNestedInput = {
   deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
 }
 
+export type EnumPaymentKindFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentKind
+}
+
 export type EnumPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PaymentStatus
 }
@@ -660,6 +686,7 @@ export type PaymentCreateWithoutOrganizationInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -677,6 +704,7 @@ export type PaymentUncheckedCreateWithoutOrganizationInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -723,6 +751,7 @@ export type PaymentScalarWhereInput = {
   confirmedTransactionId?: Prisma.StringNullableFilter<"Payment"> | string | null
   amount?: Prisma.FloatFilter<"Payment"> | number
   currency?: Prisma.StringFilter<"Payment"> | string
+  kind?: Prisma.EnumPaymentKindFilter<"Payment"> | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFilter<"Payment"> | string
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -737,6 +766,7 @@ export type PaymentCreateWithoutInvoiceInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -754,6 +784,7 @@ export type PaymentUncheckedCreateWithoutInvoiceInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -795,6 +826,7 @@ export type PaymentCreateWithoutWebhookEventsInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -813,6 +845,7 @@ export type PaymentUncheckedCreateWithoutWebhookEventsInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -843,6 +876,7 @@ export type PaymentUpdateWithoutWebhookEventsInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -861,6 +895,7 @@ export type PaymentUncheckedUpdateWithoutWebhookEventsInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -876,6 +911,7 @@ export type PaymentCreateManyOrganizationInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -890,6 +926,7 @@ export type PaymentUpdateWithoutOrganizationInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -907,6 +944,7 @@ export type PaymentUncheckedUpdateWithoutOrganizationInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -923,6 +961,7 @@ export type PaymentUncheckedUpdateManyWithoutOrganizationInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -938,6 +977,7 @@ export type PaymentCreateManyInvoiceInput = {
   confirmedTransactionId?: string | null
   amount: number
   currency: string
+  kind?: $Enums.PaymentKind
   status?: $Enums.PaymentStatus
   checkoutUrl: string
   paidAt?: Date | string | null
@@ -952,6 +992,7 @@ export type PaymentUpdateWithoutInvoiceInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -969,6 +1010,7 @@ export type PaymentUncheckedUpdateWithoutInvoiceInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -985,6 +1027,7 @@ export type PaymentUncheckedUpdateManyWithoutInvoiceInput = {
   confirmedTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   checkoutUrl?: Prisma.StringFieldUpdateOperationsInput | string
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1032,6 +1075,7 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   confirmedTransactionId?: boolean
   amount?: boolean
   currency?: boolean
+  kind?: boolean
   status?: boolean
   checkoutUrl?: boolean
   paidAt?: boolean
@@ -1052,6 +1096,7 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   confirmedTransactionId?: boolean
   amount?: boolean
   currency?: boolean
+  kind?: boolean
   status?: boolean
   checkoutUrl?: boolean
   paidAt?: boolean
@@ -1070,6 +1115,7 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   confirmedTransactionId?: boolean
   amount?: boolean
   currency?: boolean
+  kind?: boolean
   status?: boolean
   checkoutUrl?: boolean
   paidAt?: boolean
@@ -1088,6 +1134,7 @@ export type PaymentSelectScalar = {
   confirmedTransactionId?: boolean
   amount?: boolean
   currency?: boolean
+  kind?: boolean
   status?: boolean
   checkoutUrl?: boolean
   paidAt?: boolean
@@ -1095,7 +1142,7 @@ export type PaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceId" | "organizationId" | "provider" | "txRef" | "confirmedTransactionId" | "amount" | "currency" | "status" | "checkoutUrl" | "paidAt" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceId" | "organizationId" | "provider" | "txRef" | "confirmedTransactionId" | "amount" | "currency" | "kind" | "status" | "checkoutUrl" | "paidAt" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   invoice?: boolean | Prisma.InvoiceDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1127,6 +1174,7 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     confirmedTransactionId: string | null
     amount: number
     currency: string
+    kind: $Enums.PaymentKind
     status: $Enums.PaymentStatus
     checkoutUrl: string
     paidAt: Date | null
@@ -1566,6 +1614,7 @@ export interface PaymentFieldRefs {
   readonly confirmedTransactionId: Prisma.FieldRef<"Payment", 'String'>
   readonly amount: Prisma.FieldRef<"Payment", 'Float'>
   readonly currency: Prisma.FieldRef<"Payment", 'String'>
+  readonly kind: Prisma.FieldRef<"Payment", 'PaymentKind'>
   readonly status: Prisma.FieldRef<"Payment", 'PaymentStatus'>
   readonly checkoutUrl: Prisma.FieldRef<"Payment", 'String'>
   readonly paidAt: Prisma.FieldRef<"Payment", 'DateTime'>

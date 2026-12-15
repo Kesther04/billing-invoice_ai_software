@@ -13,6 +13,7 @@ export const InvoiceStatus = {
   draft: 'draft',
   pending: 'pending',
   viewed: 'viewed',
+  partially_paid: 'partially_paid',
   paid: 'paid',
   overdue: 'overdue',
   cancelled: 'cancelled'
@@ -30,6 +31,15 @@ export const PaymentStatus = {
 } as const
 
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
+
+
+export const PaymentKind = {
+  full: 'full',
+  deposit: 'deposit',
+  partial: 'partial'
+} as const
+
+export type PaymentKind = (typeof PaymentKind)[keyof typeof PaymentKind]
 
 
 export const InvoiceSource = {
@@ -63,3 +73,23 @@ export const PromptRunStatus = {
 } as const
 
 export type PromptRunStatus = (typeof PromptRunStatus)[keyof typeof PromptRunStatus]
+
+
+export const RecurrenceFrequency = {
+  weekly: 'weekly',
+  monthly: 'monthly',
+  quarterly: 'quarterly',
+  yearly: 'yearly'
+} as const
+
+export type RecurrenceFrequency = (typeof RecurrenceFrequency)[keyof typeof RecurrenceFrequency]
+
+
+export const RecurringInvoiceStatus = {
+  active: 'active',
+  paused: 'paused',
+  cancelled: 'cancelled',
+  completed: 'completed'
+} as const
+
+export type RecurringInvoiceStatus = (typeof RecurringInvoiceStatus)[keyof typeof RecurringInvoiceStatus]

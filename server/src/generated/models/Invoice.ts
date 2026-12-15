@@ -32,6 +32,9 @@ export type InvoiceAvgAggregateOutputType = {
   taxAmount: number | null
   discountAmount: number | null
   total: number | null
+  amountPaid: number | null
+  balanceDue: number | null
+  depositAmount: number | null
   aiConfidence: number | null
 }
 
@@ -41,6 +44,9 @@ export type InvoiceSumAggregateOutputType = {
   taxAmount: number | null
   discountAmount: number | null
   total: number | null
+  amountPaid: number | null
+  balanceDue: number | null
+  depositAmount: number | null
   aiConfidence: number | null
 }
 
@@ -57,6 +63,9 @@ export type InvoiceMinAggregateOutputType = {
   discountAmount: number | null
   total: number | null
   currency: string | null
+  amountPaid: number | null
+  balanceDue: number | null
+  depositAmount: number | null
   notes: string | null
   aiPrompt: string | null
   aiConfidence: number | null
@@ -64,6 +73,7 @@ export type InvoiceMinAggregateOutputType = {
   organizationId: string | null
   clientId: string | null
   createdById: string | null
+  recurringInvoiceId: string | null
   publicToken: string | null
   paymentLink: string | null
   flutterwaveReference: string | null
@@ -86,6 +96,9 @@ export type InvoiceMaxAggregateOutputType = {
   discountAmount: number | null
   total: number | null
   currency: string | null
+  amountPaid: number | null
+  balanceDue: number | null
+  depositAmount: number | null
   notes: string | null
   aiPrompt: string | null
   aiConfidence: number | null
@@ -93,6 +106,7 @@ export type InvoiceMaxAggregateOutputType = {
   organizationId: string | null
   clientId: string | null
   createdById: string | null
+  recurringInvoiceId: string | null
   publicToken: string | null
   paymentLink: string | null
   flutterwaveReference: string | null
@@ -117,6 +131,9 @@ export type InvoiceCountAggregateOutputType = {
   discountAmount: number
   total: number
   currency: number
+  amountPaid: number
+  balanceDue: number
+  depositAmount: number
   notes: number
   brand: number
   aiPrompt: number
@@ -125,6 +142,7 @@ export type InvoiceCountAggregateOutputType = {
   organizationId: number
   clientId: number
   createdById: number
+  recurringInvoiceId: number
   publicToken: number
   paymentLink: number
   flutterwaveReference: number
@@ -142,6 +160,9 @@ export type InvoiceAvgAggregateInputType = {
   taxAmount?: true
   discountAmount?: true
   total?: true
+  amountPaid?: true
+  balanceDue?: true
+  depositAmount?: true
   aiConfidence?: true
 }
 
@@ -151,6 +172,9 @@ export type InvoiceSumAggregateInputType = {
   taxAmount?: true
   discountAmount?: true
   total?: true
+  amountPaid?: true
+  balanceDue?: true
+  depositAmount?: true
   aiConfidence?: true
 }
 
@@ -167,6 +191,9 @@ export type InvoiceMinAggregateInputType = {
   discountAmount?: true
   total?: true
   currency?: true
+  amountPaid?: true
+  balanceDue?: true
+  depositAmount?: true
   notes?: true
   aiPrompt?: true
   aiConfidence?: true
@@ -174,6 +201,7 @@ export type InvoiceMinAggregateInputType = {
   organizationId?: true
   clientId?: true
   createdById?: true
+  recurringInvoiceId?: true
   publicToken?: true
   paymentLink?: true
   flutterwaveReference?: true
@@ -196,6 +224,9 @@ export type InvoiceMaxAggregateInputType = {
   discountAmount?: true
   total?: true
   currency?: true
+  amountPaid?: true
+  balanceDue?: true
+  depositAmount?: true
   notes?: true
   aiPrompt?: true
   aiConfidence?: true
@@ -203,6 +234,7 @@ export type InvoiceMaxAggregateInputType = {
   organizationId?: true
   clientId?: true
   createdById?: true
+  recurringInvoiceId?: true
   publicToken?: true
   paymentLink?: true
   flutterwaveReference?: true
@@ -227,6 +259,9 @@ export type InvoiceCountAggregateInputType = {
   discountAmount?: true
   total?: true
   currency?: true
+  amountPaid?: true
+  balanceDue?: true
+  depositAmount?: true
   notes?: true
   brand?: true
   aiPrompt?: true
@@ -235,6 +270,7 @@ export type InvoiceCountAggregateInputType = {
   organizationId?: true
   clientId?: true
   createdById?: true
+  recurringInvoiceId?: true
   publicToken?: true
   paymentLink?: true
   flutterwaveReference?: true
@@ -346,6 +382,9 @@ export type InvoiceGroupByOutputType = {
   discountAmount: number
   total: number
   currency: string
+  amountPaid: number
+  balanceDue: number
+  depositAmount: number | null
   notes: string | null
   brand: runtime.JsonValue | null
   aiPrompt: string | null
@@ -354,6 +393,7 @@ export type InvoiceGroupByOutputType = {
   organizationId: string
   clientId: string | null
   createdById: string | null
+  recurringInvoiceId: string | null
   publicToken: string | null
   paymentLink: string | null
   flutterwaveReference: string | null
@@ -401,6 +441,9 @@ export type InvoiceWhereInput = {
   discountAmount?: Prisma.FloatFilter<"Invoice"> | number
   total?: Prisma.FloatFilter<"Invoice"> | number
   currency?: Prisma.StringFilter<"Invoice"> | string
+  amountPaid?: Prisma.FloatFilter<"Invoice"> | number
+  balanceDue?: Prisma.FloatFilter<"Invoice"> | number
+  depositAmount?: Prisma.FloatNullableFilter<"Invoice"> | number | null
   notes?: Prisma.StringNullableFilter<"Invoice"> | string | null
   brand?: Prisma.JsonNullableFilter<"Invoice">
   aiPrompt?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -409,6 +452,7 @@ export type InvoiceWhereInput = {
   organizationId?: Prisma.StringFilter<"Invoice"> | string
   clientId?: Prisma.StringNullableFilter<"Invoice"> | string | null
   createdById?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  recurringInvoiceId?: Prisma.StringNullableFilter<"Invoice"> | string | null
   publicToken?: Prisma.StringNullableFilter<"Invoice"> | string | null
   paymentLink?: Prisma.StringNullableFilter<"Invoice"> | string | null
   flutterwaveReference?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -420,6 +464,7 @@ export type InvoiceWhereInput = {
   client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   promptRun?: Prisma.XOR<Prisma.PromptRunNullableScalarRelationFilter, Prisma.PromptRunWhereInput> | null
+  recurringInvoice?: Prisma.XOR<Prisma.RecurringInvoiceNullableScalarRelationFilter, Prisma.RecurringInvoiceWhereInput> | null
   lineItems?: Prisma.LineItemListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
 }
@@ -439,6 +484,9 @@ export type InvoiceOrderByWithRelationInput = {
   discountAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  balanceDue?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   brand?: Prisma.SortOrderInput | Prisma.SortOrder
   aiPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -447,6 +495,7 @@ export type InvoiceOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  recurringInvoiceId?: Prisma.SortOrderInput | Prisma.SortOrder
   publicToken?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentLink?: Prisma.SortOrderInput | Prisma.SortOrder
   flutterwaveReference?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -458,6 +507,7 @@ export type InvoiceOrderByWithRelationInput = {
   client?: Prisma.ClientOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   promptRun?: Prisma.PromptRunOrderByWithRelationInput
+  recurringInvoice?: Prisma.RecurringInvoiceOrderByWithRelationInput
   lineItems?: Prisma.LineItemOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
 }
@@ -481,6 +531,9 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   discountAmount?: Prisma.FloatFilter<"Invoice"> | number
   total?: Prisma.FloatFilter<"Invoice"> | number
   currency?: Prisma.StringFilter<"Invoice"> | string
+  amountPaid?: Prisma.FloatFilter<"Invoice"> | number
+  balanceDue?: Prisma.FloatFilter<"Invoice"> | number
+  depositAmount?: Prisma.FloatNullableFilter<"Invoice"> | number | null
   notes?: Prisma.StringNullableFilter<"Invoice"> | string | null
   brand?: Prisma.JsonNullableFilter<"Invoice">
   aiPrompt?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -489,6 +542,7 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"Invoice"> | string
   clientId?: Prisma.StringNullableFilter<"Invoice"> | string | null
   createdById?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  recurringInvoiceId?: Prisma.StringNullableFilter<"Invoice"> | string | null
   paymentLink?: Prisma.StringNullableFilter<"Invoice"> | string | null
   flutterwaveReference?: Prisma.StringNullableFilter<"Invoice"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Invoice"> | Date | string | null
@@ -499,6 +553,7 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   promptRun?: Prisma.XOR<Prisma.PromptRunNullableScalarRelationFilter, Prisma.PromptRunWhereInput> | null
+  recurringInvoice?: Prisma.XOR<Prisma.RecurringInvoiceNullableScalarRelationFilter, Prisma.RecurringInvoiceWhereInput> | null
   lineItems?: Prisma.LineItemListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
 }, "id" | "invoiceNumber" | "publicToken">
@@ -518,6 +573,9 @@ export type InvoiceOrderByWithAggregationInput = {
   discountAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  balanceDue?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   brand?: Prisma.SortOrderInput | Prisma.SortOrder
   aiPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -526,6 +584,7 @@ export type InvoiceOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  recurringInvoiceId?: Prisma.SortOrderInput | Prisma.SortOrder
   publicToken?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentLink?: Prisma.SortOrderInput | Prisma.SortOrder
   flutterwaveReference?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -558,6 +617,9 @@ export type InvoiceScalarWhereWithAggregatesInput = {
   discountAmount?: Prisma.FloatWithAggregatesFilter<"Invoice"> | number
   total?: Prisma.FloatWithAggregatesFilter<"Invoice"> | number
   currency?: Prisma.StringWithAggregatesFilter<"Invoice"> | string
+  amountPaid?: Prisma.FloatWithAggregatesFilter<"Invoice"> | number
+  balanceDue?: Prisma.FloatWithAggregatesFilter<"Invoice"> | number
+  depositAmount?: Prisma.FloatNullableWithAggregatesFilter<"Invoice"> | number | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   brand?: Prisma.JsonNullableWithAggregatesFilter<"Invoice">
   aiPrompt?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
@@ -566,6 +628,7 @@ export type InvoiceScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"Invoice"> | string
   clientId?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   createdById?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
+  recurringInvoiceId?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   publicToken?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   paymentLink?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   flutterwaveReference?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
@@ -590,6 +653,9 @@ export type InvoiceCreateInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -605,6 +671,7 @@ export type InvoiceCreateInput = {
   client?: Prisma.ClientCreateNestedOneWithoutInvoicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInvoicesInput
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
+  recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
 }
@@ -624,6 +691,9 @@ export type InvoiceUncheckedCreateInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -632,6 +702,7 @@ export type InvoiceUncheckedCreateInput = {
   organizationId: string
   clientId?: string | null
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -658,6 +729,9 @@ export type InvoiceUpdateInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -673,6 +747,7 @@ export type InvoiceUpdateInput = {
   client?: Prisma.ClientUpdateOneWithoutInvoicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInvoicesNestedInput
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
+  recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
 }
@@ -692,6 +767,9 @@ export type InvoiceUncheckedUpdateInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -700,6 +778,7 @@ export type InvoiceUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -726,6 +805,9 @@ export type InvoiceCreateManyInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -734,6 +816,7 @@ export type InvoiceCreateManyInput = {
   organizationId: string
   clientId?: string | null
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -758,6 +841,9 @@ export type InvoiceUpdateManyMutationInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -786,6 +872,9 @@ export type InvoiceUncheckedUpdateManyInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -794,6 +883,7 @@ export type InvoiceUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -828,6 +918,9 @@ export type InvoiceCountOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  balanceDue?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   brand?: Prisma.SortOrder
   aiPrompt?: Prisma.SortOrder
@@ -836,6 +929,7 @@ export type InvoiceCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  recurringInvoiceId?: Prisma.SortOrder
   publicToken?: Prisma.SortOrder
   paymentLink?: Prisma.SortOrder
   flutterwaveReference?: Prisma.SortOrder
@@ -851,6 +945,9 @@ export type InvoiceAvgOrderByAggregateInput = {
   taxAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  balanceDue?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   aiConfidence?: Prisma.SortOrder
 }
 
@@ -867,6 +964,9 @@ export type InvoiceMaxOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  balanceDue?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   aiPrompt?: Prisma.SortOrder
   aiConfidence?: Prisma.SortOrder
@@ -874,6 +974,7 @@ export type InvoiceMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  recurringInvoiceId?: Prisma.SortOrder
   publicToken?: Prisma.SortOrder
   paymentLink?: Prisma.SortOrder
   flutterwaveReference?: Prisma.SortOrder
@@ -896,6 +997,9 @@ export type InvoiceMinOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  balanceDue?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   aiPrompt?: Prisma.SortOrder
   aiConfidence?: Prisma.SortOrder
@@ -903,6 +1007,7 @@ export type InvoiceMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  recurringInvoiceId?: Prisma.SortOrder
   publicToken?: Prisma.SortOrder
   paymentLink?: Prisma.SortOrder
   flutterwaveReference?: Prisma.SortOrder
@@ -918,6 +1023,9 @@ export type InvoiceSumOrderByAggregateInput = {
   taxAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  amountPaid?: Prisma.SortOrder
+  balanceDue?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   aiConfidence?: Prisma.SortOrder
 }
 
@@ -1146,6 +1254,48 @@ export type InvoiceUpdateOneRequiredWithoutPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InvoiceUpdateToOneWithWhereWithoutPaymentsInput, Prisma.InvoiceUpdateWithoutPaymentsInput>, Prisma.InvoiceUncheckedUpdateWithoutPaymentsInput>
 }
 
+export type InvoiceCreateNestedManyWithoutRecurringInvoiceInput = {
+  create?: Prisma.XOR<Prisma.InvoiceCreateWithoutRecurringInvoiceInput, Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput> | Prisma.InvoiceCreateWithoutRecurringInvoiceInput[] | Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput[]
+  connectOrCreate?: Prisma.InvoiceCreateOrConnectWithoutRecurringInvoiceInput | Prisma.InvoiceCreateOrConnectWithoutRecurringInvoiceInput[]
+  createMany?: Prisma.InvoiceCreateManyRecurringInvoiceInputEnvelope
+  connect?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+}
+
+export type InvoiceUncheckedCreateNestedManyWithoutRecurringInvoiceInput = {
+  create?: Prisma.XOR<Prisma.InvoiceCreateWithoutRecurringInvoiceInput, Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput> | Prisma.InvoiceCreateWithoutRecurringInvoiceInput[] | Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput[]
+  connectOrCreate?: Prisma.InvoiceCreateOrConnectWithoutRecurringInvoiceInput | Prisma.InvoiceCreateOrConnectWithoutRecurringInvoiceInput[]
+  createMany?: Prisma.InvoiceCreateManyRecurringInvoiceInputEnvelope
+  connect?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+}
+
+export type InvoiceUpdateManyWithoutRecurringInvoiceNestedInput = {
+  create?: Prisma.XOR<Prisma.InvoiceCreateWithoutRecurringInvoiceInput, Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput> | Prisma.InvoiceCreateWithoutRecurringInvoiceInput[] | Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput[]
+  connectOrCreate?: Prisma.InvoiceCreateOrConnectWithoutRecurringInvoiceInput | Prisma.InvoiceCreateOrConnectWithoutRecurringInvoiceInput[]
+  upsert?: Prisma.InvoiceUpsertWithWhereUniqueWithoutRecurringInvoiceInput | Prisma.InvoiceUpsertWithWhereUniqueWithoutRecurringInvoiceInput[]
+  createMany?: Prisma.InvoiceCreateManyRecurringInvoiceInputEnvelope
+  set?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+  disconnect?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+  delete?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+  connect?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+  update?: Prisma.InvoiceUpdateWithWhereUniqueWithoutRecurringInvoiceInput | Prisma.InvoiceUpdateWithWhereUniqueWithoutRecurringInvoiceInput[]
+  updateMany?: Prisma.InvoiceUpdateManyWithWhereWithoutRecurringInvoiceInput | Prisma.InvoiceUpdateManyWithWhereWithoutRecurringInvoiceInput[]
+  deleteMany?: Prisma.InvoiceScalarWhereInput | Prisma.InvoiceScalarWhereInput[]
+}
+
+export type InvoiceUncheckedUpdateManyWithoutRecurringInvoiceNestedInput = {
+  create?: Prisma.XOR<Prisma.InvoiceCreateWithoutRecurringInvoiceInput, Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput> | Prisma.InvoiceCreateWithoutRecurringInvoiceInput[] | Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput[]
+  connectOrCreate?: Prisma.InvoiceCreateOrConnectWithoutRecurringInvoiceInput | Prisma.InvoiceCreateOrConnectWithoutRecurringInvoiceInput[]
+  upsert?: Prisma.InvoiceUpsertWithWhereUniqueWithoutRecurringInvoiceInput | Prisma.InvoiceUpsertWithWhereUniqueWithoutRecurringInvoiceInput[]
+  createMany?: Prisma.InvoiceCreateManyRecurringInvoiceInputEnvelope
+  set?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+  disconnect?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+  delete?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+  connect?: Prisma.InvoiceWhereUniqueInput | Prisma.InvoiceWhereUniqueInput[]
+  update?: Prisma.InvoiceUpdateWithWhereUniqueWithoutRecurringInvoiceInput | Prisma.InvoiceUpdateWithWhereUniqueWithoutRecurringInvoiceInput[]
+  updateMany?: Prisma.InvoiceUpdateManyWithWhereWithoutRecurringInvoiceInput | Prisma.InvoiceUpdateManyWithWhereWithoutRecurringInvoiceInput[]
+  deleteMany?: Prisma.InvoiceScalarWhereInput | Prisma.InvoiceScalarWhereInput[]
+}
+
 export type InvoiceCreateWithoutOrganizationInput = {
   id?: string
   invoiceNumber: string
@@ -1161,6 +1311,9 @@ export type InvoiceCreateWithoutOrganizationInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1175,6 +1328,7 @@ export type InvoiceCreateWithoutOrganizationInput = {
   client?: Prisma.ClientCreateNestedOneWithoutInvoicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInvoicesInput
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
+  recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
 }
@@ -1194,6 +1348,9 @@ export type InvoiceUncheckedCreateWithoutOrganizationInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1201,6 +1358,7 @@ export type InvoiceUncheckedCreateWithoutOrganizationInput = {
   promptRunId?: string | null
   clientId?: string | null
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -1256,6 +1414,9 @@ export type InvoiceScalarWhereInput = {
   discountAmount?: Prisma.FloatFilter<"Invoice"> | number
   total?: Prisma.FloatFilter<"Invoice"> | number
   currency?: Prisma.StringFilter<"Invoice"> | string
+  amountPaid?: Prisma.FloatFilter<"Invoice"> | number
+  balanceDue?: Prisma.FloatFilter<"Invoice"> | number
+  depositAmount?: Prisma.FloatNullableFilter<"Invoice"> | number | null
   notes?: Prisma.StringNullableFilter<"Invoice"> | string | null
   brand?: Prisma.JsonNullableFilter<"Invoice">
   aiPrompt?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -1264,6 +1425,7 @@ export type InvoiceScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"Invoice"> | string
   clientId?: Prisma.StringNullableFilter<"Invoice"> | string | null
   createdById?: Prisma.StringNullableFilter<"Invoice"> | string | null
+  recurringInvoiceId?: Prisma.StringNullableFilter<"Invoice"> | string | null
   publicToken?: Prisma.StringNullableFilter<"Invoice"> | string | null
   paymentLink?: Prisma.StringNullableFilter<"Invoice"> | string | null
   flutterwaveReference?: Prisma.StringNullableFilter<"Invoice"> | string | null
@@ -1288,6 +1450,9 @@ export type InvoiceCreateWithoutCreatedByInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1302,6 +1467,7 @@ export type InvoiceCreateWithoutCreatedByInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutInvoicesInput
   client?: Prisma.ClientCreateNestedOneWithoutInvoicesInput
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
+  recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
 }
@@ -1321,6 +1487,9 @@ export type InvoiceUncheckedCreateWithoutCreatedByInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1328,6 +1497,7 @@ export type InvoiceUncheckedCreateWithoutCreatedByInput = {
   promptRunId?: string | null
   organizationId: string
   clientId?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -1380,6 +1550,9 @@ export type InvoiceCreateWithoutClientInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1394,6 +1567,7 @@ export type InvoiceCreateWithoutClientInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutInvoicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInvoicesInput
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
+  recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
 }
@@ -1413,6 +1587,9 @@ export type InvoiceUncheckedCreateWithoutClientInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1420,6 +1597,7 @@ export type InvoiceUncheckedCreateWithoutClientInput = {
   promptRunId?: string | null
   organizationId: string
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -1472,6 +1650,9 @@ export type InvoiceCreateWithoutLineItemsInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1487,6 +1668,7 @@ export type InvoiceCreateWithoutLineItemsInput = {
   client?: Prisma.ClientCreateNestedOneWithoutInvoicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInvoicesInput
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
+  recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
 }
 
@@ -1505,6 +1687,9 @@ export type InvoiceUncheckedCreateWithoutLineItemsInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1513,6 +1698,7 @@ export type InvoiceUncheckedCreateWithoutLineItemsInput = {
   organizationId: string
   clientId?: string | null
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -1554,6 +1740,9 @@ export type InvoiceUpdateWithoutLineItemsInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1569,6 +1758,7 @@ export type InvoiceUpdateWithoutLineItemsInput = {
   client?: Prisma.ClientUpdateOneWithoutInvoicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInvoicesNestedInput
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
+  recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
 }
 
@@ -1587,6 +1777,9 @@ export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1595,6 +1788,7 @@ export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1620,6 +1814,9 @@ export type InvoiceCreateWithoutPromptRunInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1634,6 +1831,7 @@ export type InvoiceCreateWithoutPromptRunInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutInvoicesInput
   client?: Prisma.ClientCreateNestedOneWithoutInvoicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInvoicesInput
+  recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
 }
@@ -1653,6 +1851,9 @@ export type InvoiceUncheckedCreateWithoutPromptRunInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1660,6 +1861,7 @@ export type InvoiceUncheckedCreateWithoutPromptRunInput = {
   organizationId: string
   clientId?: string | null
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -1712,6 +1914,9 @@ export type InvoiceCreateWithoutPaymentsInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1727,6 +1932,7 @@ export type InvoiceCreateWithoutPaymentsInput = {
   client?: Prisma.ClientCreateNestedOneWithoutInvoicesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutInvoicesInput
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
+  recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
 }
 
@@ -1745,6 +1951,9 @@ export type InvoiceUncheckedCreateWithoutPaymentsInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1753,6 +1962,7 @@ export type InvoiceUncheckedCreateWithoutPaymentsInput = {
   organizationId: string
   clientId?: string | null
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -1794,6 +2004,9 @@ export type InvoiceUpdateWithoutPaymentsInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1809,6 +2022,7 @@ export type InvoiceUpdateWithoutPaymentsInput = {
   client?: Prisma.ClientUpdateOneWithoutInvoicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInvoicesNestedInput
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
+  recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
 }
 
@@ -1827,6 +2041,9 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1835,6 +2052,7 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1843,6 +2061,106 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
+}
+
+export type InvoiceCreateWithoutRecurringInvoiceInput = {
+  id?: string
+  invoiceNumber: string
+  status?: $Enums.InvoiceStatus
+  source?: $Enums.InvoiceSource
+  fromParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate: Date | string
+  dueDate: Date | string
+  subtotal?: number
+  taxRate?: number
+  taxAmount?: number
+  discountAmount?: number
+  total?: number
+  currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
+  notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: string | null
+  aiConfidence?: number | null
+  publicToken?: string | null
+  paymentLink?: string | null
+  flutterwaveReference?: string | null
+  sentAt?: Date | string | null
+  viewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutInvoicesInput
+  client?: Prisma.ClientCreateNestedOneWithoutInvoicesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutInvoicesInput
+  promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
+  lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+}
+
+export type InvoiceUncheckedCreateWithoutRecurringInvoiceInput = {
+  id?: string
+  invoiceNumber: string
+  status?: $Enums.InvoiceStatus
+  source?: $Enums.InvoiceSource
+  fromParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate: Date | string
+  dueDate: Date | string
+  subtotal?: number
+  taxRate?: number
+  taxAmount?: number
+  discountAmount?: number
+  total?: number
+  currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
+  notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: string | null
+  aiConfidence?: number | null
+  promptRunId?: string | null
+  organizationId: string
+  clientId?: string | null
+  createdById?: string | null
+  publicToken?: string | null
+  paymentLink?: string | null
+  flutterwaveReference?: string | null
+  sentAt?: Date | string | null
+  viewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+}
+
+export type InvoiceCreateOrConnectWithoutRecurringInvoiceInput = {
+  where: Prisma.InvoiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.InvoiceCreateWithoutRecurringInvoiceInput, Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput>
+}
+
+export type InvoiceCreateManyRecurringInvoiceInputEnvelope = {
+  data: Prisma.InvoiceCreateManyRecurringInvoiceInput | Prisma.InvoiceCreateManyRecurringInvoiceInput[]
+  skipDuplicates?: boolean
+}
+
+export type InvoiceUpsertWithWhereUniqueWithoutRecurringInvoiceInput = {
+  where: Prisma.InvoiceWhereUniqueInput
+  update: Prisma.XOR<Prisma.InvoiceUpdateWithoutRecurringInvoiceInput, Prisma.InvoiceUncheckedUpdateWithoutRecurringInvoiceInput>
+  create: Prisma.XOR<Prisma.InvoiceCreateWithoutRecurringInvoiceInput, Prisma.InvoiceUncheckedCreateWithoutRecurringInvoiceInput>
+}
+
+export type InvoiceUpdateWithWhereUniqueWithoutRecurringInvoiceInput = {
+  where: Prisma.InvoiceWhereUniqueInput
+  data: Prisma.XOR<Prisma.InvoiceUpdateWithoutRecurringInvoiceInput, Prisma.InvoiceUncheckedUpdateWithoutRecurringInvoiceInput>
+}
+
+export type InvoiceUpdateManyWithWhereWithoutRecurringInvoiceInput = {
+  where: Prisma.InvoiceScalarWhereInput
+  data: Prisma.XOR<Prisma.InvoiceUpdateManyMutationInput, Prisma.InvoiceUncheckedUpdateManyWithoutRecurringInvoiceInput>
 }
 
 export type InvoiceCreateManyOrganizationInput = {
@@ -1860,6 +2178,9 @@ export type InvoiceCreateManyOrganizationInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1867,6 +2188,7 @@ export type InvoiceCreateManyOrganizationInput = {
   promptRunId?: string | null
   clientId?: string | null
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -1891,6 +2213,9 @@ export type InvoiceUpdateWithoutOrganizationInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1905,6 +2230,7 @@ export type InvoiceUpdateWithoutOrganizationInput = {
   client?: Prisma.ClientUpdateOneWithoutInvoicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInvoicesNestedInput
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
+  recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
 }
@@ -1924,6 +2250,9 @@ export type InvoiceUncheckedUpdateWithoutOrganizationInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1931,6 +2260,7 @@ export type InvoiceUncheckedUpdateWithoutOrganizationInput = {
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1957,6 +2287,9 @@ export type InvoiceUncheckedUpdateManyWithoutOrganizationInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1964,6 +2297,7 @@ export type InvoiceUncheckedUpdateManyWithoutOrganizationInput = {
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1988,6 +2322,9 @@ export type InvoiceCreateManyCreatedByInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -1995,6 +2332,7 @@ export type InvoiceCreateManyCreatedByInput = {
   promptRunId?: string | null
   organizationId: string
   clientId?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -2019,6 +2357,9 @@ export type InvoiceUpdateWithoutCreatedByInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2033,6 +2374,7 @@ export type InvoiceUpdateWithoutCreatedByInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutInvoicesNestedInput
   client?: Prisma.ClientUpdateOneWithoutInvoicesNestedInput
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
+  recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
 }
@@ -2052,6 +2394,9 @@ export type InvoiceUncheckedUpdateWithoutCreatedByInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2059,6 +2404,7 @@ export type InvoiceUncheckedUpdateWithoutCreatedByInput = {
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2085,6 +2431,9 @@ export type InvoiceUncheckedUpdateManyWithoutCreatedByInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2092,6 +2441,7 @@ export type InvoiceUncheckedUpdateManyWithoutCreatedByInput = {
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2116,6 +2466,9 @@ export type InvoiceCreateManyClientInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -2123,6 +2476,7 @@ export type InvoiceCreateManyClientInput = {
   promptRunId?: string | null
   organizationId: string
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -2147,6 +2501,9 @@ export type InvoiceUpdateWithoutClientInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2161,6 +2518,7 @@ export type InvoiceUpdateWithoutClientInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutInvoicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInvoicesNestedInput
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
+  recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
 }
@@ -2180,6 +2538,9 @@ export type InvoiceUncheckedUpdateWithoutClientInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2187,6 +2548,7 @@ export type InvoiceUncheckedUpdateWithoutClientInput = {
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2213,6 +2575,9 @@ export type InvoiceUncheckedUpdateManyWithoutClientInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2220,6 +2585,7 @@ export type InvoiceUncheckedUpdateManyWithoutClientInput = {
   promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2244,6 +2610,9 @@ export type InvoiceCreateManyPromptRunInput = {
   discountAmount?: number
   total?: number
   currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
   notes?: string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: string | null
@@ -2251,6 +2620,7 @@ export type InvoiceCreateManyPromptRunInput = {
   organizationId: string
   clientId?: string | null
   createdById?: string | null
+  recurringInvoiceId?: string | null
   publicToken?: string | null
   paymentLink?: string | null
   flutterwaveReference?: string | null
@@ -2275,6 +2645,9 @@ export type InvoiceUpdateWithoutPromptRunInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2289,6 +2662,7 @@ export type InvoiceUpdateWithoutPromptRunInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutInvoicesNestedInput
   client?: Prisma.ClientUpdateOneWithoutInvoicesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutInvoicesNestedInput
+  recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
 }
@@ -2308,6 +2682,9 @@ export type InvoiceUncheckedUpdateWithoutPromptRunInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2315,6 +2692,7 @@ export type InvoiceUncheckedUpdateWithoutPromptRunInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2341,10 +2719,158 @@ export type InvoiceUncheckedUpdateManyWithoutPromptRunInput = {
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  viewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type InvoiceCreateManyRecurringInvoiceInput = {
+  id?: string
+  invoiceNumber: string
+  status?: $Enums.InvoiceStatus
+  source?: $Enums.InvoiceSource
+  fromParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate: Date | string
+  dueDate: Date | string
+  subtotal?: number
+  taxRate?: number
+  taxAmount?: number
+  discountAmount?: number
+  total?: number
+  currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
+  notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: string | null
+  aiConfidence?: number | null
+  promptRunId?: string | null
+  organizationId: string
+  clientId?: string | null
+  createdById?: string | null
+  publicToken?: string | null
+  paymentLink?: string | null
+  flutterwaveReference?: string | null
+  sentAt?: Date | string | null
+  viewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type InvoiceUpdateWithoutRecurringInvoiceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
+  source?: Prisma.EnumInvoiceSourceFieldUpdateOperationsInput | $Enums.InvoiceSource
+  fromParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  total?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  viewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutInvoicesNestedInput
+  client?: Prisma.ClientUpdateOneWithoutInvoicesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutInvoicesNestedInput
+  promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
+  lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+}
+
+export type InvoiceUncheckedUpdateWithoutRecurringInvoiceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
+  source?: Prisma.EnumInvoiceSourceFieldUpdateOperationsInput | $Enums.InvoiceSource
+  fromParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  total?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  viewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+}
+
+export type InvoiceUncheckedUpdateManyWithoutRecurringInvoiceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
+  source?: Prisma.EnumInvoiceSourceFieldUpdateOperationsInput | $Enums.InvoiceSource
+  fromParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  total?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2412,6 +2938,9 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   discountAmount?: boolean
   total?: boolean
   currency?: boolean
+  amountPaid?: boolean
+  balanceDue?: boolean
+  depositAmount?: boolean
   notes?: boolean
   brand?: boolean
   aiPrompt?: boolean
@@ -2420,6 +2949,7 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   organizationId?: boolean
   clientId?: boolean
   createdById?: boolean
+  recurringInvoiceId?: boolean
   publicToken?: boolean
   paymentLink?: boolean
   flutterwaveReference?: boolean
@@ -2431,6 +2961,7 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   client?: boolean | Prisma.Invoice$clientArgs<ExtArgs>
   createdBy?: boolean | Prisma.Invoice$createdByArgs<ExtArgs>
   promptRun?: boolean | Prisma.Invoice$promptRunArgs<ExtArgs>
+  recurringInvoice?: boolean | Prisma.Invoice$recurringInvoiceArgs<ExtArgs>
   lineItems?: boolean | Prisma.Invoice$lineItemsArgs<ExtArgs>
   payments?: boolean | Prisma.Invoice$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.InvoiceCountOutputTypeDefaultArgs<ExtArgs>
@@ -2451,6 +2982,9 @@ export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   discountAmount?: boolean
   total?: boolean
   currency?: boolean
+  amountPaid?: boolean
+  balanceDue?: boolean
+  depositAmount?: boolean
   notes?: boolean
   brand?: boolean
   aiPrompt?: boolean
@@ -2459,6 +2993,7 @@ export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   organizationId?: boolean
   clientId?: boolean
   createdById?: boolean
+  recurringInvoiceId?: boolean
   publicToken?: boolean
   paymentLink?: boolean
   flutterwaveReference?: boolean
@@ -2470,6 +3005,7 @@ export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   client?: boolean | Prisma.Invoice$clientArgs<ExtArgs>
   createdBy?: boolean | Prisma.Invoice$createdByArgs<ExtArgs>
   promptRun?: boolean | Prisma.Invoice$promptRunArgs<ExtArgs>
+  recurringInvoice?: boolean | Prisma.Invoice$recurringInvoiceArgs<ExtArgs>
 }, ExtArgs["result"]["invoice"]>
 
 export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2487,6 +3023,9 @@ export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   discountAmount?: boolean
   total?: boolean
   currency?: boolean
+  amountPaid?: boolean
+  balanceDue?: boolean
+  depositAmount?: boolean
   notes?: boolean
   brand?: boolean
   aiPrompt?: boolean
@@ -2495,6 +3034,7 @@ export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   organizationId?: boolean
   clientId?: boolean
   createdById?: boolean
+  recurringInvoiceId?: boolean
   publicToken?: boolean
   paymentLink?: boolean
   flutterwaveReference?: boolean
@@ -2506,6 +3046,7 @@ export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   client?: boolean | Prisma.Invoice$clientArgs<ExtArgs>
   createdBy?: boolean | Prisma.Invoice$createdByArgs<ExtArgs>
   promptRun?: boolean | Prisma.Invoice$promptRunArgs<ExtArgs>
+  recurringInvoice?: boolean | Prisma.Invoice$recurringInvoiceArgs<ExtArgs>
 }, ExtArgs["result"]["invoice"]>
 
 export type InvoiceSelectScalar = {
@@ -2523,6 +3064,9 @@ export type InvoiceSelectScalar = {
   discountAmount?: boolean
   total?: boolean
   currency?: boolean
+  amountPaid?: boolean
+  balanceDue?: boolean
+  depositAmount?: boolean
   notes?: boolean
   brand?: boolean
   aiPrompt?: boolean
@@ -2531,6 +3075,7 @@ export type InvoiceSelectScalar = {
   organizationId?: boolean
   clientId?: boolean
   createdById?: boolean
+  recurringInvoiceId?: boolean
   publicToken?: boolean
   paymentLink?: boolean
   flutterwaveReference?: boolean
@@ -2540,12 +3085,13 @@ export type InvoiceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNumber" | "status" | "source" | "fromParty" | "toParty" | "issueDate" | "dueDate" | "subtotal" | "taxRate" | "taxAmount" | "discountAmount" | "total" | "currency" | "notes" | "brand" | "aiPrompt" | "aiConfidence" | "promptRunId" | "organizationId" | "clientId" | "createdById" | "publicToken" | "paymentLink" | "flutterwaveReference" | "sentAt" | "viewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
+export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceNumber" | "status" | "source" | "fromParty" | "toParty" | "issueDate" | "dueDate" | "subtotal" | "taxRate" | "taxAmount" | "discountAmount" | "total" | "currency" | "amountPaid" | "balanceDue" | "depositAmount" | "notes" | "brand" | "aiPrompt" | "aiConfidence" | "promptRunId" | "organizationId" | "clientId" | "createdById" | "recurringInvoiceId" | "publicToken" | "paymentLink" | "flutterwaveReference" | "sentAt" | "viewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
 export type InvoiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   client?: boolean | Prisma.Invoice$clientArgs<ExtArgs>
   createdBy?: boolean | Prisma.Invoice$createdByArgs<ExtArgs>
   promptRun?: boolean | Prisma.Invoice$promptRunArgs<ExtArgs>
+  recurringInvoice?: boolean | Prisma.Invoice$recurringInvoiceArgs<ExtArgs>
   lineItems?: boolean | Prisma.Invoice$lineItemsArgs<ExtArgs>
   payments?: boolean | Prisma.Invoice$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.InvoiceCountOutputTypeDefaultArgs<ExtArgs>
@@ -2555,12 +3101,14 @@ export type InvoiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   client?: boolean | Prisma.Invoice$clientArgs<ExtArgs>
   createdBy?: boolean | Prisma.Invoice$createdByArgs<ExtArgs>
   promptRun?: boolean | Prisma.Invoice$promptRunArgs<ExtArgs>
+  recurringInvoice?: boolean | Prisma.Invoice$recurringInvoiceArgs<ExtArgs>
 }
 export type InvoiceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   client?: boolean | Prisma.Invoice$clientArgs<ExtArgs>
   createdBy?: boolean | Prisma.Invoice$createdByArgs<ExtArgs>
   promptRun?: boolean | Prisma.Invoice$promptRunArgs<ExtArgs>
+  recurringInvoice?: boolean | Prisma.Invoice$recurringInvoiceArgs<ExtArgs>
 }
 
 export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2570,6 +3118,7 @@ export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     client: Prisma.$ClientPayload<ExtArgs> | null
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     promptRun: Prisma.$PromptRunPayload<ExtArgs> | null
+    recurringInvoice: Prisma.$RecurringInvoicePayload<ExtArgs> | null
     lineItems: Prisma.$LineItemPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
   }
@@ -2588,6 +3137,9 @@ export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     discountAmount: number
     total: number
     currency: string
+    amountPaid: number
+    balanceDue: number
+    depositAmount: number | null
     notes: string | null
     brand: runtime.JsonValue | null
     aiPrompt: string | null
@@ -2596,6 +3148,7 @@ export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     organizationId: string
     clientId: string | null
     createdById: string | null
+    recurringInvoiceId: string | null
     publicToken: string | null
     paymentLink: string | null
     flutterwaveReference: string | null
@@ -3001,6 +3554,7 @@ export interface Prisma__InvoiceClient<T, Null = never, ExtArgs extends runtime.
   client<T extends Prisma.Invoice$clientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$clientArgs<ExtArgs>>): Prisma.Prisma__ClientClient<runtime.Types.Result.GetResult<Prisma.$ClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.Invoice$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   promptRun<T extends Prisma.Invoice$promptRunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$promptRunArgs<ExtArgs>>): Prisma.Prisma__PromptRunClient<runtime.Types.Result.GetResult<Prisma.$PromptRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  recurringInvoice<T extends Prisma.Invoice$recurringInvoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$recurringInvoiceArgs<ExtArgs>>): Prisma.Prisma__RecurringInvoiceClient<runtime.Types.Result.GetResult<Prisma.$RecurringInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lineItems<T extends Prisma.Invoice$lineItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$lineItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LineItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Invoice$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -3046,6 +3600,9 @@ export interface InvoiceFieldRefs {
   readonly discountAmount: Prisma.FieldRef<"Invoice", 'Float'>
   readonly total: Prisma.FieldRef<"Invoice", 'Float'>
   readonly currency: Prisma.FieldRef<"Invoice", 'String'>
+  readonly amountPaid: Prisma.FieldRef<"Invoice", 'Float'>
+  readonly balanceDue: Prisma.FieldRef<"Invoice", 'Float'>
+  readonly depositAmount: Prisma.FieldRef<"Invoice", 'Float'>
   readonly notes: Prisma.FieldRef<"Invoice", 'String'>
   readonly brand: Prisma.FieldRef<"Invoice", 'Json'>
   readonly aiPrompt: Prisma.FieldRef<"Invoice", 'String'>
@@ -3054,6 +3611,7 @@ export interface InvoiceFieldRefs {
   readonly organizationId: Prisma.FieldRef<"Invoice", 'String'>
   readonly clientId: Prisma.FieldRef<"Invoice", 'String'>
   readonly createdById: Prisma.FieldRef<"Invoice", 'String'>
+  readonly recurringInvoiceId: Prisma.FieldRef<"Invoice", 'String'>
   readonly publicToken: Prisma.FieldRef<"Invoice", 'String'>
   readonly paymentLink: Prisma.FieldRef<"Invoice", 'String'>
   readonly flutterwaveReference: Prisma.FieldRef<"Invoice", 'String'>
@@ -3511,6 +4069,25 @@ export type Invoice$promptRunArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.PromptRunInclude<ExtArgs> | null
   where?: Prisma.PromptRunWhereInput
+}
+
+/**
+ * Invoice.recurringInvoice
+ */
+export type Invoice$recurringInvoiceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecurringInvoice
+   */
+  select?: Prisma.RecurringInvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecurringInvoice
+   */
+  omit?: Prisma.RecurringInvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecurringInvoiceInclude<ExtArgs> | null
+  where?: Prisma.RecurringInvoiceWhereInput
 }
 
 /**

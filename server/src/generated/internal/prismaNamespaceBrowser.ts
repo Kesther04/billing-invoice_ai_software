@@ -60,7 +60,8 @@ export const ModelName = {
   PromptRun: 'PromptRun',
   UserSession: 'UserSession',
   Payment: 'Payment',
-  PaymentWebhookEvent: 'PaymentWebhookEvent'
+  PaymentWebhookEvent: 'PaymentWebhookEvent',
+  RecurringInvoice: 'RecurringInvoice'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -147,6 +148,9 @@ export const InvoiceScalarFieldEnum = {
   discountAmount: 'discountAmount',
   total: 'total',
   currency: 'currency',
+  amountPaid: 'amountPaid',
+  balanceDue: 'balanceDue',
+  depositAmount: 'depositAmount',
   notes: 'notes',
   brand: 'brand',
   aiPrompt: 'aiPrompt',
@@ -155,6 +159,7 @@ export const InvoiceScalarFieldEnum = {
   organizationId: 'organizationId',
   clientId: 'clientId',
   createdById: 'createdById',
+  recurringInvoiceId: 'recurringInvoiceId',
   publicToken: 'publicToken',
   paymentLink: 'paymentLink',
   flutterwaveReference: 'flutterwaveReference',
@@ -217,6 +222,7 @@ export const PaymentScalarFieldEnum = {
   confirmedTransactionId: 'confirmedTransactionId',
   amount: 'amount',
   currency: 'currency',
+  kind: 'kind',
   status: 'status',
   checkoutUrl: 'checkoutUrl',
   paidAt: 'paidAt',
@@ -239,6 +245,29 @@ export const PaymentWebhookEventScalarFieldEnum = {
 } as const
 
 export type PaymentWebhookEventScalarFieldEnum = (typeof PaymentWebhookEventScalarFieldEnum)[keyof typeof PaymentWebhookEventScalarFieldEnum]
+
+
+export const RecurringInvoiceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  clientId: 'clientId',
+  createdById: 'createdById',
+  frequency: 'frequency',
+  interval: 'interval',
+  dayOfMonth: 'dayOfMonth',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  nextRunDate: 'nextRunDate',
+  occurrencesCount: 'occurrencesCount',
+  maxOccurrences: 'maxOccurrences',
+  status: 'status',
+  template: 'template',
+  lastGeneratedInvoiceId: 'lastGeneratedInvoiceId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecurringInvoiceScalarFieldEnum = (typeof RecurringInvoiceScalarFieldEnum)[keyof typeof RecurringInvoiceScalarFieldEnum]
 
 
 export const SortOrder = {

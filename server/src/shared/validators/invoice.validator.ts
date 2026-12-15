@@ -27,9 +27,11 @@ const brandSchema = z.object({
   template: z.enum(["classic", "modern", "minimal"]).optional(),
 });
 
+const INVOICE_STATUSES = ["draft", "pending", "viewed", "partially_paid", "paid", "overdue", "cancelled"] as const;
+
 export const createInvoiceSchema = z.object({
   invoiceNumber:  z.string().optional(),
-  status:         z.enum(["draft", "pending", "paid", "overdue", "cancelled"]).optional(),
+  status:         z.enum(INVOICE_STATUSES).optional(),
   from:           partySchema,
   to:             partySchema,
   issueDate:      z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD"),
@@ -41,11 +43,15 @@ export const createInvoiceSchema = z.object({
   notes:          z.string().optional(),
   brand:          brandSchema.optional(),
   clientId:       z.string().uuid().optional(),
+  // Phase 10 — deposit invoices. depositAmount <= total is checked in
+  // invoice.service, once the total is known (this body doesn't carry a
+  // client-trusted total — see invoice.service.validateCreateBody).
+  depositAmount:  z.number().positive("depositAmount must be greater than 0").optional(),
 });
 
 export const updateInvoiceSchema = z.object({
   invoiceNumber:  z.string().optional(),
-  status:         z.enum(["draft", "pending", "paid", "overdue", "cancelled"]).optional(),
+  status:         z.enum(INVOICE_STATUSES).optional(),
   from:           partySchema.optional(),
   to:             partySchema.optional(),
   issueDate:      z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -57,6 +63,8 @@ export const updateInvoiceSchema = z.object({
   notes:          z.string().optional(),
   brand:          brandSchema.optional(),
   clientId:       z.string().uuid().optional().nullable(),
+  // Phase 10 — deposit invoices
+  depositAmount:  z.number().positive("depositAmount must be greater than 0").optional().nullable(),
 });
 
 export type CreateInvoiceBody = z.infer<typeof createInvoiceSchema>;

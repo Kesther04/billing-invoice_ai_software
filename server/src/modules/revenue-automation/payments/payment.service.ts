@@ -6,18 +6,25 @@ import { createPaymentLink } from "../../../config/payment";
 import { env } from "../../../config/env";
 import { flutterwaveWebhookSchema } from "../../../shared/validators/payment.validator";
 import { mapFlutterwaveStatus } from "../../../shared/constants/paymentStatus";
+import { round2 } from "../../billing/invoices/invoice.balance";
 import { paymentEvents } from "./payment.events";
-import type { PaymentLinkDTO } from "./payment.types";
+import type { PaymentKindValue, PaymentLinkDTO } from "./payment.types";
 
 export class NotFoundError extends Error { constructor(message: string) { super(message); this.name = "NotFoundError"; } }
 export class ValidationError extends Error { constructor(message: string) { super(message); this.name = "ValidationError"; } }
 
 /* ── POST /payment-links ─────────────────────────────────────────────────
    Generates (or regenerates) a Flutterwave checkout link for an existing
-   invoice, and records it so a later webhook can be matched back to it. */
+   invoice, and records it so a later webhook can be matched back to it.
+
+   Phase 10: defaults to the invoice's outstanding balanceDue (not its
+   original total — a second link requested after a deposit only covers
+   what's left) and accepts an explicit `amount` for a deposit or any other
+   partial payment. */
 export async function generatePaymentLink(
   invoiceId: string,
-  organizationId: string
+  organizationId: string,
+  requestedAmount?: number
 ): Promise<PaymentLinkDTO> {
   if (!invoiceId) throw new ValidationError("invoiceId is required");
 
@@ -27,26 +34,43 @@ export async function generatePaymentLink(
   if (invoice.status === "cancelled") throw new ValidationError("Cannot generate a payment link for a cancelled invoice");
   if (!invoice.to.email)              throw new ValidationError("This invoice has no recipient email address");
 
+  const balanceDue = round2(invoice.balanceDue ?? invoice.total);
+  if (balanceDue <= 0) throw new ValidationError("This invoice has no remaining balance");
+
+  const amount = round2(requestedAmount ?? balanceDue);
+  if (amount <= 0) throw new ValidationError("amount must be greater than 0");
+  if (amount > balanceDue) {
+    throw new ValidationError(`amount cannot exceed the outstanding balance of ${balanceDue}`);
+  }
+
+  let kind: PaymentKindValue = "full";
+  if (invoice.depositAmount && invoice.amountPaid === 0 && amount === round2(invoice.depositAmount)) {
+    kind = "deposit";
+  } else if (amount < balanceDue) {
+    kind = "partial";
+  }
+
   const txRef = `${invoice.invoiceNumber}-${nanoid(8)}`;
   const redirectUrl = `${env.FRONTEND_URL.replace(/\/+$/, "")}/invoice/${invoice.publicToken ?? invoice.id}`;
 
   const { link } = await createPaymentLink({
     email:            invoice.to.email,
     name:             invoice.to.name,
-    amountMajorUnits: invoice.total,
+    amountMajorUnits: amount,
     currency:         invoice.currency,
     txRef,
     redirectUrl,
-    meta: { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber },
+    meta: { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber, kind },
   });
 
   return paymentRepository.createPayment({
     invoiceId:      invoice.id,
     organizationId,
     txRef,
-    amount:         invoice.total,
+    amount,
     currency:       invoice.currency,
     checkoutUrl:    link,
+    kind,
   });
 }
 
@@ -107,21 +131,31 @@ export async function handleWebhook(
     return { status: 200, body: { message: "Already processed" } };
   }
 
-  const { invoiceMarkedPaid } = await paymentRepository.applyPaymentResult({
+  const { invoiceMarkedPaid, invoiceStatus, amountPaid, balanceDue } = await paymentRepository.applyPaymentResult({
     paymentId:              payment.id,
     invoiceId:              payment.invoiceId,
     confirmedTransactionId: providerTransactionId,
     status,
   });
 
-  if (status === "paid" && invoiceMarkedPaid) {
-    paymentEvents.emitInvoicePaid({
+  if (status === "paid" && invoiceStatus) {
+    const eventPayload = {
       invoiceId: payment.invoiceId,
       paymentId: payment.id,
       amount:    data.amount,
       currency:  data.currency,
       txRef,
-    });
+      amountPaid,
+      balanceDue,
+    };
+    if (invoiceMarkedPaid) {
+      paymentEvents.emitInvoicePaid(eventPayload);
+    } else if (invoiceStatus === "partially_paid") {
+      // A deposit or other partial payment confirmed, but the invoice still
+      // has a balance — reminder-automation/analytics can listen for this
+      // separately from the fully-paid case.
+      paymentEvents.emitInvoicePartiallyPaid(eventPayload);
+    }
   }
 
   return { status: 200, body: { message: "Webhook processed" } };

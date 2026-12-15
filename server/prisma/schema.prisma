@@ -14,6 +14,7 @@ enum InvoiceStatus {
   draft
   pending
   viewed
+  partially_paid
   paid
   overdue
   cancelled
@@ -27,6 +28,14 @@ enum PaymentStatus {
   refunded
 }
 
+// What a given Payment row represents against its invoice's balance —
+// "deposit" / "partial" are new in Phase 10, "full" covers every Payment
+// created before this field existed (it's the column default).
+enum PaymentKind {
+  full
+  deposit
+  partial
+}
 
 enum InvoiceSource {
   manual
@@ -49,6 +58,21 @@ enum PromptRunStatus {
   error
 }
 
+// Phase 10 — recurring invoices
+enum RecurrenceFrequency {
+  weekly
+  monthly
+  quarterly
+  yearly
+}
+
+enum RecurringInvoiceStatus {
+  active
+  paused
+  cancelled   // stopped by the user
+  completed   // ran out its endDate / maxOccurrences naturally
+}
+
 model Organization {
   id        String           @id @default(uuid())
   name      String
@@ -62,6 +86,7 @@ model Organization {
   users     User[]
   promptRuns   PromptRun[]
   payments  Payment[]
+  recurringInvoices RecurringInvoice[]
   // ← Add this back-relation (optional since organizationId? in token)
   passwordResetTokens PasswordResetToken[]
 }
@@ -81,6 +106,7 @@ model User {
   invoices       Invoice[]
   promptRuns     PromptRun[]
   userSessions UserSession[]
+  recurringInvoices RecurringInvoice[]
 }
 
 model PasswordResetToken {
@@ -115,6 +141,7 @@ model Client {
 
   organization Organization @relation(fields: [organizationId], references: [id])
   invoices     Invoice[]
+  recurringInvoices RecurringInvoice[]
 }
 
 // ─── Invoice ──────────────────────────────────────────────────────────────────
@@ -138,6 +165,16 @@ model Invoice {
   total          Float         @default(0)
   currency       String        @default("USD")
 
+  // ── Phase 10: partial / deposit payments + balance tracking ────────────
+  // amountPaid + balanceDue are always kept consistent with total by
+  // invoice.repository (on create/update) and payment.repository (on a
+  // confirmed payment) — balanceDue is never computed ad hoc elsewhere.
+  amountPaid     Float         @default(0)
+  balanceDue     Float         @default(0)
+  // When set, sending this invoice requests this amount up front instead
+  // of the full total — the rest becomes due as a separate partial payment.
+  depositAmount  Float?
+
   notes          String?
 
   // Logo/color/template snapshot used to render & PDF this invoice —
@@ -153,6 +190,9 @@ model Invoice {
   clientId       String?
   createdById    String?
 
+  // Phase 10 — set only on invoices stamped out by a RecurringInvoice run
+  recurringInvoiceId String?
+
   publicToken       String?   @unique   // unguessable slug for the public invoice page
   paymentLink       String?             // Paystack hosted payment page URL
   flutterwaveReference String?             // Paystack transaction reference
@@ -163,6 +203,7 @@ model Invoice {
   client       Client?      @relation(fields: [clientId], references: [id])
   createdBy    User?        @relation(fields: [createdById], references: [id])
   promptRun    PromptRun?   @relation(fields: [promptRunId], references: [id])
+  recurringInvoice RecurringInvoice? @relation(fields: [recurringInvoiceId], references: [id])
 
   lineItems    LineItem[]
   payments  Payment[]
@@ -174,6 +215,7 @@ model Invoice {
   @@index([status])
   @@index([dueDate])
   @@index([clientId])
+  @@index([recurringInvoiceId])
 }
 
 // ─── LineItem ─────────────────────────────────────────────────────────────────
@@ -247,6 +289,7 @@ model Payment {
   confirmedTransactionId String?                 // Flutterwave's transaction id, set once a webhook confirms it (informational — not the idempotency key)
   amount                 Float
   currency               String
+  kind                   PaymentKind   @default(full)
   status                 PaymentStatus @default(unpaid)
   checkoutUrl            String
   paidAt                 DateTime?
@@ -280,4 +323,44 @@ model PaymentWebhookEvent {
   payment Payment @relation(fields: [paymentId], references: [id])
 
   @@index([paymentId])
+}
+
+// ─── RecurringInvoice (Phase 10) ───────────────────────────────────────────────
+// A schedule that stamps out a new draft Invoice each time it comes due.
+// `template` holds everything invoice creation needs (parties, line items,
+// tax/discount, currency, brand, deposit) except the per-run fields
+// (invoiceNumber, issueDate, dueDate), which recurring.generator computes
+// fresh on every run from `dayOfMonth`/`frequency` and `dueInDays`.
+model RecurringInvoice {
+  id             String                 @id @default(uuid())
+  organizationId String
+  clientId       String?
+  createdById    String?
+
+  frequency      RecurrenceFrequency
+  interval       Int                    @default(1) // every N periods (e.g. interval=2 + monthly = every 2 months)
+  dayOfMonth     Int?                   // 1–31, ignored for weekly; the fixed anchor day, clamped per-month (handles the 31st)
+
+  startDate      DateTime
+  endDate        DateTime?
+  nextRunDate    DateTime
+  occurrencesCount Int                  @default(0)
+  maxOccurrences   Int?
+
+  status         RecurringInvoiceStatus @default(active)
+  template       Json
+
+  lastGeneratedInvoiceId String?
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  client       Client?      @relation(fields: [clientId], references: [id])
+  createdBy    User?        @relation(fields: [createdById], references: [id])
+  invoices     Invoice[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([nextRunDate])
 }

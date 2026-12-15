@@ -3,6 +3,9 @@ import { z } from "zod";
 
 export const createPaymentLinkSchema = z.object({
   invoiceId: z.string().min(1, "invoiceId is required"),
+  // Phase 10 — request a specific amount (deposit or other partial amount)
+  // instead of the invoice's full outstanding balance.
+  amount: z.number().positive("amount must be greater than 0").optional(),
 });
 
 /**
