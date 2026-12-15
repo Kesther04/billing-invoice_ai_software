@@ -1,18 +1,20 @@
 import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "./layout";
 import { ForgotPassword, Login, ResetPassword, SignUp } from "../modules/auth";
-import { AiInvoicePage, InvoiceDetailsPage, InvoiceListPage } from "../modules/billing";
+import { AiInvoicePage, InvoiceDetailsPage, InvoiceListPage, RecurringInvoicesPage, PublicInvoicePage } from "../modules/billing";
 import { DashboardPage } from "../modules/revenue-intelligence";
 import { AutomationSettingsPage } from "../modules/revenue-automation";
 import { ClientsPage } from "../modules/clients";
 import HomeLandingPage from "./Home";
-import { PublicInvoicePage } from "../modules/billing";
+
+
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <HomeLandingPage />,
   },
+  
   {
     path: "/auth",
     children: [
@@ -31,12 +33,16 @@ export const router = createBrowserRouter([
       {
         path: "/auth/reset-password",
         element: <ResetPassword />,
-      }
+      },
+      
+      
     ],
   },
   
-  // New: the public invoice page clients open from their email, no login
-  { path: "/invoice/:token", element: <PublicInvoicePage /> },
+  { path: "/invoice/:token", 
+    element: <PublicInvoicePage /> 
+  },
+
   
   {
     element: <MainLayout />,
@@ -53,6 +59,11 @@ export const router = createBrowserRouter([
         path: "/billing/invoices/:id",
         element: <InvoiceDetailsPage />,
       },
+      {
+        path: "/billing/recurring",
+        element: <RecurringInvoicesPage />,
+      },
+      
       {
         path: "/clients",
         element: <ClientsPage />,

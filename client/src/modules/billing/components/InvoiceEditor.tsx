@@ -97,7 +97,12 @@ function Textarea({
   );
 }
 
-const STATUSES = ["draft", "pending", "paid", "overdue", "cancelled"] as const;
+const STATUSES = ["draft", "pending", "partially_paid", "paid", "overdue", "cancelled"] as const;
+
+const STATUS_LABELS: Record<(typeof STATUSES)[number], string> = {
+  draft: "Draft", pending: "Pending", partially_paid: "Partially Paid",
+  paid: "Paid", overdue: "Overdue", cancelled: "Cancelled",
+};
 
 const BRAND_PRESETS = ["#10b981", "#6366f1", "#2563eb", "#e11d48", "#d97706", "#7c3aed", "#475569"];
 
@@ -206,7 +211,7 @@ export default function InvoiceEditor({
             >
               {STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                  {STATUS_LABELS[s]}
                 </option>
               ))}
             </select>
@@ -243,7 +248,35 @@ export default function InvoiceEditor({
               dark={dark}
             />
           </Field>
+
+          <Field label="Deposit Required (optional)" dark={dark}>
+            <Input
+              type="number"
+              value={invoice.depositAmount ?? ""}
+              onChange={(v) => {
+                const n = parseFloat(v);
+                onUpdate({ depositAmount: v === "" || Number.isNaN(n) ? undefined : n });
+              }}
+              dark={dark}
+              placeholder={`e.g. ${((invoice.total ?? 0) / 2 || 0).toFixed(2)} (half up front)`}
+            />
+          </Field>
         </div>
+
+        {invoice.depositAmount != null && invoice.depositAmount > 0 && (
+          <p className={`mt-3 text-xs ${dark ? "text-zinc-500" : "text-zinc-400"}`}>
+            Sending this invoice will request{" "}
+            <strong className={dark ? "text-zinc-300" : "text-zinc-600"}>
+              {formatCurrency(invoice.depositAmount, invoice.currency ?? DEFAULT_CURRENCY, { maximumFractionDigits: 2 })}
+            </strong>{" "}
+            up front as a deposit — the remaining{" "}
+            {formatCurrency(Math.max(0, (invoice.total ?? 0) - invoice.depositAmount), invoice.currency ?? DEFAULT_CURRENCY, { maximumFractionDigits: 2 })}{" "}
+            becomes due as a separate balance payment.
+            {invoice.depositAmount > (invoice.total ?? 0) && (
+              <span className="block mt-1 text-red-500">Deposit can&apos;t exceed the invoice total.</span>
+            )}
+          </p>
+        )}
       </div>
 
       {/* Branding & Template */}
@@ -426,6 +459,18 @@ export default function InvoiceEditor({
               <span>Total</span>
               <span>{formatCurrency(invoice.total ?? 0, invoice.currency, { maximumFractionDigits: 2 })}</span>
             </div>
+            {(invoice.amountPaid ?? 0) > 0 && (
+              <>
+                <div className="flex justify-between text-sm">
+                  <span className="text-emerald-500">Paid so far</span>
+                  <span className="text-emerald-500">{formatCurrency(invoice.amountPaid ?? 0, invoice.currency, { maximumFractionDigits: 2 })}</span>
+                </div>
+                <div className="flex justify-between text-sm font-semibold">
+                  <span className={dark ? "text-zinc-200" : "text-zinc-800"}>Balance due</span>
+                  <span className={dark ? "text-zinc-200" : "text-zinc-800"}>{formatCurrency(invoice.balanceDue ?? 0, invoice.currency, { maximumFractionDigits: 2 })}</span>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

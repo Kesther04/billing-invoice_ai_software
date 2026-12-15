@@ -18,5 +18,19 @@ export { useBrandSettings } from "./hooks/useBrandSettings";
 export { default as PublicInvoicePage } from "./pages/PublicInvoicePage";
 export { default as InvoiceViewReceipt } from "./components/InvoiceViewReceipt";
 
+
+export { default as RecurringInvoiceForm } from "./components/RecurringInvoiceForm";
+export { default as RecurringInvoicesPage } from "./pages/RecurringInvoicesPage";
+export { useRecurringInvoices } from "./hooks/useRecurringInvoices";
+export { recurringInvoiceService } from "./api";
+export type {
+  RecurrenceFrequency,
+  RecurringInvoiceStatus,
+  RecurringInvoiceLineItem,
+  RecurringInvoiceTemplate,
+  RecurringInvoice,
+  CreateRecurringInvoiceInput,
+} from "./types";
+
 export * from "./types";
 export * from "./api";

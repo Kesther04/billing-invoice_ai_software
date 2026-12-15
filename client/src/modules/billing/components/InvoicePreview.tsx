@@ -5,6 +5,7 @@ import InvoiceLineItems from "./InvoiceLineItems";
 import InvoiceStatusBadge from "./InvoiceStatusBadge";
 import { formatCurrency, DEFAULT_CURRENCY } from "../../../shared/utils/formatCurrency";
 import { generateInvoicePdf } from "../../../shared/utils/generatePdf";
+import { invoiceBillingService } from "../api";
 
 interface Props {
   dark: boolean;
@@ -68,7 +69,9 @@ export default function InvoicePreview({
   const docRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [copied, setCopied] = useState<"invoice" | "payment" | null>(null);
+  const [copied, setCopied] = useState<"invoice" | "payment" | "balance" | null>(null);
+  const [isRequestingBalanceLink, setIsRequestingBalanceLink] = useState(false);
+  const [balanceLinkError, setBalanceLinkError] = useState<string | null>(null);
 
   const brandColor = invoice.brand?.color || "#10b981";
   const template = invoice.brand?.template ?? "classic";
@@ -92,7 +95,7 @@ export default function InvoicePreview({
     }
   };
 
-  const copyLink = async (kind: "invoice" | "payment", url: string) => {
+  const copyLink = async (kind: "invoice" | "payment" | "balance", url: string) => {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(kind);
@@ -105,6 +108,25 @@ export default function InvoicePreview({
   const publicInvoiceUrl = invoice.publicToken
     ? `${window.location.origin}/invoice/${invoice.publicToken}`
     : null;
+
+  // Phase 10 — once a deposit (or any partial payment) has been paid, the
+  // original paymentLink (captured at send-time) is stale: it was for that
+  // first amount. This requests a fresh link for whatever's left.
+  const hasRemainingBalance = (invoice.balanceDue ?? 0) > 0 && !isDraft;
+
+  const handleRequestBalanceLink = async () => {
+    if (!invoice.id) return;
+    setBalanceLinkError(null);
+    setIsRequestingBalanceLink(true);
+    try {
+      const { url } = await invoiceBillingService.requestPaymentLink(invoice.id);
+      await copyLink("balance", url);
+    } catch (err) {
+      setBalanceLinkError(err instanceof Error ? err.message : "Couldn't generate a payment link for the remaining balance.");
+    } finally {
+      setIsRequestingBalanceLink(false);
+    }
+  };
 
   const Logo = logoUrl ? (
     <img src={logoUrl} alt="Business logo" className="h-10 w-auto object-contain" />
@@ -195,6 +217,23 @@ export default function InvoicePreview({
                   {copied === "payment" ? "Copied ✓" : "Copy Payment Link"}
                 </motion.button>
               )}
+              {hasRemainingBalance && (
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  onClick={handleRequestBalanceLink}
+                  disabled={isRequestingBalanceLink}
+                  title={`Request ${fmt(invoice.balanceDue, invoice.currency)} — the remaining balance`}
+                  className={`px-3.5 sm:px-4 py-2 rounded-xl text-sm font-medium border transition-all disabled:opacity-60 ${
+                    dark ? "border-teal-700 text-teal-300 hover:border-teal-500" : "border-teal-200 text-teal-700 hover:border-teal-400"
+                  }`}
+                >
+                  {isRequestingBalanceLink
+                    ? "Requesting…"
+                    : copied === "balance"
+                    ? "Link copied ✓"
+                    : `Request Balance (${fmt(invoice.balanceDue, invoice.currency)})`}
+                </motion.button>
+              )}
             </>
           )}
         </div>
@@ -202,6 +241,10 @@ export default function InvoicePreview({
 
       {sendError && (
         <p className="text-xs text-red-500 mb-3 text-right">{sendError}</p>
+      )}
+
+      {balanceLinkError && (
+        <p className="text-xs text-red-500 mb-3 text-right">{balanceLinkError}</p>
       )}
 
       {exportError && (
@@ -276,6 +319,12 @@ export default function InvoicePreview({
               <p className={label}>Currency</p>
               <p className={value}>{invoice.currency ?? "USD"}</p>
             </div>
+            {invoice.depositAmount != null && invoice.depositAmount > 0 && (invoice.amountPaid ?? 0) === 0 && (
+              <div className="col-span-2 sm:col-span-1">
+                <p className={label}>Deposit Required</p>
+                <p className={value}>{fmt(invoice.depositAmount, invoice.currency)}</p>
+              </div>
+            )}
           </div>
 
           {/* Divider */}
@@ -298,6 +347,12 @@ export default function InvoicePreview({
                 <SummaryRow label="Discount" value={`-${fmt(invoice.discountAmount, invoice.currency)}`} dark={dark} />
               )}
               <SummaryRow label="Total" value={fmt(invoice.total, invoice.currency)} bold dark={dark} accent={template !== "minimal" ? brandColor : undefined} />
+              {(invoice.amountPaid ?? 0) > 0 && (
+                <>
+                  <SummaryRow label="Paid so far" value={`-${fmt(invoice.amountPaid, invoice.currency)}`} dark={dark} />
+                  <SummaryRow label="Balance due" value={fmt(invoice.balanceDue, invoice.currency)} bold dark={dark} />
+                </>
+              )}
             </div>
           </div>
 

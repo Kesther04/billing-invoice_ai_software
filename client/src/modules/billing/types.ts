@@ -1,5 +1,5 @@
 // client/src/modules/billing/types.ts — only the changed parts
-export type InvoiceStatus = "draft" | "pending" | "viewed" | "paid" | "overdue" | "cancelled";
+export type InvoiceStatus = "draft" | "pending" | "viewed" | "partially_paid" | "paid" | "overdue" | "cancelled";
 
 export interface Invoice {
   id: string;
@@ -22,6 +22,11 @@ export interface Invoice {
   paymentLink?: string;
   sentAt?: string;
   viewedAt?: string;
+  // Phase 10 — partial/deposit payments + balance tracking
+  amountPaid: number;
+  balanceDue: number;
+  depositAmount?: number;
+  recurringInvoiceId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -78,4 +83,58 @@ export interface ParsedInvoiceDraft {
   dueDate?: string;
   notes?: string;
   aiConfidence?: number;
+}
+
+/* ── Phase 10 — Recurring invoices ─────────────────────────────────────── */
+
+export type RecurrenceFrequency = "weekly" | "monthly" | "quarterly" | "yearly";
+export type RecurringInvoiceStatus = "active" | "paused" | "cancelled" | "completed";
+
+export interface RecurringInvoiceLineItem {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface RecurringInvoiceTemplate {
+  from: Party;
+  to: Party;
+  lineItems: RecurringInvoiceLineItem[];
+  taxRate: number;
+  discountAmount: number;
+  currency?: string;
+  notes?: string;
+  brand?: InvoiceBrand;
+  depositAmount?: number;
+  /** How many days after issueDate the generated invoice's dueDate falls. */
+  dueInDays: number;
+}
+
+export interface RecurringInvoice {
+  id: string;
+  clientId?: string;
+  frequency: RecurrenceFrequency;
+  interval: number;
+  dayOfMonth: number | null;
+  startDate: string;
+  endDate?: string;
+  nextRunDate: string;
+  occurrencesCount: number;
+  maxOccurrences?: number;
+  status: RecurringInvoiceStatus;
+  template: RecurringInvoiceTemplate;
+  lastGeneratedInvoiceId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateRecurringInvoiceInput {
+  clientId?: string;
+  frequency: RecurrenceFrequency;
+  interval?: number;
+  dayOfMonth?: number;
+  startDate: string;
+  endDate?: string;
+  maxOccurrences?: number;
+  template: RecurringInvoiceTemplate;
 }
