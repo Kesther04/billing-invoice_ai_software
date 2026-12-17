@@ -11,7 +11,7 @@ import InvoicePreview from "../components/InvoicePreview";
 import InvoiceStatusBadge from "../components/InvoiceStatusBadge";
 import { useInvoice } from "../hooks/useInvoice";
 import { useBrandSettings } from "../hooks/useBrandSettings";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, Repeat, Sparkles } from "lucide-react";
 
 /* ─────────────────────────────────────────────────────────────────
    TYPES
@@ -41,6 +41,7 @@ function makeFreshInvoice(brand?: InvoiceBrand): Invoice {
   const today = new Date();
   const due   = new Date(today);
   due.setDate(due.getDate() + 30);
+ 
   return {
     id: nanoid(),
     invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
@@ -48,21 +49,15 @@ function makeFreshInvoice(brand?: InvoiceBrand): Invoice {
     from: { name: "", email: "", address: "" },
     to: { name: "", email: "", company: "", address: "" },
     issueDate: today.toISOString().split("T")[0],
-    dueDate: today.toISOString().split("T")[0],
+    dueDate: due.toISOString().split("T")[0],
     lineItems: [{ id: nanoid(), description: "", quantity: 1, unitPrice: 0, total: 0 }],
-    subtotal: 0,
-    taxRate: 10,
-    taxAmount: 0,
-    discountAmount: 0,
-    total: 0,
-    amountPaid: 0,
-    balanceDue: 0,
+    subtotal: 0,taxRate: 10,taxAmount: 0,discountAmount: 0,amountPaid: 0,balanceDue: 0,total: 0,
     currency: DEFAULT_CURRENCY,
     notes: "",
     brand: brand ?? { color: "#10b981", template: "classic" },
-    createdAt: today.toISOString(),
-    updatedAt: today.toISOString(),
+    createdAt: today.toISOString(), updatedAt: today.toISOString(),
   };
+
 }
 
 function recalc(inv: Invoice): Invoice {
@@ -392,6 +387,19 @@ export default function InvoiceListPage() {
                 >
                   <Sparkles className="w-4 h-4" />
                   Describe it instead
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => navigate("/billing/recurring")}
+                  className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold border transition-all ${
+                    dark
+                      ? "border-zinc-700 text-zinc-300 hover:border-emerald-500/50"
+                      : "border-zinc-200 text-zinc-600 hover:border-emerald-300"
+                  }`}
+                >
+                  <Repeat className="w-4 h-4" />
+                  Recurring invoices
                 </motion.button>
               </div>
 

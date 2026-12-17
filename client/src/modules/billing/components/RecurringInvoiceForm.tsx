@@ -1,14 +1,16 @@
 // client/src/modules/billing/components/RecurringInvoiceForm.tsx
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { Plus, X } from "lucide-react";
+import CurrencySelect from "../../../shared/currency/currencySelect";
+import { DEFAULT_CURRENCY, formatCurrency } from "../../../shared/utils/formatCurrency";
+import ErrorBanner from "../../../shared/components/ErrorBanner";
 import type {
   CreateRecurringInvoiceInput,
   RecurrenceFrequency,
   RecurringInvoice,
   RecurringInvoiceLineItem,
 } from "../types";
-
-const CURRENCIES = ["NGN", "USD", "GBP", "EUR", "GHS", "KES", "ZAR"];
 
 interface RecurringInvoiceFormProps {
   dark: boolean;
@@ -45,7 +47,7 @@ function toFormState(value?: RecurringInvoice): FormState {
     return {
       to: { name: "", email: "" },
       from: { name: "", email: "" },
-      currency: "NGN",
+      currency: DEFAULT_CURRENCY,
       frequency: "monthly",
       interval: 1,
       dayOfMonth: undefined,
@@ -63,7 +65,7 @@ function toFormState(value?: RecurringInvoice): FormState {
   return {
     to: { name: t.to?.name ?? "", email: t.to?.email ?? "" },
     from: { name: t.from?.name ?? "", email: t.from?.email ?? "" },
-    currency: t.currency ?? "NGN",
+    currency: t.currency ?? DEFAULT_CURRENCY,
     frequency: value.frequency,
     interval: value.interval,
     dayOfMonth: value.dayOfMonth ?? undefined,
@@ -88,68 +90,78 @@ function round2(n: number) {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
-function formatMoney(amount: number, currency: string) {
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${currency} ${amount.toFixed(2)}`;
-  }
+/* ── Shared field primitives, mirroring InvoiceEditor's Field/Input so this
+   form reads as part of the same system rather than its own thing. ── */
+function Field({ label, dark, children }: { label: string; dark: boolean; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 ${dark ? "text-zinc-500" : "text-zinc-400"}`}>
+        {label}
+      </label>
+      {children}
+    </div>
+  );
 }
 
-export default function RecurringInvoiceForm({
-  dark,
-  initialValue,
-  onCancel,
-  onSubmit,
-}: RecurringInvoiceFormProps) {
+function Input({
+  value, onChange, dark, type = "text", placeholder = "", min, max, step,
+}: {
+  value: string | number;
+  onChange: (v: string) => void;
+  dark: boolean;
+  type?: string;
+  placeholder?: string;
+  min?: number;
+  max?: number;
+  step?: string | number;
+}) {
+  const base = "w-full rounded-lg px-3 py-2 text-sm outline-none border transition-colors focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30";
+  const theme = dark
+    ? "bg-zinc-900 border-zinc-700 text-zinc-200 placeholder:text-zinc-600"
+    : "bg-zinc-50 border-zinc-200 text-zinc-800 placeholder:text-zinc-400";
+  return (
+    <input
+      type={type}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      className={`${base} ${theme}`}
+    />
+  );
+}
+
+const sectionCls = (dark: boolean) =>
+  `rounded-2xl border p-4 sm:p-6 mb-4 ${dark ? "bg-[#0f1117] border-zinc-800" : "bg-white border-zinc-200"}`;
+
+const headingCls = (dark: boolean) => `text-sm font-semibold mb-4 ${dark ? "text-zinc-300" : "text-zinc-700"}`;
+
+const chipBtnCls = (dark: boolean) =>
+  `text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${
+    dark ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+  }`;
+
+export default function RecurringInvoiceForm({ dark, initialValue, onCancel, onSubmit }: RecurringInvoiceFormProps) {
   const [form, setForm] = useState<FormState>(() => toFormState(initialValue));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const inputCls =
-    "w-full rounded-md border px-3 py-2 text-sm outline-none transition-colors " +
-    (dark
-      ? "bg-[#111116] border-[#2a2a33] text-gray-100 focus:border-indigo-400"
-      : "bg-white border-gray-300 text-gray-900 focus:border-indigo-500");
-  const labelCls =
-    "block text-xs font-medium mb-1 " +
-    (dark ? "text-gray-400" : "text-gray-600");
-
-  const updateTo = (patch: Partial<FormState["to"]>) =>
-    setForm((f) => ({ ...f, to: { ...f.to, ...patch } }));
-
-  const updateFrom = (patch: Partial<FormState["from"]>) =>
-    setForm((f) => ({ ...f, from: { ...f.from, ...patch } }));
+  const updateTo = (patch: Partial<FormState["to"]>) => setForm((f) => ({ ...f, to: { ...f.to, ...patch } }));
+  const updateFrom = (patch: Partial<FormState["from"]>) => setForm((f) => ({ ...f, from: { ...f.from, ...patch } }));
 
   const updateLineItem = (idx: number, patch: Partial<FormLineItem>) =>
-    setForm((f) => ({
-      ...f,
-      lineItems: f.lineItems.map((li, i) =>
-        i === idx ? { ...li, ...patch } : li
-      ),
-    }));
+    setForm((f) => ({ ...f, lineItems: f.lineItems.map((li, i) => (i === idx ? { ...li, ...patch } : li)) }));
 
   const addLineItem = () =>
-    setForm((f) => ({
-      ...f,
-      lineItems: [...f.lineItems, { description: "", quantity: 1, unitPrice: 0 }],
-    }));
+    setForm((f) => ({ ...f, lineItems: [...f.lineItems, { description: "", quantity: 1, unitPrice: 0 }] }));
 
   const removeLineItem = (idx: number) =>
-    setForm((f) => ({
-      ...f,
-      lineItems: f.lineItems.filter((_, i) => i !== idx),
-    }));
+    setForm((f) => ({ ...f, lineItems: f.lineItems.filter((_, i) => i !== idx) }));
 
   const computedTotal = useMemo(() => {
-    const subtotal = form.lineItems.reduce(
-      (sum, li) => sum + li.quantity * li.unitPrice,
-      0
-    );
+    const subtotal = form.lineItems.reduce((sum, li) => sum + li.quantity * li.unitPrice, 0);
     const taxAmount = subtotal * (form.taxRate / 100);
     return round2(Math.max(0, subtotal + taxAmount - form.discountAmount));
   }, [form.lineItems, form.taxRate, form.discountAmount]);
@@ -157,16 +169,12 @@ export default function RecurringInvoiceForm({
   function validate(): string | null {
     if (!form.to.name.trim()) return "Client name is required.";
     if (!form.startDate) return "Start date is required.";
-    if (form.lineItems.some((li) => !li.description.trim()))
-      return "Every line item needs a description.";
-    if (form.lineItems.some((li) => li.quantity <= 0))
-      return "Quantities must be greater than zero.";
-    if (form.endDate && form.endDate < form.startDate)
-      return "End date can't be before the start date.";
+    if (form.lineItems.some((li) => !li.description.trim())) return "Every line item needs a description.";
+    if (form.lineItems.some((li) => li.quantity <= 0)) return "Quantities must be greater than zero.";
+    if (form.endDate && form.endDate < form.startDate) return "End date can't be before the start date.";
     if (form.depositAmount !== undefined) {
       if (form.depositAmount <= 0) return "Deposit must be greater than zero.";
-      if (form.depositAmount > computedTotal)
-        return "Deposit can't exceed the invoice total.";
+      if (form.depositAmount > computedTotal) return "Deposit can't exceed the invoice total.";
     }
     return null;
   }
@@ -190,10 +198,7 @@ export default function RecurringInvoiceForm({
         maxOccurrences: form.maxOccurrences,
         template: {
           to: { name: form.to.name.trim(), email: form.to.email.trim() || undefined },
-          from: {
-            name: form.from.name.trim() || undefined,
-            email: form.from.email.trim() || undefined,
-          },
+          from: { name: form.from.name.trim() || undefined, email: form.from.email.trim() || undefined },
           currency: form.currency,
           lineItems: form.lineItems.map((li) => ({
             description: li.description.trim(),
@@ -215,351 +220,193 @@ export default function RecurringInvoiceForm({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl p-6"
-      style={{
-        background: dark ? "#0b0b0f" : "#ffffff",
-        border: `1px solid ${dark ? "#1f1f27" : "#e5e7eb"}`,
-      }}
-    >
-      <h2 className="text-lg font-semibold mb-4">
+    <motion.form onSubmit={handleSubmit} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+      <h2 className={`text-lg font-semibold mb-4 ${dark ? "text-zinc-100" : "text-zinc-900"}`}>
         {initialValue ? "Edit recurring schedule" : "New recurring schedule"}
       </h2>
-      <form onSubmit={handleSubmit}>
+
+      {/* Client + sender */}
+      <div className={sectionCls(dark)}>
+        <h3 className={headingCls(dark)}>Client</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className={labelCls}>Client Name</label>
-            <input
-              type="text"
-              value={form.to.name}
-              onChange={(e) => updateTo({ name: e.target.value })}
-              className={inputCls}
-              placeholder="Acme Studios"
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Client Email</label>
-            <input
-              type="email"
-              value={form.to.email}
-              onChange={(e) => updateTo({ email: e.target.value })}
-              className={inputCls}
-              placeholder="billing@acme.com"
-            />
-          </div>
+          <Field label="Client name" dark={dark}>
+            <Input value={form.to.name} onChange={(v) => updateTo({ name: v })} dark={dark} placeholder="Acme Studios" />
+          </Field>
+          <Field label="Client email" dark={dark}>
+            <Input value={form.to.email} onChange={(v) => updateTo({ email: v })} dark={dark} type="email" placeholder="billing@acme.com" />
+          </Field>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className={labelCls}>From (business name)</label>
-            <input
-              type="text"
-              value={form.from.name}
-              onChange={(e) => updateFrom({ name: e.target.value })}
-              className={inputCls}
-              placeholder="Your business name"
-            />
-          </div>
-          <div>
-            <label className={labelCls}>From email</label>
-            <input
-              type="email"
-              value={form.from.email}
-              onChange={(e) => updateFrom({ email: e.target.value })}
-              className={inputCls}
-              placeholder="you@yourbusiness.com"
-            />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="From (business name)" dark={dark}>
+            <Input value={form.from.name} onChange={(v) => updateFrom({ name: v })} dark={dark} placeholder="Your business name" />
+          </Field>
+          <Field label="From email" dark={dark}>
+            <Input value={form.from.email} onChange={(v) => updateFrom({ email: v })} dark={dark} type="email" placeholder="you@yourbusiness.com" />
+          </Field>
         </div>
+      </div>
 
-        <div className="mb-4">
-          <label className={labelCls}>Currency</label>
-          <select
-            value={form.currency}
-            onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value }))}
-            className={`${inputCls} sm:w-48`}
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div
-          className="rounded-lg border p-4 mb-4"
-          style={{ borderColor: dark ? "#2a2a33" : "#e5e7eb" }}
-        >
-          <h3 className="text-sm font-semibold mb-3">Schedule</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className={labelCls}>Frequency</label>
-              <select
-                value={form.frequency}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    frequency: e.target.value as RecurrenceFrequency,
-                  }))
-                }
-                className={inputCls}
-              >
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-                <option value="quarterly">Quarterly</option>
-                <option value="yearly">Yearly</option>
-              </select>
-            </div>
-            <div>
-              <label className={labelCls}>Every</label>
-              <input
-                type="number"
-                min={1}
-                value={form.interval}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    interval: Math.max(1, Number(e.target.value) || 1),
-                  }))
-                }
-                className={inputCls}
-              />
-              <p className="text-xs mt-1 opacity-60">
-                e.g. 2 + monthly = every 2 months
-              </p>
-            </div>
-            {form.frequency !== "weekly" && (
-              <div>
-                <label className={labelCls}>Day of month</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={31}
-                  value={form.dayOfMonth ?? ""}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      dayOfMonth: e.target.value ? Number(e.target.value) : undefined,
-                    }))
-                  }
-                  className={inputCls}
-                  placeholder="from start date"
-                />
-                <p className="text-xs mt-1 opacity-60">
-                  31st clamps to the last day of short months
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-            <div>
-              <label className={labelCls}>Start date</label>
-              <input
-                type="date"
-                value={form.startDate}
-                onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))}
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>End date (optional)</label>
-              <input
-                type="date"
-                value={form.endDate ?? ""}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, endDate: e.target.value || undefined }))
-                }
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>Max occurrences (optional)</label>
-              <input
-                type="number"
-                min={1}
-                value={form.maxOccurrences ?? ""}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    maxOccurrences: e.target.value ? Number(e.target.value) : undefined,
-                  }))
-                }
-                className={inputCls}
-                placeholder="unlimited"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold">Line items</h3>
-            <button
-              type="button"
-              onClick={addLineItem}
-              className="text-sm font-medium px-3 py-1.5 rounded-md"
-              style={{
-                background: dark ? "#1f1f27" : "#f3f4f6",
-                color: dark ? "#e5e5e5" : "#111827",
-              }}
-            >
-              + Add item
-            </button>
-          </div>
-
-          <div className="space-y-2">
-            {form.lineItems.map((item, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-start">
-                <input
-                  type="text"
-                  value={item.description}
-                  onChange={(e) => updateLineItem(idx, { description: e.target.value })}
-                  placeholder="Description"
-                  className={`${inputCls} col-span-6`}
-                />
-                <input
-                  type="number"
-                  min={0}
-                  value={item.quantity}
-                  onChange={(e) =>
-                    updateLineItem(idx, { quantity: Number(e.target.value) || 0 })
-                  }
-                  placeholder="Qty"
-                  className={`${inputCls} col-span-2`}
-                />
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={item.unitPrice}
-                  onChange={(e) =>
-                    updateLineItem(idx, { unitPrice: Number(e.target.value) || 0 })
-                  }
-                  placeholder="Unit price"
-                  className={`${inputCls} col-span-3`}
-                />
-                <button
-                  type="button"
-                  onClick={() => removeLineItem(idx)}
-                  disabled={form.lineItems.length === 1}
-                  className="col-span-1 text-sm opacity-60 hover:opacity-100 disabled:opacity-30"
-                  aria-label="Remove line item"
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
+      {/* Schedule */}
+      <div className={sectionCls(dark)}>
+        <h3 className={headingCls(dark)}>Schedule</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-          <div>
-            <label className={labelCls}>Tax rate (%)</label>
-            <input
+          <Field label="Frequency" dark={dark}>
+            <select
+              value={form.frequency}
+              onChange={(e) => setForm((f) => ({ ...f, frequency: e.target.value as RecurrenceFrequency }))}
+              className={`w-full rounded-lg px-3 py-2 text-sm outline-none border transition-colors focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 ${
+                dark ? "bg-zinc-900 border-zinc-700 text-zinc-200" : "bg-zinc-50 border-zinc-200 text-zinc-800"
+              }`}
+            >
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </Field>
+          <Field label="Every" dark={dark}>
+            <Input type="number" min={1} value={form.interval} onChange={(v) => setForm((f) => ({ ...f, interval: Math.max(1, Number(v) || 1) }))} dark={dark} />
+            <p className={`text-xs mt-1 ${dark ? "text-zinc-600" : "text-zinc-400"}`}>e.g. 2 + monthly = every 2 months</p>
+          </Field>
+          {form.frequency !== "weekly" && (
+            <Field label="Day of month" dark={dark}>
+              <Input
+                type="number"
+                min={1}
+                max={31}
+                value={form.dayOfMonth ?? ""}
+                onChange={(v) => setForm((f) => ({ ...f, dayOfMonth: v ? Number(v) : undefined }))}
+                dark={dark}
+                placeholder="from start date"
+              />
+              <p className={`text-xs mt-1 ${dark ? "text-zinc-600" : "text-zinc-400"}`}>31st clamps to the last day of short months</p>
+            </Field>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Field label="Start date" dark={dark}>
+            <Input type="date" value={form.startDate} onChange={(v) => setForm((f) => ({ ...f, startDate: v }))} dark={dark} />
+          </Field>
+          <Field label="End date (optional)" dark={dark}>
+            <Input type="date" value={form.endDate ?? ""} onChange={(v) => setForm((f) => ({ ...f, endDate: v || undefined }))} dark={dark} />
+          </Field>
+          <Field label="Max occurrences (optional)" dark={dark}>
+            <Input
               type="number"
-              min={0}
-              step="0.01"
-              value={form.taxRate}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, taxRate: Number(e.target.value) || 0 }))
-              }
-              className={inputCls}
+              min={1}
+              value={form.maxOccurrences ?? ""}
+              onChange={(v) => setForm((f) => ({ ...f, maxOccurrences: v ? Number(v) : undefined }))}
+              dark={dark}
+              placeholder="unlimited"
             />
-          </div>
-          <div>
-            <label className={labelCls}>Discount ({form.currency})</label>
-            <input
-              type="number"
-              min={0}
-              step="0.01"
-              value={form.discountAmount}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  discountAmount: Number(e.target.value) || 0,
-                }))
-              }
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Deposit required (optional)</label>
-            <input
+          </Field>
+        </div>
+      </div>
+
+      {/* Line items */}
+      <div className={sectionCls(dark)}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className={`${headingCls(dark)} mb-0`}>Line items</h3>
+          <button type="button" onClick={addLineItem} className={chipBtnCls(dark)}>
+            <span className="inline-flex items-center gap-1.5">
+              <Plus className="w-3.5 h-3.5" />
+              Add item
+            </span>
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          {form.lineItems.map((item, idx) => (
+            <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+              <div className="col-span-12 sm:col-span-6">
+                <Input value={item.description} onChange={(v) => updateLineItem(idx, { description: v })} dark={dark} placeholder="Description" />
+              </div>
+              <div className="col-span-4 sm:col-span-2">
+                <Input type="number" min={0} value={item.quantity} onChange={(v) => updateLineItem(idx, { quantity: Number(v) || 0 })} dark={dark} placeholder="Qty" />
+              </div>
+              <div className="col-span-6 sm:col-span-3">
+                <Input type="number" min={0} step="0.01" value={item.unitPrice} onChange={(v) => updateLineItem(idx, { unitPrice: Number(v) || 0 })} dark={dark} placeholder="Unit price" />
+              </div>
+              <button
+                type="button"
+                onClick={() => removeLineItem(idx)}
+                disabled={form.lineItems.length === 1}
+                className={`col-span-2 sm:col-span-1 flex justify-center transition-opacity ${
+                  dark ? "text-zinc-500 hover:text-zinc-300" : "text-zinc-400 hover:text-zinc-600"
+                } disabled:opacity-30`}
+                aria-label="Remove line item"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Pricing */}
+      <div className={sectionCls(dark)}>
+        <h3 className={headingCls(dark)}>Pricing</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <Field label="Currency" dark={dark}>
+            <CurrencySelect value={form.currency} onChange={(c) => setForm((f) => ({ ...f, currency: c }))} dark={dark} />
+          </Field>
+          <Field label="Due in (days after each invoice is issued)" dark={dark}>
+            <Input type="number" min={0} value={form.dueInDays} onChange={(v) => setForm((f) => ({ ...f, dueInDays: Number(v) || 0 }))} dark={dark} />
+          </Field>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <Field label="Tax rate (%)" dark={dark}>
+            <Input type="number" min={0} step="0.01" value={form.taxRate} onChange={(v) => setForm((f) => ({ ...f, taxRate: Number(v) || 0 }))} dark={dark} />
+          </Field>
+          <Field label={`Discount (${form.currency})`} dark={dark}>
+            <Input type="number" min={0} step="0.01" value={form.discountAmount} onChange={(v) => setForm((f) => ({ ...f, discountAmount: Number(v) || 0 }))} dark={dark} />
+          </Field>
+          <Field label="Deposit required (optional)" dark={dark}>
+            <Input
               type="number"
               min={0}
               step="0.01"
               value={form.depositAmount ?? ""}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  depositAmount: e.target.value ? Number(e.target.value) : undefined,
-                }))
-              }
-              className={inputCls}
+              onChange={(v) => setForm((f) => ({ ...f, depositAmount: v ? Number(v) : undefined }))}
+              dark={dark}
               placeholder="full amount"
             />
-          </div>
+          </Field>
         </div>
 
-        <div className="mb-4">
-          <label className={labelCls}>Due in (days after each invoice is issued)</label>
-          <input
-            type="number"
-            min={0}
-            value={form.dueInDays}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, dueInDays: Number(e.target.value) || 0 }))
-            }
-            className={`${inputCls} sm:w-40`}
-          />
-        </div>
-
-        <div
-          className="rounded-lg p-4 mb-4 flex items-center justify-between"
-          style={{ background: dark ? "#15151b" : "#f9fafb" }}
-        >
-          <span className="text-sm opacity-70">Estimated total per invoice</span>
-          <span className="text-lg font-semibold">
-            {formatMoney(computedTotal, form.currency)}
+        <div className={`rounded-xl p-4 flex items-center justify-between ${dark ? "bg-zinc-900/60" : "bg-zinc-50"}`}>
+          <span className={`text-sm ${dark ? "text-zinc-400" : "text-zinc-500"}`}>Estimated total per invoice</span>
+          <span className={`text-lg font-bold ${dark ? "text-zinc-100" : "text-zinc-900"}`}>
+            {formatCurrency(computedTotal, form.currency)}
           </span>
         </div>
+      </div>
 
-        {error && (
-          <p className="text-sm text-red-500 mb-4" role="alert">
-            {error}
-          </p>
-        )}
-
-        <div className="flex items-center justify-end gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2 rounded-md text-sm font-medium"
-            style={{
-              background: dark ? "#1f1f27" : "#f3f4f6",
-              color: dark ? "#e5e5e5" : "#111827",
-            }}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="px-4 py-2 rounded-md text-sm font-medium text-white disabled:opacity-60"
-            style={{ background: "#6366f1" }}
-          >
-            {isSubmitting
-              ? "Saving..."
-              : initialValue
-              ? "Save schedule"
-              : "Create schedule"}
-          </button>
+      {error && (
+        <div className="mb-4">
+          <ErrorBanner message={error} dark={dark} />
         </div>
-      </form>
-    </motion.div>
+      )}
+
+      <div className="flex items-center justify-end gap-3">
+        <button
+          type="button"
+          onClick={onCancel}
+          className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+            dark ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+          }`}
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all disabled:opacity-60"
+        >
+          {isSubmitting ? "Saving…" : initialValue ? "Save schedule" : "Create schedule"}
+        </button>
+      </div>
+    </motion.form>
   );
 }

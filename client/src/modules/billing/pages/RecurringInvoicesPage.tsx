@@ -1,26 +1,37 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Plus, Repeat } from "lucide-react";
 import { useTheme } from "../../../shared/themes/ThemeContext";
+import { formatCurrency } from "../../../shared/utils/formatCurrency";
+import ErrorBanner from "../../../shared/components/ErrorBanner";
 import { useRecurringInvoices } from "../hooks/useRecurringInvoices";
 import RecurringInvoiceForm from "../components/RecurringInvoiceForm";
-import type { CreateRecurringInvoiceInput, RecurringInvoice } from "../types";
+import type { CreateRecurringInvoiceInput, RecurringInvoice, RecurringInvoiceStatus } from "../types";
 
-const STATUS_LABELS: Record<string, string> = {
-  active: "Active",
-  paused: "Paused",
-  cancelled: "Cancelled",
-  completed: "Completed",
+const STATUS_CONFIG: Record<RecurringInvoiceStatus, { label: string; dot: string; dark: string; light: string }> = {
+  active:    { label: "Active",    dot: "bg-emerald-500", dark: "bg-emerald-900/30 text-emerald-400", light: "bg-emerald-50 text-emerald-700" },
+  paused:    { label: "Paused",    dot: "bg-amber-500",   dark: "bg-amber-900/30 text-amber-400",     light: "bg-amber-50 text-amber-700" },
+  cancelled: { label: "Cancelled", dot: "bg-zinc-400",    dark: "bg-zinc-800 text-zinc-500",           light: "bg-zinc-100 text-zinc-500" },
+  completed: { label: "Completed", dot: "bg-blue-500",    dark: "bg-blue-900/30 text-blue-400",        light: "bg-blue-50 text-blue-700" },
 };
 
-const STATUS_COLORS: Record<string, string> = {
-  active: "#16a34a",
-  paused: "#d97706",
-  cancelled: "#6b7280",
-  completed: "#2563eb",
+const FREQUENCY_UNIT: Record<string, string> = {
+  weekly: "week",
+  monthly: "month",
+  quarterly: "quarter",
+  yearly: "year",
 };
+
+function templateTotal(template: RecurringInvoice["template"]) {
+  const subtotal = template.lineItems.reduce((sum, li) => sum + li.quantity * li.unitPrice, 0);
+  const taxAmount = subtotal * (template.taxRate / 100);
+  return Math.max(0, subtotal + taxAmount - (template.discountAmount || 0));
+}
 
 export default function RecurringInvoicesPage() {
   const { dark } = useTheme();
+  const navigate = useNavigate();
   const {
     schedules,
     loading,
@@ -35,6 +46,7 @@ export default function RecurringInvoicesPage() {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editing, setEditing] = useState<RecurringInvoice | undefined>(undefined);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const sorted = useMemo(
     () =>
@@ -44,17 +56,23 @@ export default function RecurringInvoicesPage() {
     [schedules]
   );
 
-  const cardBg = dark ? "#0b0b0f" : "#ffffff";
-  const borderColor = dark ? "#1f1f27" : "#e5e7eb";
-  const subtleText = dark ? "text-gray-400" : "text-gray-500";
+  const bg     = dark ? "bg-[#080a0f]" : "bg-zinc-50";
+  const card   = dark ? "bg-[#0f1117] border-zinc-800" : "bg-white border-zinc-200";
+  const muted  = dark ? "text-zinc-500" : "text-zinc-400";
+  const strong = dark ? "text-zinc-100" : "text-zinc-900";
+  const chipBtn = dark
+    ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+    : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200";
 
   function openCreate() {
     setEditing(undefined);
+    setActionError(null);
     setIsFormOpen(true);
   }
 
   function openEdit(schedule: RecurringInvoice) {
     setEditing(schedule);
+    setActionError(null);
     setIsFormOpen(true);
   }
 
@@ -68,138 +86,179 @@ export default function RecurringInvoicesPage() {
     setEditing(undefined);
   }
 
+  async function runAction(fn: () => Promise<unknown>) {
+    setActionError(null);
+    try {
+      await fn();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "That action couldn't be completed. Please try again.");
+    }
+  }
+
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Recurring invoices</h1>
-          <p className={`text-sm mt-1 ${subtleText}`}>
-            Invoices generated automatically on a schedule — retainers, subscriptions, and repeat billing.
-          </p>
+    <div className={`min-h-screen ${bg} transition-colors`}>
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-10">
+
+        {/* ── Back to invoices ── */}
+        <button
+          onClick={() => navigate("/billing/invoices")}
+          className={`inline-flex items-center gap-1.5 text-xs font-medium mb-6 transition-colors ${
+            dark ? "text-zinc-500 hover:text-zinc-300" : "text-zinc-400 hover:text-zinc-600"
+          }`}
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          All invoices
+        </button>
+
+        {/* ── Header ── */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="inline-flex items-center gap-2 mb-2">
+              <Repeat className={`w-4 h-4 ${dark ? "text-emerald-400" : "text-emerald-600"}`} />
+              <span className={`text-xs font-semibold tracking-[0.2em] uppercase ${dark ? "text-emerald-400" : "text-emerald-600"}`}>
+                Billing
+              </span>
+            </div>
+            <h1 className={`text-2xl sm:text-3xl font-bold tracking-tight mb-1 ${strong}`}>
+              Recurring invoices
+            </h1>
+            <p className={`text-sm ${muted}`}>
+              Billed automatically on a schedule for retainers, subscriptions, and repeat work.
+            </p>
+          </div>
+
+          {!isFormOpen && (
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={openCreate}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all shrink-0"
+            >
+              <Plus className="w-4 h-4 stroke-[2.2]" />
+              New schedule
+            </motion.button>
+          )}
         </div>
-        {!isFormOpen && (
-          <button
-            onClick={openCreate}
-            className="px-4 py-2 rounded-md text-sm font-medium text-white"
-            style={{ background: "#6366f1" }}
-          >
-            + New schedule
-          </button>
+
+        {(error || actionError) && (
+          <div className="mb-6">
+            <ErrorBanner message={actionError ?? error ?? ""} dark={dark} />
+          </div>
         )}
-      </div>
 
-      <AnimatePresence mode="wait">
-        {isFormOpen ? (
-          <motion.div key="form" exit={{ opacity: 0 }}>
-            <RecurringInvoiceForm
-              dark={dark}
-              initialValue={editing}
-              onCancel={() => {
-                setIsFormOpen(false);
-                setEditing(undefined);
-              }}
-              onSubmit={handleFormSubmit}
-            />
-          </motion.div>
-        ) : (
-          <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            {error && (
-              <p className="text-sm text-red-500 mb-4" role="alert">
-                {error}
-              </p>
-            )}
-
-            {loading ? (
-              <p className={`text-sm ${subtleText}`}>Loading schedules...</p>
-            ) : sorted.length === 0 ? (
-              <div
-                className="rounded-xl p-10 text-center"
-                style={{ background: cardBg, border: `1px dashed ${borderColor}` }}
-              >
-                <p className={`text-sm ${subtleText}`}>
-                  No recurring schedules yet. Create one to automatically bill a retainer or subscription client.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {sorted.map((schedule) => (
-                  <div
-                    key={schedule.id}
-                    className="rounded-xl p-5 flex items-center justify-between gap-4"
-                    style={{ background: cardBg, border: `1px solid ${borderColor}` }}
+        <AnimatePresence mode="wait">
+          {isFormOpen ? (
+            <motion.div key="form" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <RecurringInvoiceForm
+                dark={dark}
+                initialValue={editing}
+                onCancel={() => {
+                  setIsFormOpen(false);
+                  setEditing(undefined);
+                }}
+                onSubmit={handleFormSubmit}
+              />
+            </motion.div>
+          ) : (
+            <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              {loading ? (
+                <div className={`rounded-2xl border flex flex-col items-center py-20 gap-3 text-center ${card}`}>
+                  <div className="w-6 h-6 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+                  <p className={`text-sm ${muted}`}>Loading schedules…</p>
+                </div>
+              ) : sorted.length === 0 ? (
+                <div
+                  className={`rounded-2xl border border-dashed p-10 sm:p-16 text-center ${
+                    dark ? "border-zinc-800 bg-[#0f1117]" : "border-zinc-200 bg-white"
+                  }`}
+                >
+                  <Repeat className={`w-8 h-8 mx-auto mb-3 ${muted}`} />
+                  <p className={`text-sm mb-4 ${muted}`}>
+                    No recurring schedules yet. Create one to automatically bill a retainer or subscription client.
+                  </p>
+                  <button
+                    onClick={openCreate}
+                    className={`text-xs font-medium transition-colors ${dark ? "text-emerald-400 hover:text-emerald-300" : "text-emerald-600 hover:text-emerald-500"}`}
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium truncate">
-                          {schedule.template.to?.name || "Untitled client"}
-                        </h3>
-                        <span
-                          className="text-xs font-medium px-2 py-0.5 rounded-full"
-                          style={{
-                            color: STATUS_COLORS[schedule.status],
-                            background: `${STATUS_COLORS[schedule.status]}1a`,
-                          }}
-                        >
-                          {STATUS_LABELS[schedule.status]}
-                        </span>
-                      </div>
-                      <p className={`text-xs ${subtleText}`}>
-                        {schedule.frequency}
-                        {schedule.interval > 1 ? ` (every ${schedule.interval})` : ""} ·{" "}
-                        next run {new Date(schedule.nextRunDate).toLocaleDateString()} ·{" "}
-                        {schedule.occurrencesCount} issued
-                      </p>
-                    </div>
+                    + New schedule →
+                  </button>
+                </div>
+              ) : (
+                <div className={`rounded-2xl border overflow-hidden ${card}`}>
+                  {sorted.map((schedule) => {
+                    const status = STATUS_CONFIG[schedule.status];
+                    const amount = templateTotal(schedule.template);
+                    return (
+                      <div
+                        key={schedule.id}
+                        className={`flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4 border-b last:border-b-0 ${
+                          dark ? "border-zinc-800/70" : "border-zinc-100"
+                        }`}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                            <h3 className={`text-sm font-semibold truncate ${strong}`}>
+                              {schedule.template.to?.name || "Untitled client"}
+                            </h3>
+                            <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full ${dark ? status.dark : status.light}`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
+                              {status.label}
+                            </span>
+                          </div>
+                          <p className={`text-xs ${muted}`}>
+                            Every {schedule.interval > 1 ? `${schedule.interval} ${FREQUENCY_UNIT[schedule.frequency]}s` : FREQUENCY_UNIT[schedule.frequency]}
+                            {" · "}next run {new Date(schedule.nextRunDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            {" · "}{schedule.occurrencesCount} issued
+                          </p>
+                        </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        onClick={() => openEdit(schedule)}
-                        className="text-xs font-medium px-3 py-1.5 rounded-md"
-                        style={{ background: dark ? "#1f1f27" : "#f3f4f6" }}
-                      >
-                        Edit
-                      </button>
-                      {schedule.status === "active" && (
-                        <button
-                          onClick={() => pauseSchedule(schedule.id)}
-                          className="text-xs font-medium px-3 py-1.5 rounded-md"
-                          style={{ background: dark ? "#1f1f27" : "#f3f4f6" }}
-                        >
-                          Pause
-                        </button>
-                      )}
-                      {schedule.status === "paused" && (
-                        <button
-                          onClick={() => resumeSchedule(schedule.id)}
-                          className="text-xs font-medium px-3 py-1.5 rounded-md"
-                          style={{ background: dark ? "#1f1f27" : "#f3f4f6" }}
-                        >
-                          Resume
-                        </button>
-                      )}
-                      {schedule.status !== "cancelled" && schedule.status !== "completed" && (
-                        <button
-                          onClick={() => cancelSchedule(schedule.id)}
-                          className="text-xs font-medium px-3 py-1.5 rounded-md text-red-500"
-                          style={{ background: dark ? "#1f1f27" : "#fef2f2" }}
-                        >
-                          Cancel
-                        </button>
-                      )}
-                      <button
-                        onClick={() => deleteSchedule(schedule.id)}
-                        className="text-xs font-medium px-3 py-1.5 rounded-md opacity-60 hover:opacity-100"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+                        <div className="text-left sm:text-right shrink-0">
+                          <p className={`text-sm font-bold ${strong}`}>
+                            {formatCurrency(amount, schedule.template.currency)}
+                          </p>
+                          <p className={`text-xs ${muted}`}>per invoice</p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                          <button onClick={() => openEdit(schedule)} className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${chipBtn}`}>
+                            Edit
+                          </button>
+                          {schedule.status === "active" && (
+                            <button onClick={() => runAction(() => pauseSchedule(schedule.id))} className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${chipBtn}`}>
+                              Pause
+                            </button>
+                          )}
+                          {schedule.status === "paused" && (
+                            <button onClick={() => runAction(() => resumeSchedule(schedule.id))} className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${chipBtn}`}>
+                              Resume
+                            </button>
+                          )}
+                          {schedule.status !== "cancelled" && schedule.status !== "completed" && (
+                            <button
+                              onClick={() => runAction(() => cancelSchedule(schedule.id))}
+                              className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${
+                                dark ? "bg-red-950/40 text-red-400 hover:bg-red-950/70" : "bg-red-50 text-red-600 hover:bg-red-100"
+                              }`}
+                            >
+                              Cancel
+                            </button>
+                          )}
+                          <button
+                            onClick={() => runAction(() => deleteSchedule(schedule.id))}
+                            className={`text-xs font-medium px-3 py-1.5 rounded-lg opacity-60 hover:opacity-100 transition-opacity ${strong}`}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
