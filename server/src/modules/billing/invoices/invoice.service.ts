@@ -5,6 +5,7 @@ import { isValidTransition, isTerminal } from "./invoice.status";
 import { createPaymentLink } from "../../../config/payment";
 import { sendInvoiceEmail } from "./invoice.mailer";
 import * as invoiceTracker from "./invoice.tracker";
+import { invoiceEvents } from "./invoice.events";
 import type { CreateInvoiceBody, InvoiceDTO, UpdateInvoiceBody } from "./invoice.types";
 
 export async function createInvoice(body: CreateInvoiceBody, organizationId: string, createdById?: string): Promise<InvoiceDTO> {
@@ -99,6 +100,8 @@ export async function sendInvoice(
     throw new ValidationError("Invoice was prepared but the email failed to send — please retry.");
   }
 
+  invoiceEvents.emitInvoiceSent({ invoiceId: sent.id, organizationId, dueDate: sent.dueDate });
+
   return sent;
 }
 
@@ -136,3 +139,5 @@ function validateCreateBody(body: CreateInvoiceBody): void {
 
 export class NotFoundError extends Error { constructor(message: string) { super(message); this.name = "NotFoundError"; } }
 export class ValidationError extends Error { constructor(message: string) { super(message); this.name = "ValidationError"; } }
+
+

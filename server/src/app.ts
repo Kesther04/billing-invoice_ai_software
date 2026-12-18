@@ -1,3 +1,4 @@
+// server/src/app.ts
 import express from "express";
 import cors from "cors";
 import { env } from "./config/env";
@@ -8,6 +9,7 @@ import {clientRouter} from "./modules/clients";
 import cookieParser from "cookie-parser";
 import { errorMiddleware } from "./shared/middlewares/error.middleware";
 import revenueAutomationRouter from "./modules/revenue-automation";
+import jobsRouter from "./modules/system/jobs.routes";
 
 // express configuration
 const app = express();
@@ -56,6 +58,7 @@ app.use("/billing", billRouter ); // Mount all invoice and AI routes under /bill
 app.use("/revenue", revRouter); // Mount all revenue analytics routes under /revenue
 app.use("/clients", clientRouter); // Mount all client routes under /clients
 app.use("/", revenueAutomationRouter); // Mounts /payment-links and /payments/webhook
+app.use("/admin/jobs", jobsRouter); // Queue health — counts, stuck jobs, recent failures
 
 // rate limiting
 // (add rate-limit.middleware here if/when it's wired in)

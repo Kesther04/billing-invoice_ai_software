@@ -1,3 +1,4 @@
+// server/src/config/env.ts
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -28,6 +29,9 @@ const envSchema = z.object({
   FLUTTERWAVE_WEBHOOK_HASH: z.string().min(1, "FLUTTERWAVE_WEBHOOK_HASH is required"),
   // Optional
   FRONTEND_URL: z.string().default("https://traqbill.vercel.app").describe("The URL of the frontend application, used for CORS and reset links"),
+
+  // Queues/jobs (BullMQ)
+  REDIS_URL: z.string().default("redis://localhost:6379"),
 });
 
 function loadEnv() {
