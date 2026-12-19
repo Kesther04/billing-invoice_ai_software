@@ -94,3 +94,23 @@ export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
  * 
  */
 export type RecurringInvoice = Prisma.RecurringInvoiceModel
+/**
+ * Model AutomationSettings
+ * 
+ */
+export type AutomationSettings = Prisma.AutomationSettingsModel
+/**
+ * Model AutomationRule
+ * 
+ */
+export type AutomationRule = Prisma.AutomationRuleModel
+/**
+ * Model ReminderTemplate
+ * 
+ */
+export type ReminderTemplate = Prisma.ReminderTemplateModel
+/**
+ * Model ReminderLog
+ * 
+ */
+export type ReminderLog = Prisma.ReminderLogModel

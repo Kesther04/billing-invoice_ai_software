@@ -32,6 +32,12 @@ export async function updateInvoice(id: string, organizationId: string, body: Up
   }
   const updated = await invoiceRepository.updateInvoice(id, organizationId, body);
   if (!updated) throw new NotFoundError("Invoice not found");
+  if (
+    (body.status === "paid" || body.status === "cancelled") &&
+    existing.status !== body.status
+  ) {
+    invoiceEvents.emitInvoiceSettled({ invoiceId: id, organizationId, status: body.status });
+  }
   return updated;
 }
 
@@ -100,7 +106,7 @@ export async function sendInvoice(
     throw new ValidationError("Invoice was prepared but the email failed to send — please retry.");
   }
 
-  invoiceEvents.emitInvoiceSent({ invoiceId: sent.id, organizationId, dueDate: sent.dueDate });
+  invoiceEvents.emitInvoiceSent({ invoiceId: sent.id, organizationId, dueDate: sent.dueDate, clientId: sent.clientId, });
 
   return sent;
 }

@@ -467,6 +467,7 @@ export type InvoiceWhereInput = {
   recurringInvoice?: Prisma.XOR<Prisma.RecurringInvoiceNullableScalarRelationFilter, Prisma.RecurringInvoiceWhereInput> | null
   lineItems?: Prisma.LineItemListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
+  reminderLogs?: Prisma.ReminderLogListRelationFilter
 }
 
 export type InvoiceOrderByWithRelationInput = {
@@ -510,6 +511,7 @@ export type InvoiceOrderByWithRelationInput = {
   recurringInvoice?: Prisma.RecurringInvoiceOrderByWithRelationInput
   lineItems?: Prisma.LineItemOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
+  reminderLogs?: Prisma.ReminderLogOrderByRelationAggregateInput
 }
 
 export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
@@ -556,6 +558,7 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   recurringInvoice?: Prisma.XOR<Prisma.RecurringInvoiceNullableScalarRelationFilter, Prisma.RecurringInvoiceWhereInput> | null
   lineItems?: Prisma.LineItemListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
+  reminderLogs?: Prisma.ReminderLogListRelationFilter
 }, "id" | "invoiceNumber" | "publicToken">
 
 export type InvoiceOrderByWithAggregationInput = {
@@ -674,6 +677,7 @@ export type InvoiceCreateInput = {
   recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUncheckedCreateInput = {
@@ -712,6 +716,7 @@ export type InvoiceUncheckedCreateInput = {
   updatedAt?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUpdateInput = {
@@ -750,6 +755,7 @@ export type InvoiceUpdateInput = {
   recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateInput = {
@@ -788,6 +794,7 @@ export type InvoiceUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceCreateManyInput = {
@@ -1296,6 +1303,20 @@ export type InvoiceUncheckedUpdateManyWithoutRecurringInvoiceNestedInput = {
   deleteMany?: Prisma.InvoiceScalarWhereInput | Prisma.InvoiceScalarWhereInput[]
 }
 
+export type InvoiceCreateNestedOneWithoutReminderLogsInput = {
+  create?: Prisma.XOR<Prisma.InvoiceCreateWithoutReminderLogsInput, Prisma.InvoiceUncheckedCreateWithoutReminderLogsInput>
+  connectOrCreate?: Prisma.InvoiceCreateOrConnectWithoutReminderLogsInput
+  connect?: Prisma.InvoiceWhereUniqueInput
+}
+
+export type InvoiceUpdateOneRequiredWithoutReminderLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.InvoiceCreateWithoutReminderLogsInput, Prisma.InvoiceUncheckedCreateWithoutReminderLogsInput>
+  connectOrCreate?: Prisma.InvoiceCreateOrConnectWithoutReminderLogsInput
+  upsert?: Prisma.InvoiceUpsertWithoutReminderLogsInput
+  connect?: Prisma.InvoiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InvoiceUpdateToOneWithWhereWithoutReminderLogsInput, Prisma.InvoiceUpdateWithoutReminderLogsInput>, Prisma.InvoiceUncheckedUpdateWithoutReminderLogsInput>
+}
+
 export type InvoiceCreateWithoutOrganizationInput = {
   id?: string
   invoiceNumber: string
@@ -1331,6 +1352,7 @@ export type InvoiceCreateWithoutOrganizationInput = {
   recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUncheckedCreateWithoutOrganizationInput = {
@@ -1368,6 +1390,7 @@ export type InvoiceUncheckedCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceCreateOrConnectWithoutOrganizationInput = {
@@ -1470,6 +1493,7 @@ export type InvoiceCreateWithoutCreatedByInput = {
   recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUncheckedCreateWithoutCreatedByInput = {
@@ -1507,6 +1531,7 @@ export type InvoiceUncheckedCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceCreateOrConnectWithoutCreatedByInput = {
@@ -1570,6 +1595,7 @@ export type InvoiceCreateWithoutClientInput = {
   recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUncheckedCreateWithoutClientInput = {
@@ -1607,6 +1633,7 @@ export type InvoiceUncheckedCreateWithoutClientInput = {
   updatedAt?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceCreateOrConnectWithoutClientInput = {
@@ -1670,6 +1697,7 @@ export type InvoiceCreateWithoutLineItemsInput = {
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
   recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUncheckedCreateWithoutLineItemsInput = {
@@ -1707,6 +1735,7 @@ export type InvoiceUncheckedCreateWithoutLineItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceCreateOrConnectWithoutLineItemsInput = {
@@ -1760,6 +1789,7 @@ export type InvoiceUpdateWithoutLineItemsInput = {
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
   recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
@@ -1797,6 +1827,7 @@ export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceCreateWithoutPromptRunInput = {
@@ -1834,6 +1865,7 @@ export type InvoiceCreateWithoutPromptRunInput = {
   recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUncheckedCreateWithoutPromptRunInput = {
@@ -1871,6 +1903,7 @@ export type InvoiceUncheckedCreateWithoutPromptRunInput = {
   updatedAt?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceCreateOrConnectWithoutPromptRunInput = {
@@ -1934,6 +1967,7 @@ export type InvoiceCreateWithoutPaymentsInput = {
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
   recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUncheckedCreateWithoutPaymentsInput = {
@@ -1971,6 +2005,7 @@ export type InvoiceUncheckedCreateWithoutPaymentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceCreateOrConnectWithoutPaymentsInput = {
@@ -2024,6 +2059,7 @@ export type InvoiceUpdateWithoutPaymentsInput = {
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
   recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
@@ -2061,6 +2097,7 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceCreateWithoutRecurringInvoiceInput = {
@@ -2098,6 +2135,7 @@ export type InvoiceCreateWithoutRecurringInvoiceInput = {
   promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
   lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceUncheckedCreateWithoutRecurringInvoiceInput = {
@@ -2135,6 +2173,7 @@ export type InvoiceUncheckedCreateWithoutRecurringInvoiceInput = {
   updatedAt?: Date | string
   lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type InvoiceCreateOrConnectWithoutRecurringInvoiceInput = {
@@ -2161,6 +2200,174 @@ export type InvoiceUpdateWithWhereUniqueWithoutRecurringInvoiceInput = {
 export type InvoiceUpdateManyWithWhereWithoutRecurringInvoiceInput = {
   where: Prisma.InvoiceScalarWhereInput
   data: Prisma.XOR<Prisma.InvoiceUpdateManyMutationInput, Prisma.InvoiceUncheckedUpdateManyWithoutRecurringInvoiceInput>
+}
+
+export type InvoiceCreateWithoutReminderLogsInput = {
+  id?: string
+  invoiceNumber: string
+  status?: $Enums.InvoiceStatus
+  source?: $Enums.InvoiceSource
+  fromParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate: Date | string
+  dueDate: Date | string
+  subtotal?: number
+  taxRate?: number
+  taxAmount?: number
+  discountAmount?: number
+  total?: number
+  currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
+  notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: string | null
+  aiConfidence?: number | null
+  publicToken?: string | null
+  paymentLink?: string | null
+  flutterwaveReference?: string | null
+  sentAt?: Date | string | null
+  viewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutInvoicesInput
+  client?: Prisma.ClientCreateNestedOneWithoutInvoicesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutInvoicesInput
+  promptRun?: Prisma.PromptRunCreateNestedOneWithoutInvoicesInput
+  recurringInvoice?: Prisma.RecurringInvoiceCreateNestedOneWithoutInvoicesInput
+  lineItems?: Prisma.LineItemCreateNestedManyWithoutInvoiceInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutInvoiceInput
+}
+
+export type InvoiceUncheckedCreateWithoutReminderLogsInput = {
+  id?: string
+  invoiceNumber: string
+  status?: $Enums.InvoiceStatus
+  source?: $Enums.InvoiceSource
+  fromParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate: Date | string
+  dueDate: Date | string
+  subtotal?: number
+  taxRate?: number
+  taxAmount?: number
+  discountAmount?: number
+  total?: number
+  currency?: string
+  amountPaid?: number
+  balanceDue?: number
+  depositAmount?: number | null
+  notes?: string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: string | null
+  aiConfidence?: number | null
+  promptRunId?: string | null
+  organizationId: string
+  clientId?: string | null
+  createdById?: string | null
+  recurringInvoiceId?: string | null
+  publicToken?: string | null
+  paymentLink?: string | null
+  flutterwaveReference?: string | null
+  sentAt?: Date | string | null
+  viewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lineItems?: Prisma.LineItemUncheckedCreateNestedManyWithoutInvoiceInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+}
+
+export type InvoiceCreateOrConnectWithoutReminderLogsInput = {
+  where: Prisma.InvoiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.InvoiceCreateWithoutReminderLogsInput, Prisma.InvoiceUncheckedCreateWithoutReminderLogsInput>
+}
+
+export type InvoiceUpsertWithoutReminderLogsInput = {
+  update: Prisma.XOR<Prisma.InvoiceUpdateWithoutReminderLogsInput, Prisma.InvoiceUncheckedUpdateWithoutReminderLogsInput>
+  create: Prisma.XOR<Prisma.InvoiceCreateWithoutReminderLogsInput, Prisma.InvoiceUncheckedCreateWithoutReminderLogsInput>
+  where?: Prisma.InvoiceWhereInput
+}
+
+export type InvoiceUpdateToOneWithWhereWithoutReminderLogsInput = {
+  where?: Prisma.InvoiceWhereInput
+  data: Prisma.XOR<Prisma.InvoiceUpdateWithoutReminderLogsInput, Prisma.InvoiceUncheckedUpdateWithoutReminderLogsInput>
+}
+
+export type InvoiceUpdateWithoutReminderLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
+  source?: Prisma.EnumInvoiceSourceFieldUpdateOperationsInput | $Enums.InvoiceSource
+  fromParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  total?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  viewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutInvoicesNestedInput
+  client?: Prisma.ClientUpdateOneWithoutInvoicesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutInvoicesNestedInput
+  promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
+  recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
+  lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+}
+
+export type InvoiceUncheckedUpdateWithoutReminderLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
+  source?: Prisma.EnumInvoiceSourceFieldUpdateOperationsInput | $Enums.InvoiceSource
+  fromParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  toParty?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  total?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountPaid?: Prisma.FloatFieldUpdateOperationsInput | number
+  balanceDue?: Prisma.FloatFieldUpdateOperationsInput | number
+  depositAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiConfidence?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  promptRunId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurringInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flutterwaveReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  viewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceCreateManyOrganizationInput = {
@@ -2233,6 +2440,7 @@ export type InvoiceUpdateWithoutOrganizationInput = {
   recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutOrganizationInput = {
@@ -2270,6 +2478,7 @@ export type InvoiceUncheckedUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2377,6 +2586,7 @@ export type InvoiceUpdateWithoutCreatedByInput = {
   recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutCreatedByInput = {
@@ -2414,6 +2624,7 @@ export type InvoiceUncheckedUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateManyWithoutCreatedByInput = {
@@ -2521,6 +2732,7 @@ export type InvoiceUpdateWithoutClientInput = {
   recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutClientInput = {
@@ -2558,6 +2770,7 @@ export type InvoiceUncheckedUpdateWithoutClientInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateManyWithoutClientInput = {
@@ -2665,6 +2878,7 @@ export type InvoiceUpdateWithoutPromptRunInput = {
   recurringInvoice?: Prisma.RecurringInvoiceUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutPromptRunInput = {
@@ -2702,6 +2916,7 @@ export type InvoiceUncheckedUpdateWithoutPromptRunInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateManyWithoutPromptRunInput = {
@@ -2809,6 +3024,7 @@ export type InvoiceUpdateWithoutRecurringInvoiceInput = {
   promptRun?: Prisma.PromptRunUpdateOneWithoutInvoicesNestedInput
   lineItems?: Prisma.LineItemUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateWithoutRecurringInvoiceInput = {
@@ -2846,6 +3062,7 @@ export type InvoiceUncheckedUpdateWithoutRecurringInvoiceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lineItems?: Prisma.LineItemUncheckedUpdateManyWithoutInvoiceNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type InvoiceUncheckedUpdateManyWithoutRecurringInvoiceInput = {
@@ -2891,11 +3108,13 @@ export type InvoiceUncheckedUpdateManyWithoutRecurringInvoiceInput = {
 export type InvoiceCountOutputType = {
   lineItems: number
   payments: number
+  reminderLogs: number
 }
 
 export type InvoiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lineItems?: boolean | InvoiceCountOutputTypeCountLineItemsArgs
   payments?: boolean | InvoiceCountOutputTypeCountPaymentsArgs
+  reminderLogs?: boolean | InvoiceCountOutputTypeCountReminderLogsArgs
 }
 
 /**
@@ -2920,6 +3139,13 @@ export type InvoiceCountOutputTypeCountLineItemsArgs<ExtArgs extends runtime.Typ
  */
 export type InvoiceCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PaymentWhereInput
+}
+
+/**
+ * InvoiceCountOutputType without action
+ */
+export type InvoiceCountOutputTypeCountReminderLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReminderLogWhereInput
 }
 
 
@@ -2964,6 +3190,7 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   recurringInvoice?: boolean | Prisma.Invoice$recurringInvoiceArgs<ExtArgs>
   lineItems?: boolean | Prisma.Invoice$lineItemsArgs<ExtArgs>
   payments?: boolean | Prisma.Invoice$paymentsArgs<ExtArgs>
+  reminderLogs?: boolean | Prisma.Invoice$reminderLogsArgs<ExtArgs>
   _count?: boolean | Prisma.InvoiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["invoice"]>
 
@@ -3094,6 +3321,7 @@ export type InvoiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   recurringInvoice?: boolean | Prisma.Invoice$recurringInvoiceArgs<ExtArgs>
   lineItems?: boolean | Prisma.Invoice$lineItemsArgs<ExtArgs>
   payments?: boolean | Prisma.Invoice$paymentsArgs<ExtArgs>
+  reminderLogs?: boolean | Prisma.Invoice$reminderLogsArgs<ExtArgs>
   _count?: boolean | Prisma.InvoiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InvoiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3121,6 +3349,7 @@ export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     recurringInvoice: Prisma.$RecurringInvoicePayload<ExtArgs> | null
     lineItems: Prisma.$LineItemPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
+    reminderLogs: Prisma.$ReminderLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3557,6 +3786,7 @@ export interface Prisma__InvoiceClient<T, Null = never, ExtArgs extends runtime.
   recurringInvoice<T extends Prisma.Invoice$recurringInvoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$recurringInvoiceArgs<ExtArgs>>): Prisma.Prisma__RecurringInvoiceClient<runtime.Types.Result.GetResult<Prisma.$RecurringInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lineItems<T extends Prisma.Invoice$lineItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$lineItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LineItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Invoice$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reminderLogs<T extends Prisma.Invoice$reminderLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invoice$reminderLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4136,6 +4366,30 @@ export type Invoice$paymentsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
+ * Invoice.reminderLogs
+ */
+export type Invoice$reminderLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReminderLog
+   */
+  select?: Prisma.ReminderLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReminderLog
+   */
+  omit?: Prisma.ReminderLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReminderLogInclude<ExtArgs> | null
+  where?: Prisma.ReminderLogWhereInput
+  orderBy?: Prisma.ReminderLogOrderByWithRelationInput | Prisma.ReminderLogOrderByWithRelationInput[]
+  cursor?: Prisma.ReminderLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReminderLogScalarFieldEnum | Prisma.ReminderLogScalarFieldEnum[]
 }
 
 /**

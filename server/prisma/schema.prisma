@@ -58,7 +58,7 @@ enum PromptRunStatus {
   error
 }
 
-// Phase 10 — recurring invoices
+
 enum RecurrenceFrequency {
   weekly
   monthly
@@ -71,6 +71,18 @@ enum RecurringInvoiceStatus {
   paused
   cancelled   // stopped by the user
   completed   // ran out its endDate / maxOccurrences naturally
+}
+
+enum ReminderStage {
+  gentle
+  firm
+  formal
+}
+
+enum ReminderLogStatus {
+  sent
+  skipped
+  failed
 }
 
 model Organization {
@@ -87,7 +99,8 @@ model Organization {
   promptRuns   PromptRun[]
   payments  Payment[]
   recurringInvoices RecurringInvoice[]
-  // ← Add this back-relation (optional since organizationId? in token)
+  automationSettings AutomationSettings?
+  reminderLogs       ReminderLog[]
   passwordResetTokens PasswordResetToken[]
 }
 
@@ -207,6 +220,8 @@ model Invoice {
 
   lineItems    LineItem[]
   payments  Payment[]
+  reminderLogs ReminderLog[]
+
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -363,4 +378,73 @@ model RecurringInvoice {
   @@index([organizationId])
   @@index([status])
   @@index([nextRunDate])
+}
+
+
+
+model AutomationSettings {
+  id             String   @id @default(uuid())
+  organizationId String   @unique
+  enabled        Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rules        AutomationRule[]
+  templates    ReminderTemplate[]
+}
+
+model AutomationRule {
+  id                    String  @id @default(uuid())
+  automationSettingsId  String
+  // Matches a REMINDER_RULES id (e.g. "before-3") — the fixed escalation
+  // cadence lives in code, this row only stores an org's overrides for it.
+  ruleKey               String
+  enabled               Boolean @default(true)
+  channel               String  @default("email")
+  templateId            String?
+
+  automationSettings AutomationSettings @relation(fields: [automationSettingsId], references: [id], onDelete: Cascade)
+  template           ReminderTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@unique([automationSettingsId, ruleKey])
+  @@index([automationSettingsId])
+}
+
+model ReminderTemplate {
+  id                    String   @id @default(uuid())
+  automationSettingsId  String
+  name                  String
+  channel               String   @default("email")
+  subject               String?
+  body                  String
+  isDefault             Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  automationSettings AutomationSettings @relation(fields: [automationSettingsId], references: [id], onDelete: Cascade)
+  rules              AutomationRule[]
+
+  @@index([automationSettingsId])
+}
+
+model ReminderLog {
+  id             String            @id @default(uuid())
+  invoiceId      String
+  organizationId String
+  ruleId         String
+  stage          ReminderStage
+  channel        String            @default("email")
+  status         ReminderLogStatus
+  subject        String?
+  reason         String?
+  aiGenerated    Boolean           @default(false)
+  sentAt         DateTime          @default(now())
+
+  invoice      Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([invoiceId])
+  @@index([sentAt])
 }

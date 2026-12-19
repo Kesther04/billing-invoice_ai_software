@@ -406,3 +406,8 @@ NOTE: remember to run this when supabase technical issues are resolved
 npx prisma migrate resolve --applied "add_prompt_run_model"
 npx prisma generate
 npx prisma migrate dev ( maybe )
+
+to start redis through docker: 
+- docker run -d --name traqbill-redis -p 6379:6379 redis:7-alpine
+- docker start traqbill-redis (if the above has been ran before)
+- docker ps 

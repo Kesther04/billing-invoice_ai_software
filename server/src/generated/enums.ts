@@ -93,3 +93,21 @@ export const RecurringInvoiceStatus = {
 } as const
 
 export type RecurringInvoiceStatus = (typeof RecurringInvoiceStatus)[keyof typeof RecurringInvoiceStatus]
+
+
+export const ReminderStage = {
+  gentle: 'gentle',
+  firm: 'firm',
+  formal: 'formal'
+} as const
+
+export type ReminderStage = (typeof ReminderStage)[keyof typeof ReminderStage]
+
+
+export const ReminderLogStatus = {
+  sent: 'sent',
+  skipped: 'skipped',
+  failed: 'failed'
+} as const
+
+export type ReminderLogStatus = (typeof ReminderLogStatus)[keyof typeof ReminderLogStatus]

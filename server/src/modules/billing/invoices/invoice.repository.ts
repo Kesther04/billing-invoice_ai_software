@@ -268,3 +268,17 @@ export async function markViewed(id: string): Promise<InvoiceDTO | null> {
 
   return toDTO(invoice);
 }
+
+/** Bulk-flips anything whose due date has passed and is still sitting in
+ *  pending/viewed/partially_paid over to overdue. Driven by a daily cron,
+ *  not by someone opening the invoice. */
+export async function markOverdueInvoices(): Promise<number> {
+  const result = await prisma.invoice.updateMany({
+    where: {
+      status: { in: ["pending", "viewed", "partially_paid"] } as any,
+      dueDate: { lt: new Date() },
+    },
+    data: { status: "overdue" as any },
+  });
+  return result.count;
+}

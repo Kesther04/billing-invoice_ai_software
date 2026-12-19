@@ -61,7 +61,11 @@ export const ModelName = {
   UserSession: 'UserSession',
   Payment: 'Payment',
   PaymentWebhookEvent: 'PaymentWebhookEvent',
-  RecurringInvoice: 'RecurringInvoice'
+  RecurringInvoice: 'RecurringInvoice',
+  AutomationSettings: 'AutomationSettings',
+  AutomationRule: 'AutomationRule',
+  ReminderTemplate: 'ReminderTemplate',
+  ReminderLog: 'ReminderLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -268,6 +272,61 @@ export const RecurringInvoiceScalarFieldEnum = {
 } as const
 
 export type RecurringInvoiceScalarFieldEnum = (typeof RecurringInvoiceScalarFieldEnum)[keyof typeof RecurringInvoiceScalarFieldEnum]
+
+
+export const AutomationSettingsScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AutomationSettingsScalarFieldEnum = (typeof AutomationSettingsScalarFieldEnum)[keyof typeof AutomationSettingsScalarFieldEnum]
+
+
+export const AutomationRuleScalarFieldEnum = {
+  id: 'id',
+  automationSettingsId: 'automationSettingsId',
+  ruleKey: 'ruleKey',
+  enabled: 'enabled',
+  channel: 'channel',
+  templateId: 'templateId'
+} as const
+
+export type AutomationRuleScalarFieldEnum = (typeof AutomationRuleScalarFieldEnum)[keyof typeof AutomationRuleScalarFieldEnum]
+
+
+export const ReminderTemplateScalarFieldEnum = {
+  id: 'id',
+  automationSettingsId: 'automationSettingsId',
+  name: 'name',
+  channel: 'channel',
+  subject: 'subject',
+  body: 'body',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReminderTemplateScalarFieldEnum = (typeof ReminderTemplateScalarFieldEnum)[keyof typeof ReminderTemplateScalarFieldEnum]
+
+
+export const ReminderLogScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  organizationId: 'organizationId',
+  ruleId: 'ruleId',
+  stage: 'stage',
+  channel: 'channel',
+  status: 'status',
+  subject: 'subject',
+  reason: 'reason',
+  aiGenerated: 'aiGenerated',
+  sentAt: 'sentAt'
+} as const
+
+export type ReminderLogScalarFieldEnum = (typeof ReminderLogScalarFieldEnum)[keyof typeof ReminderLogScalarFieldEnum]
 
 
 export const SortOrder = {

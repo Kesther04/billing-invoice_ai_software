@@ -4,20 +4,22 @@ import { paymentEvents } from "../payments/payment.events";
 import * as reminderService from "./reminder.service";
 import { logger } from "../../../shared/utils/logger";
 
-/**
- * Wires the reminders module into the rest of the app purely through
- * events — billing and payments never import anything from
- * revenue-automation/reminders, they just emit on their own buses.
- * Call once at boot (jobs/index.ts).
- */
 export function registerReminderListeners(): void {
-  invoiceEvents.on("invoice.sent", ({ invoiceId, organizationId, dueDate }) => {
+  invoiceEvents.on("invoice.sent", ({ invoiceId, organizationId, dueDate, clientId }) => {
     reminderService
-      .scheduleRemindersForInvoice(invoiceId, organizationId, new Date(dueDate))
+      .scheduleRemindersForInvoice(invoiceId, organizationId, new Date(dueDate), clientId)
       .catch((err) => logger.error({ err, invoiceId }, "[reminder.listeners] failed to schedule reminders"));
   });
 
   paymentEvents.on("invoice.paid", ({ invoiceId }) => {
+    reminderService
+      .cancelRemindersForInvoice(invoiceId)
+      .catch((err) => logger.error({ err, invoiceId }, "[reminder.listeners] failed to cancel reminders"));
+  });
+
+  // A manual status change straight to paid/cancelled (not through the
+  // Flutterwave webhook) needs the same cleanup as a confirmed payment.
+  invoiceEvents.on("invoice.settled", ({ invoiceId }) => {
     reminderService
       .cancelRemindersForInvoice(invoiceId)
       .catch((err) => logger.error({ err, invoiceId }, "[reminder.listeners] failed to cancel reminders"));

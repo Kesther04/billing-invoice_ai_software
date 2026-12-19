@@ -1,60 +1,336 @@
 // server/src/modules/revenue-automation/reminders/reminder.repository.ts
 import prisma from "../../../config/prisma";
-import type { ReminderEligibleInvoice } from "./reminder.types";
+import { REMINDER_RULES } from "../../../shared/constants/reminderIntervals";
+import type {
+  ReminderEligibleInvoice,
+  AutomationSettingsDTO,
+  AutomationRuleDTO,
+  ReminderTemplateDTO,
+  ReminderLogEntryDTO,
+} from "./reminder.types";
 
 const UNPAID_STATUSES = ["pending", "viewed", "partially_paid", "overdue"];
 
 function toEligibleInvoice(row: {
   id: string;
   organizationId: string;
+  clientId: string | null;
   invoiceNumber: string;
   status: string;
   dueDate: Date;
   balanceDue: number;
   total: number;
   currency: string;
-  fromParty: unknown;
-  toParty: unknown;
+  from: unknown;
+  to: unknown;
   publicToken: string | null;
   paymentLink: string | null;
 }): ReminderEligibleInvoice {
-  const toParty = row.toParty as { name?: string; email?: string } | null;
-  const fromParty = row.fromParty as { name?: string; company?: string } | null;
+  const to = row.to as { name?: string; email?: string } | null;
+  const from = row.from as { name?: string; company?: string } | null;
 
   return {
-    id:             row.id,
+    id: row.id,
     organizationId: row.organizationId,
-    invoiceNumber:  row.invoiceNumber,
-    status:         row.status,
-    dueDate:        row.dueDate,
-    balanceDue:     row.balanceDue,
-    total:          row.total,
-    currency:       row.currency,
-    clientEmail:    toParty?.email,
-    clientName:     toParty?.name,
-    fromName:       fromParty?.name ?? fromParty?.company,
-    publicToken:    row.publicToken ?? undefined,
-    paymentLink:    row.paymentLink ?? undefined,
+    clientId: row.clientId ?? undefined,
+    invoiceNumber: row.invoiceNumber,
+    status: row.status,
+    dueDate: row.dueDate,
+    balanceDue: row.balanceDue,
+    total: row.total,
+    currency: row.currency,
+    clientEmail: to?.email,
+    clientName: to?.name,
+    fromName: from?.name ?? from?.company,
+    publicToken: row.publicToken ?? undefined,
+    paymentLink: row.paymentLink ?? undefined,
   };
 }
 
-/** Single-invoice lookup for a scheduled "send" job — always re-read fresh
- *  rather than trust the job's payload, since a payment can land any time
- *  between scheduling and the delay elapsing. */
 export async function getInvoiceForReminder(invoiceId: string): Promise<ReminderEligibleInvoice | null> {
   const row = await prisma.invoice.findUnique({ where: { id: invoiceId } });
-  return row ? toEligibleInvoice(row) : null;
+  return row ? toEligibleInvoice(row as any) : null;
 }
 
-/** Every invoice, across every organization, that currently owes money —
- *  the missed-reminder sweep filters this down to whichever rule offsets
- *  are actually due right now and don't already have a scheduled job. */
 export async function findReminderCandidates(): Promise<ReminderEligibleInvoice[]> {
   const rows = await prisma.invoice.findMany({
     where: {
-      status:     { in: UNPAID_STATUSES } as any,
+      status: { in: UNPAID_STATUSES } as any,
       balanceDue: { gt: 0 },
     },
   });
-  return rows.map(toEligibleInvoice);
+  return rows.map((row) => toEligibleInvoice(row as any));
+}
+
+/* ── Overdue detection ────────────────────────────────────────────────── */
+
+export async function markOverdueInvoices(): Promise<number> {
+  const result = await prisma.invoice.updateMany({
+    where: {
+      status: { in: ["pending", "viewed", "partially_paid"] } as any,
+      dueDate: { lt: new Date() },
+    },
+    data: { status: "overdue" as any },
+  });
+  return result.count;
+}
+
+/* ── Automation settings ──────────────────────────────────────────────── */
+
+const DEFAULT_TEMPLATES: Array<Pick<ReminderTemplateDTO, "name" | "channel" | "subject" | "body" | "isDefault">> = [
+  {
+    name: "Friendly Nudge",
+    channel: "email",
+    subject: "Quick reminder: Invoice {{invoiceNumber}} is due soon",
+    body: "Hi {{clientName}},\n\nJust a friendly heads-up that invoice {{invoiceNumber}} for {{amount}} is due on {{dueDate}}.\n\nPay now: {{paymentLink}}\n\nThanks!",
+    isDefault: true,
+  },
+  {
+    name: "Firm Follow-up",
+    channel: "email",
+    subject: "Invoice {{invoiceNumber}} is now overdue",
+    body: "Hi {{clientName}},\n\nInvoice {{invoiceNumber}} for {{amount}} was due on {{dueDate}} and remains unpaid. Please settle it or let us know a timeline.\n\nPay now: {{paymentLink}}",
+    isDefault: false,
+  },
+  {
+    name: "Final Notice",
+    channel: "email",
+    subject: "Final notice: Invoice {{invoiceNumber}}",
+    body: "Hi {{clientName}},\n\nThis is a final notice that invoice {{invoiceNumber}} for {{amount}} (due {{dueDate}}) remains unpaid. Please resolve this immediately to avoid further escalation.\n\nPay now: {{paymentLink}}",
+    isDefault: false,
+  },
+];
+
+async function toSettingsDTO(settingsRow: {
+  enabled: boolean;
+  rules: { ruleKey: string; enabled: boolean; channel: string; templateId: string | null }[];
+  templates: { id: string; name: string; channel: string; subject: string | null; body: string; isDefault: boolean }[];
+}): Promise<AutomationSettingsDTO> {
+  const rules: AutomationRuleDTO[] = REMINDER_RULES.map((def) => {
+    const override = settingsRow.rules.find((r) => r.ruleKey === def.id);
+    return {
+      id: def.id,
+      trigger: def.trigger,
+      daysOffset: def.offsetDays,
+      stage: def.stage,
+      channel: override?.channel ?? "email",
+      templateId: override?.templateId ?? null,
+      enabled: override?.enabled ?? true,
+    };
+  });
+
+  return {
+    enabled: settingsRow.enabled,
+    rules,
+    templates: settingsRow.templates.map((t) => ({
+      id: t.id,
+      name: t.name,
+      channel: t.channel,
+      subject: t.subject ?? "",
+      body: t.body,
+      isDefault: t.isDefault,
+    })),
+  };
+}
+
+export async function getOrCreateAutomationSettings(organizationId: string): Promise<AutomationSettingsDTO> {
+  let settings = await prisma.automationSettings.findUnique({
+    where: { organizationId },
+    include: { rules: true, templates: true },
+  });
+
+  if (!settings) {
+    const created = await prisma.automationSettings.create({
+      data: {
+        organizationId,
+        enabled: true,
+        templates: { create: DEFAULT_TEMPLATES },
+      },
+      include: { rules: true, templates: true },
+    });
+
+    const defaultTemplateId = created.templates.find((t) => t.isDefault)?.id ?? created.templates[0]?.id ?? null;
+
+    await prisma.automationRule.createMany({
+      data: REMINDER_RULES.map((def) => ({
+        automationSettingsId: created.id,
+        ruleKey: def.id,
+        enabled: true,
+        channel: "email",
+        templateId: defaultTemplateId,
+      })),
+    });
+
+    settings = await prisma.automationSettings.findUniqueOrThrow({
+      where: { organizationId },
+      include: { rules: true, templates: true },
+    });
+  }
+
+  return toSettingsDTO(settings);
+}
+
+export async function updateAutomationSettings(
+  organizationId: string,
+  patch: {
+    enabled?: boolean;
+    rules?: Array<{ id: string; enabled?: boolean; channel?: string; templateId?: string | null }>;
+  }
+): Promise<AutomationSettingsDTO> {
+  // Ensures the row (and its default rules/templates) exists before we try
+  // to patch it — a brand-new org PATCHing before its first GET would
+  // otherwise hit a missing row.
+  await getOrCreateAutomationSettings(organizationId);
+  const settings = await prisma.automationSettings.findUniqueOrThrow({ where: { organizationId } });
+
+  if (patch.enabled !== undefined) {
+    await prisma.automationSettings.update({ where: { id: settings.id }, data: { enabled: patch.enabled } });
+  }
+
+  if (patch.rules) {
+    for (const rule of patch.rules) {
+      if (!REMINDER_RULES.some((def) => def.id === rule.id)) continue; // ignore unknown rule ids
+      await prisma.automationRule.upsert({
+        where: { automationSettingsId_ruleKey: { automationSettingsId: settings.id, ruleKey: rule.id } },
+        create: {
+          automationSettingsId: settings.id,
+          ruleKey: rule.id,
+          enabled: rule.enabled ?? true,
+          channel: rule.channel ?? "email",
+          templateId: rule.templateId ?? null,
+        },
+        update: {
+          ...(rule.enabled !== undefined ? { enabled: rule.enabled } : {}),
+          ...(rule.channel !== undefined ? { channel: rule.channel } : {}),
+          ...(rule.templateId !== undefined ? { templateId: rule.templateId } : {}),
+        },
+      });
+    }
+  }
+
+  const refreshed = await prisma.automationSettings.findUniqueOrThrow({
+    where: { organizationId },
+    include: { rules: true, templates: true },
+  });
+  return toSettingsDTO(refreshed);
+}
+
+/** What the sending pipeline actually needs at send time — whether
+ *  automation is on at all, and this one rule's enabled/template override. */
+export async function getRuleOverride(
+  organizationId: string,
+  ruleId: string
+): Promise<{ automationEnabled: boolean; ruleEnabled: boolean; template: ReminderTemplateDTO | null }> {
+  const settings = await getOrCreateAutomationSettings(organizationId);
+  const rule = settings.rules.find((r) => r.id === ruleId);
+  const template = rule?.templateId ? settings.templates.find((t) => t.id === rule.templateId) ?? null : null;
+  return {
+    automationEnabled: settings.enabled,
+    ruleEnabled: rule?.enabled ?? true,
+    template,
+  };
+}
+
+/* ── Templates ─────────────────────────────────────────────────────────── */
+
+export async function createTemplate(
+  organizationId: string,
+  input: { name: string; channel: string; subject?: string; body: string; isDefault?: boolean }
+): Promise<ReminderTemplateDTO> {
+  await getOrCreateAutomationSettings(organizationId); // ensures the row exists
+  const settings = await prisma.automationSettings.findUniqueOrThrow({ where: { organizationId } });
+
+  const template = await prisma.reminderTemplate.create({
+    data: {
+      automationSettingsId: settings.id,
+      name: input.name,
+      channel: input.channel,
+      subject: input.subject,
+      body: input.body,
+      isDefault: input.isDefault ?? false,
+    },
+  });
+
+  return { id: template.id, name: template.name, channel: template.channel, subject: template.subject ?? "", body: template.body, isDefault: template.isDefault };
+}
+
+export async function updateTemplate(
+  organizationId: string,
+  templateId: string,
+  input: { name?: string; channel?: string; subject?: string; body?: string; isDefault?: boolean }
+): Promise<ReminderTemplateDTO | null> {
+  const settings = await prisma.automationSettings.findUnique({ where: { organizationId } });
+  if (!settings) return null;
+
+  const existing = await prisma.reminderTemplate.findFirst({ where: { id: templateId, automationSettingsId: settings.id } });
+  if (!existing) return null;
+
+  const template = await prisma.reminderTemplate.update({
+    where: { id: templateId },
+    data: {
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.channel !== undefined ? { channel: input.channel } : {}),
+      ...(input.subject !== undefined ? { subject: input.subject } : {}),
+      ...(input.body !== undefined ? { body: input.body } : {}),
+      ...(input.isDefault !== undefined ? { isDefault: input.isDefault } : {}),
+    },
+  });
+
+  return { id: template.id, name: template.name, channel: template.channel, subject: template.subject ?? "", body: template.body, isDefault: template.isDefault };
+}
+
+/* ── Reminder log ──────────────────────────────────────────────────────── */
+
+export async function createReminderLog(entry: {
+  invoiceId: string;
+  organizationId: string;
+  ruleId: string;
+  stage: "gentle" | "firm" | "formal";
+  channel: string;
+  status: "sent" | "skipped" | "failed";
+  subject?: string;
+  reason?: string;
+  aiGenerated?: boolean;
+}): Promise<void> {
+  await prisma.reminderLog.create({
+    data: {
+      invoiceId: entry.invoiceId,
+      organizationId: entry.organizationId,
+      ruleId: entry.ruleId,
+      stage: entry.stage as any,
+      channel: entry.channel,
+      status: entry.status as any,
+      subject: entry.subject,
+      reason: entry.reason,
+      aiGenerated: entry.aiGenerated ?? false,
+    },
+  });
+}
+
+export async function listReminderLog(organizationId: string, limit = 50): Promise<ReminderLogEntryDTO[]> {
+  const rows = await prisma.reminderLog.findMany({
+    where: { organizationId },
+    include: { invoice: { select: { invoiceNumber: true, toParty: true, total: true, currency: true } } },
+    orderBy: { sentAt: "desc" },
+    take: limit,
+  });
+
+  return rows.map((row) => {
+    const to = row.invoice.toParty as { name?: string } | null;
+    return {
+      id: row.id,
+      invoiceId: row.invoiceId,
+      invoiceNumber: row.invoice.invoiceNumber,
+      clientName: to?.name ?? "—",
+      channel: row.channel,
+      status: row.status as ReminderLogEntryDTO["status"],
+      stage: row.stage as ReminderLogEntryDTO["stage"],
+      aiGenerated: row.aiGenerated,
+      sentAt: row.sentAt.toISOString(),
+      subject: row.subject ?? "",
+      amount: row.invoice.total,
+      currency: row.invoice.currency,
+      reason: row.reason ?? undefined,
+    };
+  });
 }

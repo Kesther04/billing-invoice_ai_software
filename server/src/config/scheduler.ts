@@ -39,5 +39,11 @@ export async function registerScheduledJobs(): Promise<void> {
     { name: "compute", data: {} }
   );
 
+  await reminderQueue.upsertJobScheduler(
+    "reminders:detect-overdue",
+    { pattern: "0 0 * * *" },
+    { name: "detect-overdue", data: {} }
+  );
+
   logger.info("[scheduler] repeatable jobs registered");
 }

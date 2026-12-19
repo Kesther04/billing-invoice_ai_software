@@ -1,25 +1,32 @@
 import { motion } from "framer-motion";
-import { Mail, MessageSquare, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Mail, MessageSquare, CheckCircle2, XCircle, Clock, Sparkles } from "lucide-react";
 import type { ReminderLogEntry } from "../types";
+import type { ReactNode } from "react";
 
 interface Props {
   dark: boolean;
   log: ReminderLogEntry[];
 }
 
-const fmt = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
+const fmt = (n: number, c = "USD") => new Intl.NumberFormat("en-US", { style: "currency", currency: c }).format(n);
 
-const statusIcon = {
-  sent:      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />,
-  failed:    <XCircle className="h-3.5 w-3.5 text-red-400" />,
+const statusIcon: Record<ReminderLogEntry["status"], ReactNode> = {
+  sent: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />,
+  failed: <XCircle className="h-3.5 w-3.5 text-red-400" />,
   scheduled: <Clock className="h-3.5 w-3.5 text-sky-400" />,
-  skipped:   <XCircle className="h-3.5 w-3.5 text-slate-400" />,
+  skipped: <XCircle className="h-3.5 w-3.5 text-slate-400" />,
 };
 
-const channelIcon = {
-  email:     <Mail className="h-3.5 w-3.5" />,
-  sms:       <MessageSquare className="h-3.5 w-3.5" />,
-  whatsapp:  <MessageSquare className="h-3.5 w-3.5" />,
+const channelIcon: Record<ReminderLogEntry["channel"], ReactNode> = {
+  email: <Mail className="h-3.5 w-3.5" />,
+  sms: <MessageSquare className="h-3.5 w-3.5" />,
+  whatsapp: <MessageSquare className="h-3.5 w-3.5" />,
+};
+
+const stageBadge: Record<ReminderLogEntry["stage"], string> = {
+  gentle: "text-sky-400 bg-sky-400/10",
+  firm: "text-amber-500 bg-amber-500/10",
+  formal: "text-red-400 bg-red-400/10",
 };
 
 function timeAgo(iso: string): string {
@@ -57,23 +64,26 @@ export default function ReminderLog({ dark, log }: Props) {
               transition={{ delay: i * 0.05 }}
               className={`flex items-start gap-3 py-3 border-b last:border-b-0 ${rowBorder}`}
             >
-              {/* Channel icon */}
               <div className={`mt-0.5 p-1.5 rounded-lg shrink-0 ${dark ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-500"}`}>
                 {channelIcon[entry.channel]}
               </div>
 
-              {/* Content */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
                   <span className={`text-xs font-semibold ${dark ? "text-slate-300" : "text-slate-700"}`}>{entry.clientName}</span>
                   <span className={`text-xs ${dark ? "text-slate-600" : "text-slate-400"}`}>·</span>
                   <span className={`text-xs ${dark ? "text-slate-500" : "text-slate-400"}`}>{entry.invoiceNumber}</span>
-                  <span className={`text-xs font-medium ${dark ? "text-slate-400" : "text-slate-600"}`}>{fmt(entry.amount)}</span>
+                  <span className={`text-xs font-medium ${dark ? "text-slate-400" : "text-slate-600"}`}>{fmt(entry.amount, entry.currency)}</span>
+                  <span className={`text-xs px-1.5 py-0.5 rounded font-medium capitalize ${stageBadge[entry.stage]}`}>{entry.stage}</span>
+                  {entry.aiGenerated && (
+                    <span className={`inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded font-medium ${dark ? "text-teal-300 bg-teal-400/10" : "text-teal-700 bg-teal-50"}`}>
+                      <Sparkles className="h-3 w-3" /> AI
+                    </span>
+                  )}
                 </div>
-                <p className={`text-xs truncate ${dark ? "text-slate-600" : "text-slate-400"}`}>{entry.subject}</p>
+                <p className={`text-xs truncate ${dark ? "text-slate-600" : "text-slate-400"}`}>{entry.reason || entry.subject}</p>
               </div>
 
-              {/* Status + time */}
               <div className="flex flex-col items-end gap-1 shrink-0">
                 <div className="flex items-center gap-1">
                   {statusIcon[entry.status]}

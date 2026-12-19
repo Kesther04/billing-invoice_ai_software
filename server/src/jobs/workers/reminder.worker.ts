@@ -21,6 +21,13 @@ export function createReminderWorker(): Worker {
         }
         return;
       }
+      if (job.name === "detect-overdue") {
+        const result = await reminderService.runOverdueDetection();
+        if (result.markedOverdue > 0) {
+          logger.info({ result }, "[reminder.worker] marked invoices overdue");
+        }
+        return;
+      }
       logger.warn({ jobName: job.name }, "[reminder.worker] unknown job name");
     },
     { connection: redisConnection, concurrency: 5 }

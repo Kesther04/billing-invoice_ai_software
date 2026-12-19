@@ -498,6 +498,53 @@ export type EnumRecurringInvoiceStatusWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumRecurringInvoiceStatusFilter<$PrismaModel>
 }
 
+export type BoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type EnumReminderStageFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderStage | Prisma.EnumReminderStageFieldRefInput<$PrismaModel>
+  in?: $Enums.ReminderStage[] | Prisma.ListEnumReminderStageFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReminderStage[] | Prisma.ListEnumReminderStageFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReminderStageFilter<$PrismaModel> | $Enums.ReminderStage
+}
+
+export type EnumReminderLogStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderLogStatus | Prisma.EnumReminderLogStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ReminderLogStatus[] | Prisma.ListEnumReminderLogStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReminderLogStatus[] | Prisma.ListEnumReminderLogStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReminderLogStatusFilter<$PrismaModel> | $Enums.ReminderLogStatus
+}
+
+export type EnumReminderStageWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderStage | Prisma.EnumReminderStageFieldRefInput<$PrismaModel>
+  in?: $Enums.ReminderStage[] | Prisma.ListEnumReminderStageFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReminderStage[] | Prisma.ListEnumReminderStageFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReminderStageWithAggregatesFilter<$PrismaModel> | $Enums.ReminderStage
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReminderStageFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReminderStageFilter<$PrismaModel>
+}
+
+export type EnumReminderLogStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderLogStatus | Prisma.EnumReminderLogStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ReminderLogStatus[] | Prisma.ListEnumReminderLogStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReminderLogStatus[] | Prisma.ListEnumReminderLogStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReminderLogStatusWithAggregatesFilter<$PrismaModel> | $Enums.ReminderLogStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReminderLogStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReminderLogStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -917,6 +964,53 @@ export type NestedEnumRecurringInvoiceStatusWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumRecurringInvoiceStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumRecurringInvoiceStatusFilter<$PrismaModel>
+}
+
+export type NestedBoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedEnumReminderStageFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderStage | Prisma.EnumReminderStageFieldRefInput<$PrismaModel>
+  in?: $Enums.ReminderStage[] | Prisma.ListEnumReminderStageFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReminderStage[] | Prisma.ListEnumReminderStageFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReminderStageFilter<$PrismaModel> | $Enums.ReminderStage
+}
+
+export type NestedEnumReminderLogStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderLogStatus | Prisma.EnumReminderLogStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ReminderLogStatus[] | Prisma.ListEnumReminderLogStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReminderLogStatus[] | Prisma.ListEnumReminderLogStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReminderLogStatusFilter<$PrismaModel> | $Enums.ReminderLogStatus
+}
+
+export type NestedEnumReminderStageWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderStage | Prisma.EnumReminderStageFieldRefInput<$PrismaModel>
+  in?: $Enums.ReminderStage[] | Prisma.ListEnumReminderStageFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReminderStage[] | Prisma.ListEnumReminderStageFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReminderStageWithAggregatesFilter<$PrismaModel> | $Enums.ReminderStage
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReminderStageFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReminderStageFilter<$PrismaModel>
+}
+
+export type NestedEnumReminderLogStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReminderLogStatus | Prisma.EnumReminderLogStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ReminderLogStatus[] | Prisma.ListEnumReminderLogStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReminderLogStatus[] | Prisma.ListEnumReminderLogStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReminderLogStatusWithAggregatesFilter<$PrismaModel> | $Enums.ReminderLogStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReminderLogStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReminderLogStatusFilter<$PrismaModel>
 }
 
 

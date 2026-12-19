@@ -196,6 +196,8 @@ export type OrganizationWhereInput = {
   promptRuns?: Prisma.PromptRunListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   recurringInvoices?: Prisma.RecurringInvoiceListRelationFilter
+  automationSettings?: Prisma.XOR<Prisma.AutomationSettingsNullableScalarRelationFilter, Prisma.AutomationSettingsWhereInput> | null
+  reminderLogs?: Prisma.ReminderLogListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
 }
 
@@ -212,6 +214,8 @@ export type OrganizationOrderByWithRelationInput = {
   promptRuns?: Prisma.PromptRunOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   recurringInvoices?: Prisma.RecurringInvoiceOrderByRelationAggregateInput
+  automationSettings?: Prisma.AutomationSettingsOrderByWithRelationInput
+  reminderLogs?: Prisma.ReminderLogOrderByRelationAggregateInput
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
 }
 
@@ -231,6 +235,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   promptRuns?: Prisma.PromptRunListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   recurringInvoices?: Prisma.RecurringInvoiceListRelationFilter
+  automationSettings?: Prisma.XOR<Prisma.AutomationSettingsNullableScalarRelationFilter, Prisma.AutomationSettingsWhereInput> | null
+  reminderLogs?: Prisma.ReminderLogListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
 }, "id" | "email" | "inviteCode">
 
@@ -271,6 +277,8 @@ export type OrganizationCreateInput = {
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
 }
 
@@ -287,6 +295,8 @@ export type OrganizationUncheckedCreateInput = {
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -303,6 +313,8 @@ export type OrganizationUpdateInput = {
   promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -319,6 +331,8 @@ export type OrganizationUncheckedUpdateInput = {
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -502,6 +516,34 @@ export type OrganizationUpdateOneRequiredWithoutRecurringInvoicesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutRecurringInvoicesInput, Prisma.OrganizationUpdateWithoutRecurringInvoicesInput>, Prisma.OrganizationUncheckedUpdateWithoutRecurringInvoicesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutAutomationSettingsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationSettingsInput, Prisma.OrganizationUncheckedCreateWithoutAutomationSettingsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationSettingsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutAutomationSettingsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationSettingsInput, Prisma.OrganizationUncheckedCreateWithoutAutomationSettingsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutAutomationSettingsInput
+  upsert?: Prisma.OrganizationUpsertWithoutAutomationSettingsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutAutomationSettingsInput, Prisma.OrganizationUpdateWithoutAutomationSettingsInput>, Prisma.OrganizationUncheckedUpdateWithoutAutomationSettingsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutReminderLogsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutReminderLogsInput, Prisma.OrganizationUncheckedCreateWithoutReminderLogsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutReminderLogsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutReminderLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutReminderLogsInput, Prisma.OrganizationUncheckedCreateWithoutReminderLogsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutReminderLogsInput
+  upsert?: Prisma.OrganizationUpsertWithoutReminderLogsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutReminderLogsInput, Prisma.OrganizationUpdateWithoutReminderLogsInput>, Prisma.OrganizationUncheckedUpdateWithoutReminderLogsInput>
+}
+
 export type OrganizationCreateWithoutUsersInput = {
   id?: string
   name: string
@@ -514,6 +556,8 @@ export type OrganizationCreateWithoutUsersInput = {
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
 }
 
@@ -529,6 +573,8 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -560,6 +606,8 @@ export type OrganizationUpdateWithoutUsersInput = {
   promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -575,6 +623,8 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -591,6 +641,8 @@ export type OrganizationCreateWithoutPasswordResetTokensInput = {
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -606,6 +658,8 @@ export type OrganizationUncheckedCreateWithoutPasswordResetTokensInput = {
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -637,6 +691,8 @@ export type OrganizationUpdateWithoutPasswordResetTokensInput = {
   promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -652,6 +708,8 @@ export type OrganizationUncheckedUpdateWithoutPasswordResetTokensInput = {
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutClientsInput = {
@@ -666,6 +724,8 @@ export type OrganizationCreateWithoutClientsInput = {
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
 }
 
@@ -681,6 +741,8 @@ export type OrganizationUncheckedCreateWithoutClientsInput = {
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -712,6 +774,8 @@ export type OrganizationUpdateWithoutClientsInput = {
   promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -727,6 +791,8 @@ export type OrganizationUncheckedUpdateWithoutClientsInput = {
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -742,6 +808,8 @@ export type OrganizationCreateWithoutInvoicesInput = {
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
 }
 
@@ -757,6 +825,8 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -788,6 +858,8 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -803,6 +875,8 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -818,6 +892,8 @@ export type OrganizationCreateWithoutPromptRunsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
 }
 
@@ -833,6 +909,8 @@ export type OrganizationUncheckedCreateWithoutPromptRunsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -864,6 +942,8 @@ export type OrganizationUpdateWithoutPromptRunsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -879,6 +959,8 @@ export type OrganizationUncheckedUpdateWithoutPromptRunsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -894,6 +976,8 @@ export type OrganizationCreateWithoutPaymentsInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
 }
 
@@ -909,6 +993,8 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -940,6 +1026,8 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -955,6 +1043,8 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -970,6 +1060,8 @@ export type OrganizationCreateWithoutRecurringInvoicesInput = {
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
 }
 
@@ -985,6 +1077,8 @@ export type OrganizationUncheckedCreateWithoutRecurringInvoicesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -1016,6 +1110,8 @@ export type OrganizationUpdateWithoutRecurringInvoicesInput = {
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -1031,6 +1127,176 @@ export type OrganizationUncheckedUpdateWithoutRecurringInvoicesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutAutomationSettingsInput = {
+  id?: string
+  name: string
+  email: string
+  type: $Enums.OrganizationType
+  inviteCode?: string | null
+  createdAt?: Date | string
+  clients?: Prisma.ClientCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogCreateNestedManyWithoutOrganizationInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutAutomationSettingsInput = {
+  id?: string
+  name: string
+  email: string
+  type: $Enums.OrganizationType
+  inviteCode?: string | null
+  createdAt?: Date | string
+  clients?: Prisma.ClientUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  reminderLogs?: Prisma.ReminderLogUncheckedCreateNestedManyWithoutOrganizationInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutAutomationSettingsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationSettingsInput, Prisma.OrganizationUncheckedCreateWithoutAutomationSettingsInput>
+}
+
+export type OrganizationUpsertWithoutAutomationSettingsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationSettingsInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationSettingsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutAutomationSettingsInput, Prisma.OrganizationUncheckedCreateWithoutAutomationSettingsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutAutomationSettingsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutAutomationSettingsInput, Prisma.OrganizationUncheckedUpdateWithoutAutomationSettingsInput>
+}
+
+export type OrganizationUpdateWithoutAutomationSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clients?: Prisma.ClientUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUpdateManyWithoutOrganizationNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutAutomationSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clients?: Prisma.ClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  reminderLogs?: Prisma.ReminderLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutReminderLogsInput = {
+  id?: string
+  name: string
+  email: string
+  type: $Enums.OrganizationType
+  inviteCode?: string | null
+  createdAt?: Date | string
+  clients?: Prisma.ClientCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  promptRuns?: Prisma.PromptRunCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsCreateNestedOneWithoutOrganizationInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutReminderLogsInput = {
+  id?: string
+  name: string
+  email: string
+  type: $Enums.OrganizationType
+  inviteCode?: string | null
+  createdAt?: Date | string
+  clients?: Prisma.ClientUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutReminderLogsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutReminderLogsInput, Prisma.OrganizationUncheckedCreateWithoutReminderLogsInput>
+}
+
+export type OrganizationUpsertWithoutReminderLogsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutReminderLogsInput, Prisma.OrganizationUncheckedUpdateWithoutReminderLogsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutReminderLogsInput, Prisma.OrganizationUncheckedCreateWithoutReminderLogsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutReminderLogsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutReminderLogsInput, Prisma.OrganizationUncheckedUpdateWithoutReminderLogsInput>
+}
+
+export type OrganizationUpdateWithoutReminderLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clients?: Prisma.ClientUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  promptRuns?: Prisma.PromptRunUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUpdateOneWithoutOrganizationNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutReminderLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  inviteCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clients?: Prisma.ClientUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  automationSettings?: Prisma.AutomationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -1046,6 +1312,7 @@ export type OrganizationCountOutputType = {
   promptRuns: number
   payments: number
   recurringInvoices: number
+  reminderLogs: number
   passwordResetTokens: number
 }
 
@@ -1056,6 +1323,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   promptRuns?: boolean | OrganizationCountOutputTypeCountPromptRunsArgs
   payments?: boolean | OrganizationCountOutputTypeCountPaymentsArgs
   recurringInvoices?: boolean | OrganizationCountOutputTypeCountRecurringInvoicesArgs
+  reminderLogs?: boolean | OrganizationCountOutputTypeCountReminderLogsArgs
   passwordResetTokens?: boolean | OrganizationCountOutputTypeCountPasswordResetTokensArgs
 }
 
@@ -1114,6 +1382,13 @@ export type OrganizationCountOutputTypeCountRecurringInvoicesArgs<ExtArgs extend
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountReminderLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReminderLogWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountPasswordResetTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PasswordResetTokenWhereInput
 }
@@ -1132,6 +1407,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   promptRuns?: boolean | Prisma.Organization$promptRunsArgs<ExtArgs>
   payments?: boolean | Prisma.Organization$paymentsArgs<ExtArgs>
   recurringInvoices?: boolean | Prisma.Organization$recurringInvoicesArgs<ExtArgs>
+  automationSettings?: boolean | Prisma.Organization$automationSettingsArgs<ExtArgs>
+  reminderLogs?: boolean | Prisma.Organization$reminderLogsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.Organization$passwordResetTokensArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
@@ -1171,6 +1448,8 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   promptRuns?: boolean | Prisma.Organization$promptRunsArgs<ExtArgs>
   payments?: boolean | Prisma.Organization$paymentsArgs<ExtArgs>
   recurringInvoices?: boolean | Prisma.Organization$recurringInvoicesArgs<ExtArgs>
+  automationSettings?: boolean | Prisma.Organization$automationSettingsArgs<ExtArgs>
+  reminderLogs?: boolean | Prisma.Organization$reminderLogsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.Organization$passwordResetTokensArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1186,6 +1465,8 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     promptRuns: Prisma.$PromptRunPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     recurringInvoices: Prisma.$RecurringInvoicePayload<ExtArgs>[]
+    automationSettings: Prisma.$AutomationSettingsPayload<ExtArgs> | null
+    reminderLogs: Prisma.$ReminderLogPayload<ExtArgs>[]
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1595,6 +1876,8 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   promptRuns<T extends Prisma.Organization$promptRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$promptRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromptRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Organization$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recurringInvoices<T extends Prisma.Organization$recurringInvoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$recurringInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecurringInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationSettings<T extends Prisma.Organization$automationSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$automationSettingsArgs<ExtArgs>>): Prisma.Prisma__AutomationSettingsClient<runtime.Types.Result.GetResult<Prisma.$AutomationSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reminderLogs<T extends Prisma.Organization$reminderLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$reminderLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResetTokens<T extends Prisma.Organization$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2160,6 +2443,49 @@ export type Organization$recurringInvoicesArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.RecurringInvoiceScalarFieldEnum | Prisma.RecurringInvoiceScalarFieldEnum[]
+}
+
+/**
+ * Organization.automationSettings
+ */
+export type Organization$automationSettingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationSettings
+   */
+  select?: Prisma.AutomationSettingsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationSettings
+   */
+  omit?: Prisma.AutomationSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationSettingsInclude<ExtArgs> | null
+  where?: Prisma.AutomationSettingsWhereInput
+}
+
+/**
+ * Organization.reminderLogs
+ */
+export type Organization$reminderLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReminderLog
+   */
+  select?: Prisma.ReminderLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReminderLog
+   */
+  omit?: Prisma.ReminderLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReminderLogInclude<ExtArgs> | null
+  where?: Prisma.ReminderLogWhereInput
+  orderBy?: Prisma.ReminderLogOrderByWithRelationInput | Prisma.ReminderLogOrderByWithRelationInput[]
+  cursor?: Prisma.ReminderLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReminderLogScalarFieldEnum | Prisma.ReminderLogScalarFieldEnum[]
 }
 
 /**
