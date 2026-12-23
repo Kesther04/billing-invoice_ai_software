@@ -3,6 +3,7 @@ import type { Worker } from "bullmq";
 import { allQueues, queueEvents } from "../config/queues";
 import { registerScheduledJobs } from "../config/scheduler";
 import { registerReminderListeners } from "../modules/revenue-automation/reminders/reminder.listeners";
+import { registerRiskListeners } from "../modules/revenue-intelligence/risk/risk.listeners";
 import { createReminderWorker } from "./workers/reminder.worker";
 import { createRecurringInvoiceWorker } from "./workers/recurringInvoice.worker";
 import { createRiskScoringWorker } from "./workers/riskScoring.worker";
@@ -15,6 +16,7 @@ let workers: Worker[] = [];
  *  the repeatable (cron) jobs. Call once at boot. */
 export async function startJobSystem(): Promise<void> {
   registerReminderListeners();
+  registerRiskListeners();
 
   workers = [
     createReminderWorker(),

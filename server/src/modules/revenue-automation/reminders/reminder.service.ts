@@ -13,6 +13,7 @@ import { sendReminderEmail, renderTemplate } from "./reminder.mailer";
 import { draftReminderMessage } from "./reminder.ai";
 import { getCachedRisk } from "../../revenue-intelligence/risk/risk.service";
 import { reminderEvents } from "./reminder.events";
+import { invoiceEvents } from "../../billing/invoices/invoice.events";
 import type { ReminderJobData, ReminderEligibleInvoice } from "./reminder.types";
 import { logger } from "../../../shared/utils/logger";
 
@@ -172,6 +173,9 @@ export async function runMissedReminderSweep(): Promise<{ scheduled: number }> {
  *  pending/viewed/partially_paid to overdue, so the status column reflects
  *  reality without waiting for someone to open the invoice. */
 export async function runOverdueDetection(): Promise<{ markedOverdue: number }> {
-  const markedOverdue = await invoiceRepository.markOverdueInvoices();
-  return { markedOverdue };
+  const { count, byOrganization } = await invoiceRepository.markOverdueInvoices();
+  for (const [organizationId, orgCount] of byOrganization) {
+    invoiceEvents.emitInvoicesOverdue({ organizationId, count: orgCount });
+  }
+  return { markedOverdue: count };
 }

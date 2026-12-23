@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useTheme } from "../../../shared/themes/ThemeContext";
 import { useClients } from "../hooks/useClient";
+import { useClientRisk } from "../hooks/useClientRisk";
+import { ClientRiskCard } from "../components/ClientRiskCard";
 import { ClientList } from "../components/ClientList";
 import { ClientForm } from "../components/ClientForm";
 import { ClientDetailsCard } from "../components/ClientDetailsCard";
@@ -31,6 +34,8 @@ export function ClientsPage() {
     updateClient,
     deleteClient,
   } = useClients({ search: debouncedSearch, page, limit: 20 });
+
+  const { getRiskForClient, loading: riskLoading } = useClientRisk();
 
   const [modal, setModal] = useState<ModalState>({ type: "none" });
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -78,9 +83,16 @@ export function ClientsPage() {
               {loading ? "Loading clients…" : `${clients.length} client${clients.length === 1 ? "" : "s"} on this page`}
             </p>
           </div>
-          <SoftButton variant="accent" dark={dark} onClick={() => setModal({ type: "create" })}>
-            Add client
-          </SoftButton>
+          <div className="flex items-center gap-3">
+            <Link to="/clients/risk">
+              <SoftButton variant="ghost" dark={dark}>
+                Risk overview
+              </SoftButton>
+            </Link>
+            <SoftButton variant="accent" dark={dark} onClick={() => setModal({ type: "create" })}>
+              Add client
+            </SoftButton>
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -138,7 +150,7 @@ export function ClientsPage() {
           {selectedClient && (
             <>
               {/* Desktop/tablet: inline sticky panel */}
-              <div className="hidden lg:sticky lg:top-8 lg:block lg:self-start">
+              <div className="hidden space-y-4 lg:sticky lg:top-8 lg:block lg:self-start">
                 <ClientDetailsCard
                   client={selectedClient}
                   onEdit={() => setModal({ type: "edit", client: selectedClient })}
@@ -146,6 +158,7 @@ export function ClientsPage() {
                   onClose={() => setSelectedClient(null)}
                   dark={dark}
                 />
+                <ClientRiskCard risk={getRiskForClient(selectedClient.id)} loading={riskLoading} dark={dark} />
               </div>
 
               {/* Mobile/tablet: full-screen overlay */}
@@ -155,7 +168,7 @@ export function ClientsPage() {
                   onClick={() => setSelectedClient(null)}
                   aria-hidden="true"
                 />
-                <div className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto sm:mx-4">
+                <div className="relative z-10 max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto sm:mx-4">
                   <ClientDetailsCard
                     client={selectedClient}
                     onEdit={() => setModal({ type: "edit", client: selectedClient })}
@@ -163,6 +176,7 @@ export function ClientsPage() {
                     onClose={() => setSelectedClient(null)}
                     dark={dark}
                   />
+                  <ClientRiskCard risk={getRiskForClient(selectedClient.id)} loading={riskLoading} dark={dark} />
                 </div>
               </div>
             </>

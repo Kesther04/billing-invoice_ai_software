@@ -9,6 +9,7 @@ export { default as InvoiceLineItems } from "./components/InvoiceLineItems";
 export { default as InvoiceStatusBadge } from "./components/InvoiceStatusBadge";
 export { default as InvoicePromptInput } from "./components/InvoicePromptInput";
 export { default as PromptHistoryList } from "./components/PromptHistoryList";
+export { HighRiskInvoiceAlert } from "./components/HighRiskInvoiceAlert";
 
 export { useAI } from "./hooks/useAI";
 export { useInvoice } from "./hooks/useInvoice";

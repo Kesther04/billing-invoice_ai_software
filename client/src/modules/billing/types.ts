@@ -27,6 +27,8 @@ export interface Invoice {
   balanceDue: number;
   depositAmount?: number;
   recurringInvoiceId?: string;
+  /** Set when the invoice is linked to a saved Client (server InvoiceDTO.clientId). */
+  clientId?: string;
   createdAt: string;
   updatedAt: string;
 }

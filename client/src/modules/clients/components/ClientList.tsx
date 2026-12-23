@@ -1,4 +1,6 @@
 import Loader from "../../../shared/components/Loader";
+import { useClientRisk } from "../hooks/useClientRisk";
+import { ClientRiskBadge } from "./ClientRiskBadge";
 import type { Client } from "../types";
 
 interface ClientListProps {
@@ -21,6 +23,9 @@ function initials(name: string) {
 }
 
 export function ClientList({ clients, loading, error, onSelect, onEdit, onDelete, dark = false }: ClientListProps) {
+  // Hooks must run before the early returns below.
+  const { getRiskForClient, loading: riskLoading } = useClientRisk();
+
   if (loading) return <Loader />;
 
   if (error) {
@@ -72,6 +77,12 @@ export function ClientList({ clients, loading, error, onSelect, onEdit, onDelete
               ⋮
             </button>
           </div>
+
+          {!riskLoading && (
+            <div className="mt-3">
+              <ClientRiskBadge risk={getRiskForClient(client.id)} dark={dark} showProbability />
+            </div>
+          )}
 
           <div className={`mt-4 rounded-xl p-3 ${infoBoxBg}`}>
             <p className={`text-xs font-medium ${labelText}`}>Company</p>

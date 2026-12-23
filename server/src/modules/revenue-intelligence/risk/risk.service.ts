@@ -1,70 +1,43 @@
 // server/src/modules/revenue-intelligence/risk/risk.service.ts
 import * as riskRepository from "./risk.repository";
-import type { ClientInvoiceRow } from "./risk.repository";
+import type { ClientRiskRow } from "./risk.repository";
+import { scoreClientInvoices } from "./risk.scoring";
 import { cacheGet, cacheSet } from "../../../config/redisCache";
-import type { ClientRiskScore, OrganizationRiskSnapshot } from "./risk.types";
+import { riskScoringQueue } from "../../../config/queues";
+import type { ClientRiskScore, OrganizationRiskSnapshot, RiskScoringJobData } from "./risk.types";
 
 const CACHE_TTL_SECONDS = 25 * 60 * 60; // outlives the daily job by a margin
 const cacheKey = (organizationId: string) => `risk:${organizationId}`;
 
-function scoreClient(invoices: ClientInvoiceRow[]): Omit<ClientRiskScore, "clientId" | "clientName" | "currency"> {
-  const now = new Date();
-  let outstandingAmount = 0;
-  let overdueAmount = 0;
-  let overdueInvoiceCount = 0;
-  let lateCount = 0;
-  const invoiceCount = invoices.length;
-
-  for (const inv of invoices) {
-    if (inv.status !== "paid" && inv.status !== "cancelled") {
-      outstandingAmount += inv.balanceDue;
-      if (inv.dueDate < now) {
-        overdueAmount += inv.balanceDue;
-        overdueInvoiceCount += 1;
-      }
-    }
-    // Proxy for "paid late": paid status but updatedAt (≈ payment time) is
-    // after dueDate — the same proxy analytics.repository relies on,
-    // pending a real paidAt field on Invoice.
-    if (inv.status === "paid" && inv.updatedAt > inv.dueDate) {
-      lateCount += 1;
-    }
-  }
-
-  const lateRatio = invoiceCount > 0 ? (lateCount + overdueInvoiceCount) / invoiceCount : 0;
-  const overdueRatio = invoiceCount > 0 ? overdueInvoiceCount / invoiceCount : 0;
-  const totalBilled = invoices.reduce((sum, i) => sum + i.total, 0);
-  const outstandingRatio = totalBilled > 0 ? outstandingAmount / totalBilled : 0;
-
-  const riskScore = Math.round(Math.min(100, overdueRatio * 50 + lateRatio * 30 + outstandingRatio * 20));
-  const riskLevel: ClientRiskScore["riskLevel"] = riskScore >= 60 ? "high" : riskScore >= 30 ? "medium" : "low";
-
-  return { riskScore, riskLevel, outstandingAmount, overdueAmount, invoiceCount, overdueInvoiceCount, lateRatio };
-}
+/** How long to wait after a payment/overdue event before rescoring, so a
+ *  burst of events (e.g. the nightly overdue sweep flipping 40 invoices)
+ *  collapses into one recalculation per organization. */
+const RECALC_DEBOUNCE_MS = 5_000;
 
 export async function computeRiskForOrganization(organizationId: string): Promise<OrganizationRiskSnapshot> {
-  const rows = await riskRepository.getInvoicesWithClientsForOrganization(organizationId);
+  const rows = await riskRepository.getRiskRowsForOrganization(organizationId);
 
-  const byClient = new Map<string, { name: string; currency: string; invoices: ClientInvoiceRow[] }>();
+  const byClient = new Map<string, { client: ClientRiskRow["client"]; currency: string; rows: ClientRiskRow[] }>();
   for (const row of rows) {
-    if (!row.client) continue;
-    const bucket = byClient.get(row.client.id) ?? { name: row.client.name, currency: row.currency, invoices: [] };
-    bucket.invoices.push(row);
-    byClient.set(row.client.id, bucket);
+    const bucket = byClient.get(row.clientId) ?? { client: row.client, currency: row.currency, rows: [] };
+    bucket.rows.push(row);
+    byClient.set(row.clientId, bucket);
   }
 
+  const now = new Date();
   const clients: ClientRiskScore[] = Array.from(byClient.entries())
     .map(([clientId, bucket]) => ({
       clientId,
-      clientName: bucket.name,
-      currency: bucket.currency,
-      ...scoreClient(bucket.invoices),
+      clientName:  bucket.client.name,
+      clientEmail: bucket.client.email,
+      currency:    bucket.currency,
+      ...scoreClientInvoices(bucket.rows, now),
     }))
     .sort((a, b) => b.riskScore - a.riskScore);
 
   const snapshot: OrganizationRiskSnapshot = {
     organizationId,
-    computedAt: new Date().toISOString(),
+    computedAt: now.toISOString(),
     clients,
   };
 
@@ -82,4 +55,29 @@ export async function computeRiskForAllOrganizations(): Promise<{ organizations:
 
 export async function getCachedRisk(organizationId: string): Promise<OrganizationRiskSnapshot | null> {
   return cacheGet<OrganizationRiskSnapshot>(cacheKey(organizationId));
+}
+
+/** Cached snapshot if there is one, otherwise computes it on the spot, so
+ *  a brand-new organization doesn't see an empty risk page until 02:00. */
+export async function getRiskSnapshot(organizationId: string): Promise<OrganizationRiskSnapshot> {
+  return (await getCachedRisk(organizationId)) ?? computeRiskForOrganization(organizationId);
+}
+
+export async function getClientRisk(organizationId: string, clientId: string): Promise<ClientRiskScore | null> {
+  const snapshot = await getRiskSnapshot(organizationId);
+  return snapshot.clients.find((c) => c.clientId === clientId) ?? null;
+}
+
+/**
+ * Queues a rescore of one organization. Deduplicated per organization:
+ * events inside the debounce window share one job, and an event that
+ * lands while that job is already running queues exactly one follow-up
+ * (keepLastIfActive), so a payment that arrives mid-calculation is never
+ * lost.
+ */
+export async function enqueueRiskRecalculation(data: RiskScoringJobData): Promise<void> {
+  await riskScoringQueue.add("compute-org", data, {
+    delay: RECALC_DEBOUNCE_MS,
+    deduplication: { id: `risk-org:${data.organizationId}`, keepLastIfActive: true },
+  });
 }

@@ -141,6 +141,7 @@ export async function handleWebhook(
   if (status === "paid" && invoiceStatus) {
     const eventPayload = {
       invoiceId: payment.invoiceId,
+      organizationId: payment.organizationId,
       paymentId: payment.id,
       amount:    data.amount,
       currency:  data.currency,

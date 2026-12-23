@@ -4,7 +4,7 @@ import { ForgotPassword, Login, ResetPassword, SignUp } from "../modules/auth";
 import { AiInvoicePage, InvoiceDetailsPage, InvoiceListPage, RecurringInvoicesPage, PublicInvoicePage } from "../modules/billing";
 import { DashboardPage } from "../modules/revenue-intelligence";
 import { AutomationSettingsPage } from "../modules/revenue-automation";
-import { ClientsPage } from "../modules/clients";
+import { ClientsPage, ClientRiskPage } from "../modules/clients";
 import HomeLandingPage from "./Home";
 
 
@@ -67,6 +67,10 @@ export const router = createBrowserRouter([
       {
         path: "/clients",
         element: <ClientsPage />,
+      },
+      {
+        path: "/clients/risk",
+        element: <ClientRiskPage />,
       },
       {
         path: "/revenue",

@@ -14,7 +14,17 @@ export interface InvoiceSettledEvent {
   status: "paid" | "cancelled";
 }
 
+export interface InvoicesOverdueEvent {
+  organizationId: string;
+  count: number;
+}
+
 class InvoiceEvents extends EventEmitter {
+  /** Fired once per organization by the daily overdue sweep, after it has
+   *  flipped that organization's past-due invoices to "overdue". */
+  emitInvoicesOverdue(payload: InvoicesOverdueEvent): void {
+    this.emit("invoices.overdue", payload);
+  }
   emitInvoiceSent(payload: InvoiceSentEvent): void {
     this.emit("invoice.sent", payload);
   }

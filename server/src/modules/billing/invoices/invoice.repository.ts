@@ -271,14 +271,22 @@ export async function markViewed(id: string): Promise<InvoiceDTO | null> {
 
 /** Bulk-flips anything whose due date has passed and is still sitting in
  *  pending/viewed/partially_paid over to overdue. Driven by a daily cron,
- *  not by someone opening the invoice. */
-export async function markOverdueInvoices(): Promise<number> {
-  const result = await prisma.invoice.updateMany({
+ *  not by someone opening the invoice. Returns how many invoices flipped
+ *  per organization, so callers can react (e.g. rescore client risk) only
+ *  for the organizations that changed. */
+export async function markOverdueInvoices(): Promise<{ count: number; byOrganization: Map<string, number> }> {
+  const updated = await prisma.invoice.updateManyAndReturn({
     where: {
       status: { in: ["pending", "viewed", "partially_paid"] } as any,
       dueDate: { lt: new Date() },
     },
     data: { status: "overdue" as any },
+    select: { organizationId: true },
   });
-  return result.count;
+
+  const byOrganization = new Map<string, number>();
+  for (const { organizationId } of updated) {
+    byOrganization.set(organizationId, (byOrganization.get(organizationId) ?? 0) + 1);
+  }
+  return { count: updated.length, byOrganization };
 }

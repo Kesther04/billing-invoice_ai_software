@@ -4,6 +4,7 @@ import type { Invoice, InvoiceTemplateVariant, LineItem } from "../types";
 import InvoiceLineItems from "./InvoiceLineItems";
 import CurrencySelect from "../../../shared/currency/currencySelect";
 import { DEFAULT_CURRENCY, formatCurrency } from "../../../shared/utils/formatCurrency";
+import { HighRiskInvoiceAlert } from "./HighRiskInvoiceAlert";
 
 
 interface Props {
@@ -186,6 +187,18 @@ export default function InvoiceEditor({
           {isSaving ? "Saving…" : "Save Invoice"}
         </motion.button>
       </div>
+
+      {/* Client risk warning — only renders for a HIGH-risk client */}
+      <HighRiskInvoiceAlert
+        dark={dark}
+        clientId={invoice.clientId}
+        email={invoice.to?.email}
+        name={invoice.to?.name}
+        total={invoice.total ?? 0}
+        currency={invoice.currency ?? DEFAULT_CURRENCY}
+        depositAmount={invoice.depositAmount}
+        onRequestDeposit={(amount) => onUpdate({ depositAmount: amount })}
+      />
 
       {/* Meta */}
       <div className={section}>

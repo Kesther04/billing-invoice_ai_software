@@ -3,6 +3,7 @@ import { EventEmitter } from "node:events";
 
 export interface InvoicePaymentEvent {
   invoiceId:  string;
+  organizationId: string;
   paymentId:  string;
   amount:     number;
   currency:   string;
