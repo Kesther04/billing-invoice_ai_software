@@ -26,9 +26,10 @@ function toEligibleInvoice(row: {
   sentAt: Date | null;
   publicToken: string | null;
   paymentLink: string | null;
+  organization?: { email: string };
 }): ReminderEligibleInvoice {
   const to = row.toParty as { name?: string; email?: string } | null;
-  const from = row.fromParty as { name?: string; company?: string } | null;
+  const from = row.fromParty as { name?: string; company?: string; email?: string } | null;
 
   return {
     id: row.id,
@@ -44,13 +45,17 @@ function toEligibleInvoice(row: {
     clientEmail: to?.email,
     clientName: to?.name,
     fromName: from?.name ?? from?.company,
+    fromEmail: from?.email || row.organization?.email, // clients are asked to reply
     publicToken: row.publicToken ?? undefined,
     paymentLink: row.paymentLink ?? undefined,
   };
 }
 
 export async function getInvoiceForReminder(invoiceId: string): Promise<ReminderEligibleInvoice | null> {
-  const row = await prisma.invoice.findUnique({ where: { id: invoiceId } });
+  const row = await prisma.invoice.findUnique({
+    where: { id: invoiceId },
+    include: { organization: { select: { email: true } } },
+  });
   return row ? toEligibleInvoice(row) : null;
 }
 

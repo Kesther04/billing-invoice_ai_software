@@ -25,6 +25,7 @@ export interface ReminderEligibleInvoice {
   clientEmail?: string;
   clientName?: string;
   fromName?: string;
+  fromEmail?: string;
   publicToken?: string;
   paymentLink?: string;
 }

@@ -7,6 +7,7 @@ import { AutomationSettingsPage } from "../modules/revenue-automation";
 import { ClientsPage, ClientRiskPage } from "../modules/clients";
 import HomeLandingPage from "./Home";
 import ErrorPage from "./ErrorPage";
+import { PrivacyPage, TermsPage } from "./LegalPages";
 
 export const router = createBrowserRouter([
   // One parent so a crash on any page shows ErrorPage, never a blank screen.
@@ -15,6 +16,8 @@ export const router = createBrowserRouter([
     path: "/",
     element: <HomeLandingPage />,
   },
+  { path: "/privacy", element: <PrivacyPage /> },
+  { path: "/terms", element: <TermsPage /> },
   
   {
     path: "/auth",

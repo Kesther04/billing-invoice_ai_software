@@ -56,6 +56,7 @@ describe("five profiles, full flow", () => {
     expect((await get(acc, inv.id)).status).toBe("viewed");
 
     const mail = await remind(inv.id, "before-3", "pay@zuma.example");
+    expect(mail).toMatchObject({ replyTo: acc.email }); // clients are asked to reply
     expect(mail.html).toContain(`/invoice/${sent.publicToken}`);
     const log = await until("reminder log", async () => {
       const r = await call("GET", "/automation/reminders/log", { token: acc.token });

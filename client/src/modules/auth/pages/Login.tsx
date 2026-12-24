@@ -3,7 +3,7 @@ import { SoftButton } from "../../../shared/components/Button";
 import { useTheme } from "../../../shared/themes/ThemeContext";
 import { t } from "../../../shared/utils/themeClasses";
 import { Input } from "../../../shared/components/Input";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User } from "lucide-react";
 import { useLogin } from "../hooks/useLogin";
@@ -12,6 +12,7 @@ import { useLogin } from "../hooks/useLogin";
    MAIN EXPORT
 ══════════════════════════════════════════ */
 export const Login: React.FC = () => {
+  const location = useLocation();
   const { dark } = useTheme();
   const { login, isLoading, error } = useLogin();
   const [form,setForm] = useState({ email: "", password: "" });
@@ -103,6 +104,7 @@ export const Login: React.FC = () => {
                 Don't have an account?{" "}
                 <Link
                   to="/auth/signup"
+                  state={location.state}
                   className="text-emerald-500 hover:underline"
                 >
                   Sign Up

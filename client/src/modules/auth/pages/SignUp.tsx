@@ -3,7 +3,7 @@ import { SoftButton } from "../../../shared/components/Button";
 import { useTheme } from "../../../shared/themes/ThemeContext";
 import { t } from "../../../shared/utils/themeClasses";
 import { Input } from "../../../shared/components/Input";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Users, Building2, User, ArrowLeft } from "lucide-react";
 import { useCreateOrg, useIndividualRegister, useJoinOrg } from "../hooks/useRegister";
@@ -70,6 +70,7 @@ function TypeSelector({
   dark: boolean;
   onSelect: (type: AccountType) => void;
 }) {
+  const location = useLocation();
   const [hovered, setHovered] = useState<AccountType>(null);
 
   return (
@@ -191,7 +192,7 @@ function TypeSelector({
 
       <div className={`text-sm mt-6 ${t.textSub(dark)} text-center`}>
         Already have an account?{" "}
-        <Link to="/auth/login" className="text-emerald-500 hover:underline">
+        <Link to="/auth/login" state={location.state} className="text-emerald-500 hover:underline">
           Login
         </Link>
       </div>
@@ -405,6 +406,7 @@ function FormStep({
   dark: boolean;
   type: Exclude<AccountType, null>;
 }) {
+  const location = useLocation();
   const meta = formMeta[type];
 
   return (
@@ -434,7 +436,7 @@ function FormStep({
 
       <div className={`text-sm mt-5 ${t.textSub(dark)} text-center`}>
         Already have an account?{" "}
-        <Link to="/auth/login" className="text-emerald-500 hover:underline">
+        <Link to="/auth/login" state={location.state} className="text-emerald-500 hover:underline">
           Login
         </Link>
       </div>

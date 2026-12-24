@@ -1,5 +1,5 @@
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { t } from "../shared/utils/themeClasses";
 import { useTheme } from "../shared/themes/ThemeContext";
@@ -20,6 +20,7 @@ export default function MainLayout(): React.ReactElement {
   
   
   const { accessToken, user, loading } = useAuth();
+  const wasSignedIn = useRef(false);
 
   // check if user is logged in, if not redirect to login page
   const useRequireAuth = () => {
@@ -28,9 +29,14 @@ export default function MainLayout(): React.ReactElement {
     useEffect(() => {
       if (loading) return;
       
-      if (!accessToken) {
-        navigate("/auth/login", { replace: true });
+      if (accessToken) {
+        wasSignedIn.current = true;
+        return;
       }
+      // Come back to this page after logging in, unless they just signed out:
+      // the next person to log in here may be someone else.
+      const state = wasSignedIn.current ? null : { from: currentPath };
+      navigate("/auth/login", { replace: true, state });
     }, [accessToken, navigate, loading]);
   };
 

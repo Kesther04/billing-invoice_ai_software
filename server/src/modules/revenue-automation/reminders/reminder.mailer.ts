@@ -49,6 +49,7 @@ export async function sendReminderEmail(
   await mailer.sendMail({
     from: senderAddress(invoice.fromName),
     to: invoice.clientEmail,
+    ...(invoice.fromEmail ? { replyTo: invoice.fromEmail } : {}),
     subject,
     html: `
       <div style="font-family:sans-serif;max-width:520px;margin:auto;">

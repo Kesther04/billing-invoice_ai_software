@@ -1,13 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Zap,
   RefreshCw,
+  ShieldAlert,
+  Mail,
+  FilePenLine,
+  CalendarClock,
+  Coins,
+  CreditCard,
+  Palette,
+  Globe,
   BarChart2,
   Check,
   X,
   ArrowUpRight,
-  Sparkles,
   Sun,
   Moon,
   Menu,
@@ -18,6 +24,7 @@ import { SoftButton } from "../shared/components/Button";
 import { t } from "../shared/utils/themeClasses";
 import { Link } from "react-router-dom";
 import Logo from "../shared/components/Logo";
+import { CONTACT_URL } from "./contact";
 import hero from "../assets/images/hero4.png";
 
 /* ─────────────────────────────────────────────
@@ -47,11 +54,11 @@ interface ThemeToggleProps {
   onToggle: () => void;
 }
 
-interface InvoiceLine {
-  label: string;
-  amount: string;
-  status: string;
-  statusClass: string;
+interface SampleReminder {
+  stage: string;
+  when: string;
+  subject: string;
+  body: string;
 }
 
 interface CompareRowProps {
@@ -80,93 +87,117 @@ interface StepData {
 ───────────────────────────────────────────── */
 const featureCards: FeatureCardData[] = [
   {
-    icon: Zap,
-    title: "Instant Smart Billing",
+    icon: RefreshCw,
+    title: "Reminders That Get Firmer",
     description:
-      "Generate professional invoices in seconds using simple prompts. Just describe the work and AI handles the rest.",
+      "Up to five emails, from three days before the due date to two weeks after. AI writes each one, starting friendly and ending formal. They stop once the invoice is paid.",
     gradient: "from-emerald-900 to-emerald-800",
     gradientDark: "from-emerald-950 to-emerald-900",
     textColor: "text-emerald-50",
     accent: "bg-emerald-700/60",
     badge: "bg-emerald-600/30 text-emerald-200",
-    badgeLabel: "Prompt-Powered",
+    badgeLabel: "Automatic Follow-Ups",
   },
   {
-    icon: RefreshCw,
-    title: "Automated Follow-Ups",
+    icon: ShieldAlert,
+    title: "Know Who Pays Late",
     description:
-      "Create payment links, track status, and automatically follow up on overdue invoices — without awkward emails.",
-    gradient: "from-teal-400 to-emerald-500",
-    gradientDark: "from-teal-700 to-emerald-700",
+      "Every client gets a risk score based on how they've paid you before, with the reasons shown. High-risk clients are reminded earlier and more firmly.",
+    gradient: "from-teal-600 to-emerald-700",
+    gradientDark: "from-teal-800 to-emerald-800",
     textColor: "text-white",
     accent: "bg-white/20",
     badge: "bg-white/20 text-white",
-    badgeLabel: "Smart Reminders",
+    badgeLabel: "Client Risk Scores",
   },
   {
     icon: BarChart2,
-    title: "Revenue Intelligence",
+    title: "See What's Coming In",
     description:
-      "See your cashflow, pending payments, top clients and revenue trends at a glance — all in one clean dashboard.",
+      "A 90-day forecast based on when your clients really pay, not just their due dates. Add your balance and expenses to be warned before cash runs short.",
     gradient: "from-slate-100 to-white",
     gradientDark: "from-[#1E2130] to-[#1A1D27]",
     textColor: "text-slate-800",
     accent: "bg-slate-200",
     badge: "bg-emerald-100 text-emerald-700",
-    badgeLabel: "AI Insights",
+    badgeLabel: "Cash Flow Forecast",
     isLight: true,
   },
 ];
 
-const invoiceLines: InvoiceLine[] = [
-  { label: "Invoice #2041", amount: "$3,200", status: "Paid",    statusClass: "text-emerald-500" },
-  { label: "Invoice #2042", amount: "$850",   status: "Pending", statusClass: "text-amber-500"  },
-  { label: "Invoice #2043", amount: "$5,600", status: "Sent",    statusClass: "text-sky-400"    },
+/* Written to the same rules the real reminders follow: only the invoice's own
+   facts, and no threats. */
+const sampleReminders: SampleReminder[] = [
+  {
+    stage: "Gentle",
+    when: "3 days before",
+    subject: "Invoice 2041 is due on 14 March",
+    body: "Hi Dana,\n\nA quick heads-up that invoice 2041 for $3,200.00 is due on 14 March. You can view and pay it using the link below.\n\nThank you!",
+  },
+  {
+    stage: "Firm",
+    when: "3 days after",
+    subject: "Invoice 2041 is now overdue",
+    body: "Hi Dana,\n\nInvoice 2041 for $3,200.00 was due on 14 March and is now 3 days overdue. Please pay it today, or reply with the date we can expect payment.",
+  },
+  {
+    stage: "Formal",
+    when: "14 days after",
+    subject: "Formal notice: invoice 2041 is unpaid",
+    body: "Dear Dana,\n\nInvoice 2041 for $3,200.00 was due on 14 March and remains unpaid after 14 days. Please settle the full balance now. Continued non-payment will be escalated.",
+  },
 ];
 
-const barHeights = [18, 34, 24, 46, 36, 52, 40];
+const included: { icon: LucideIcon; title: string; desc: string; cta: string; to: string }[] = [
+  { icon: FilePenLine,   title: "AI Invoice Drafts",  desc: "Describe the job in a sentence, check the draft, then send it.",        cta: "Draft an invoice", to: "/billing/ai" },
+  { icon: CalendarClock, title: "Recurring Invoices", desc: "Bill retainers on a schedule without starting over each time.",         cta: "Set up a schedule", to: "/billing/recurring" },
+  { icon: Coins,         title: "Deposits and Part Payments", desc: "Ask for some up front. The balance keeps itself up to date.",   cta: "Request a deposit", to: "/billing/invoices" },
+  { icon: CreditCard,    title: "Online Payment",     desc: "Clients open the invoice and pay from the same page.",                  cta: "Create a payment link", to: "/revenue" },
+  { icon: Palette,       title: "Your Branding",      desc: "Add your logo and color, and choose from three layouts.",               cta: "Brand your invoices", to: "/billing/invoices" },
+  { icon: Globe,         title: "Several Currencies", desc: "Bill each client in their own currency.",                               cta: "Choose a currency", to: "/billing/invoices" },
+];
 
 const benefits: string[] = [
-  "Designed for freelancers & agencies",
-  "No complex accounting software",
-  "AI-powered billing workflow",
-  "Multi-client & multi-tenant ready",
-  "Simple. Fast. Revenue-focused.",
-  "Zero setup — start in minutes",
+  "No awkward emails to write",
+  "No dates to remember",
+  "Emails go out in your name",
+  "Replies come to you",
+  "Turn any reminder on or off",
+  "Built for freelancers and small agencies",
 ];
 
 const compareRows: CompareRowData[] = [
-  { label: "Billing",     oldVal: "Manual invoices",   newVal: "Prompt-based billing"    },
-  { label: "Follow-ups",  oldVal: "Manual reminders",  newVal: "Automated follow-ups" },
-  { label: "Insights",    oldVal: "No revenue insight", newVal: "Real-time intelligence"  },
-  { label: "Setup",       oldVal: "Hours of config",    newVal: "Live in minutes"         },
-  { label: "Focus",       oldVal: "Software-first",     newVal: "Revenue-first"           },
+  { label: "Following up", oldVal: "When you remember",      newVal: "On schedule"            },
+  { label: "Wording",      oldVal: "Written from scratch",   newVal: "Written for you"        },
+  { label: "Late payers",  oldVal: "A surprise every time",  newVal: "Flagged by past payments" },
+  { label: "Once paid",    oldVal: "You check, then stop",   newVal: "Reminders stop"         },
+  { label: "Cash flow",    oldVal: "A guess",                newVal: "A 90-day forecast"      },
 ];
 
 const steps: StepData[] = [
   {
     num: "01",
-    title: "Describe the Work",
-    desc: "Type a natural-language prompt. No forms, no fields — just describe the work and let AI do the rest.",
-    tag: "▸ Prompt-based input",
+    title: "Send the Invoice",
+    desc: "Describe the job in a sentence and AI drafts the invoice, or fill in the form yourself. Check it, then send.",
+    tag: "Ready in a few steps",
   },
   {
     num: "02",
-    title: "AI Builds the Invoice",
-    desc: "TraqBill parses your prompt and drafts a branded, itemized invoice in seconds — review it, tweak anything, then send.",
-    tag: "✦ AI-generated in seconds",
+    title: "TraqBill Follows Up",
+    desc: "Reminders go out before, on and after the due date. You can see when the invoice was viewed and which emails were sent.",
+    tag: "No chasing",
   },
   {
     num: "03",
-    title: "Send & Auto-Follow Up",
-    desc: "Invoice goes out instantly. TraqBill tracks opens, monitors due dates, and sends polite automated reminders.",
-    tag: "↻ Zero manual follow-up",
+    title: "Slow Payers Get More Attention",
+    desc: "Clients with a record of paying late get an extra early reminder and a firmer tone from the start.",
+    tag: "Based on payment history",
   },
   {
     num: "04",
-    title: "Track Revenue in Real Time",
-    desc: "Watch payments land on your live dashboard. See cashflow trends, outstanding balances and top clients.",
-    tag: "▣ Live revenue intelligence",
+    title: "The Invoice Is Paid",
+    desc: "Your client pays online, the invoice is marked as paid and the reminders stop. Your forecast updates too.",
+    tag: "Tracked for you",
   },
 ];
 
@@ -203,73 +234,49 @@ function ThemeToggle({ dark, onToggle }: ThemeToggleProps): React.ReactElement {
   );
 }
 
-function InvoicePromptWidget({ dark }: { dark: boolean }): React.ReactElement {
+/** The proof behind the headline: what a client actually receives. */
+function ReminderWidget(): React.ReactElement {
+  const [active, setActive] = useState<number>(0);
+  const email = sampleReminders[active];
+
   return (
-    <div
-      className={`rounded-2xl ring-1 shadow-lg overflow-hidden ${
-        dark
-          ? "bg-white/7 ring-white/12 backdrop-blur-2xl"
-          : "bg-white/10 ring-white/18 backdrop-blur-2xl"
-      }`}
-    >
-      {/* Prompt bar */}
-      <div
-        className={`flex items-center gap-2 border-b px-4 py-3 ${
-          dark ? "border-white/8 bg-white/4" : "border-white/10 bg-white/5"
-        }`}
-      >
-        <Sparkles className="h-4 w-4 text-emerald-400 shrink-0" />
-        <span className="text-xs font-semibold text-white/40 uppercase tracking-widest">AI Prompt</span>
-        <motion.span
-          className="ml-1 text-xs text-white/60 flex-1"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
-        >
-          "Invoice Acme Corp $3,200 for design work — net 14"
-        </motion.span>
-        <motion.span
-          className="ml-0.5 inline-block h-3.5 w-0.5 bg-emerald-400"
-          animate={{ opacity: [1, 0, 1] }}
-          transition={{ duration: 0.9, repeat: Infinity }}
-        />
+    <div className="rounded-2xl bg-white/10 ring-1 ring-white/20 shadow-lg overflow-hidden backdrop-blur-2xl">
+      <div className="flex items-center gap-2 border-b border-white/10 bg-white/5 px-4 py-3">
+        <Mail className="h-4 w-4 text-emerald-400 shrink-0" />
+        <span className="text-xs font-semibold text-white/70">Example reminders for one unpaid invoice</span>
       </div>
 
-      {/* Invoice rows */}
-      <div className="divide-y divide-white/6 px-4">
-        {invoiceLines.map((row, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.8 + i * 0.18 }}
-            className="flex items-center justify-between py-3"
+      <div className="grid grid-cols-3 gap-2 p-3">
+        {sampleReminders.map((r, i) => (
+          <button
+            key={r.stage}
+            onClick={() => setActive(i)}
+            aria-pressed={active === i}
+            className={`rounded-xl px-2 py-2.5 text-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
+              active === i ? "bg-emerald-500/25 text-white" : "text-white/70 hover:bg-white/10"
+            }`}
           >
-            <span className="text-sm text-white/55">{row.label}</span>
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-white">{row.amount}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-medium bg-white/7 border border-white/10 ${row.statusClass}`}
-              >
-                {row.status}
-              </span>
-            </div>
-          </motion.div>
+            <span className="block text-sm font-semibold">{r.stage}</span>
+            <span className="block text-xs opacity-80">{r.when}</span>
+          </button>
         ))}
       </div>
 
-      {/* Bar chart */}
-      <div className="flex h-16 items-end gap-1.5 border-t border-white/6 px-4 pb-3 pt-2">
-        {barHeights.map((h, i) => (
-          <motion.div
-            key={i}
-            initial={{ height: 0 }}
-            animate={{ height: h }}
-            transition={{ delay: 1.2 + i * 0.07, type: "spring" }}
-            style={{ height: h }}
-            className="flex-1 rounded bg-gradient-to-t from-emerald-500 to-teal-400 opacity-65"
-          />
-        ))}
+      <div className="px-3 pb-3">
+        <motion.div
+          key={active}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="min-h-[15.5rem] rounded-xl bg-white p-5 text-left text-slate-700 shadow"
+        >
+          <div className="text-sm font-semibold text-slate-900">{email.subject}</div>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{email.body}</p>
+          <div className="mt-4 flex gap-2 text-xs font-semibold text-white" aria-hidden="true">
+            <span className="rounded-lg bg-emerald-600 px-3 py-2">View Invoice</span>
+            <span className="rounded-lg bg-slate-900 px-3 py-2">Pay Now</span>
+          </div>
+        </motion.div>
       </div>
     </div>
   );
@@ -359,7 +366,7 @@ export default function HomeLandingPage(): React.ReactElement {
 
   /* Active nav section */
   useEffect(() => {
-    const ids = ["hero", "features", "howitworks", "roadmap","why"];
+    const ids = ["hero", "features", "howitworks", "included", "why"];
     const handleScroll = () => {
       const scrollMid = window.scrollY + window.innerHeight / 2;
       for (const id of ids) {
@@ -397,7 +404,7 @@ export default function HomeLandingPage(): React.ReactElement {
     { label: "Home",          id: "hero"       },
     { label: "Features",      id: "features"   },
     { label: "How It Works",  id: "howitworks" },
-    { label: "Roadmap",       id: "roadmap"    },
+    { label: "What You Get",  id: "included"   },
     { label: "Why Different", id: "why"        },
   ];
 
@@ -442,7 +449,7 @@ export default function HomeLandingPage(): React.ReactElement {
                   Login
                 </button>
               </Link>
-              <Link to="/billing/invoices">
+              <Link to="/auth/signup">
                 <SoftButton dark={dark}>Start Free</SoftButton>
               </Link>
             </div>
@@ -504,7 +511,7 @@ export default function HomeLandingPage(): React.ReactElement {
                 Login
               </button>
             </Link>
-            <Link to="/billing/invoices" onClick={() => setMobileMenuOpen(false)} className="w-full">
+            <Link to="/auth/signup" onClick={() => setMobileMenuOpen(false)} className="w-full">
               <button className="mt-1 w-full rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 border-none cursor-pointer">
                 Start Free →
               </button>
@@ -523,7 +530,7 @@ export default function HomeLandingPage(): React.ReactElement {
           backgroundRepeat: "no-repeat",
           backgroundSize: "cover",
         }}
-        className="relative overflow-hidden min-h-[200vh] md:min-h-screen flex items-center pt-20"
+        className="relative overflow-hidden min-h-screen flex items-center pt-20"
       >
         {/* Base dark overlay */}
         <div className={`absolute inset-0 bg-black/85  pointer-events-none`} />
@@ -561,7 +568,7 @@ export default function HomeLandingPage(): React.ReactElement {
               >
                 <div className="mb-5 inline-flex items-center gap-2 rounded-full px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/25">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs font-medium text-emerald-300">AI-Powered Revenue Assistant</span>
+                  <span className="text-xs font-medium text-emerald-300">AI revenue assistant for freelancers and agencies</span>
                 </div>
 
                 <h1 className="text-5xl text-left font-bold leading-[1.04] tracking-tight text-white md:text-6xl ">
@@ -576,9 +583,9 @@ export default function HomeLandingPage(): React.ReactElement {
                   Paid.
                 </h1>
 
-                <p className="mt-5 max-w-md text-sm leading-relaxed text-white/60">
-                  TraqBill sends your invoices, follows up automatically when clients go quiet,
-                  and shows you exactly what's coming in, so slow payers stop costing you money and sleep.
+                <p className="mt-5 max-w-md text-base leading-relaxed text-white/75">
+                  Get paid faster without chasing clients. TraqBill sends your invoice, then follows up
+                  until it's paid, starting friendly and getting firmer the later it gets.
                 </p>
               </motion.div>
 
@@ -591,14 +598,12 @@ export default function HomeLandingPage(): React.ReactElement {
               >
                 <Link to="/auth/signup">
                   <SoftButton variant="accent">
-                    Sign Up <ArrowUpRight className="ml-1 inline h-4 w-4" />
+                    Start Free <ArrowUpRight className="ml-1 inline h-4 w-4" />
                   </SoftButton>
                 </Link>
-                <Link to="/billing/ai">
-                  <SoftButton variant="ghost">
-                    Try the Prompt <ArrowUpRight className="ml-1 inline h-4 w-4" />
-                  </SoftButton>
-                </Link>
+                <SoftButton variant="ghost" onClick={() => scrollTo("howitworks")}>
+                  See How It Works
+                </SoftButton>
               </motion.div>
 
               {/* Stats */}
@@ -609,31 +614,17 @@ export default function HomeLandingPage(): React.ReactElement {
                 className="grid grid-cols-3 gap-2 max-w-md"
               >
                 {[
-                  { value: "3 steps",  label: "Prompt to sent invoice"        },
-                  { value: "Auto",     label: "Reminders, zero manual chasing" },
-                  { value: "Real-time", label: "Dashboard, no spreadsheets"    },
+                  { value: "Up to 5", label: "Reminders per invoice, sent for you" },
+                  { value: "0",       label: "Awkward emails to write"            },
+                  { value: "90 days", label: "Of expected payments, forecast"     },
                 ].map((s) => (
                   <div key={s.label} className="min-w-20">
                     <div className="text-2xl font-bold text-white">{s.value}</div>
-                    <div className="mt-1 text-xs text-white/40">{s.label}</div>
+                    <div className="mt-1 text-xs text-white/65">{s.label}</div>
                   </div>
                 ))}
               </motion.div>
 
-              {/* Trust strip */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="flex items-center gap-5 opacity-50"
-              >
-                <span className="text-xs text-white/50 tracking-widest uppercase">Built for</span>
-                <div className="flex gap-4 text-sm font-semibold text-white/40">
-                  <span>Freelancers</span>
-                  <span>Agencies</span>
-                  <span>Developers</span>
-                </div>
-              </motion.div>
             </div>
 
             {/* Right — widgets */}
@@ -643,7 +634,7 @@ export default function HomeLandingPage(): React.ReactElement {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15 }}
               >
-                <InvoicePromptWidget dark={dark} />
+                <ReminderWidget />
               </motion.div>
 
               <motion.div
@@ -653,14 +644,14 @@ export default function HomeLandingPage(): React.ReactElement {
                 className="grid grid-cols-2 gap-4"
               >
                 <div className="rounded-2xl p-4 bg-emerald-500/12 backdrop-blur-xl border border-emerald-500/20 text-center md:text-left">
-                  <div className="text-xs text-emerald-400 mb-1">Auto-follow-up</div>
-                  <div className="text-sm md:text-2xl font-bold text-white">Gentle → Firm → Final</div>
-                  <div className="mt-1 text-xs text-emerald-400/80">Escalates automatically, stops the moment you're paid</div>
+                  <div className="text-xs text-emerald-400 mb-1">Late payer warnings</div>
+                  <div className="text-sm md:text-2xl font-bold text-white">Know before you send</div>
+                  <div className="mt-1 text-xs text-emerald-400/80">Risk scores from past payments</div>
                 </div>
                 <div className="rounded-2xl p-4 bg-white/7 backdrop-blur-xl border border-white/10">
-                  <div className="text-xs text-white/45 mb-1">Always know</div>
-                  <div className="text-sm md:text-2xl font-bold text-white">What's owed, by who</div>
-                  <div className="mt-1 text-xs text-emerald-400">Live across every client</div>
+                  <div className="text-xs text-white/70 mb-1">Always know</div>
+                  <div className="text-sm md:text-2xl font-bold text-white">Who owes what</div>
+                  <div className="mt-1 text-xs text-emerald-400">Across every client</div>
                 </div>
               </motion.div>
             </div>
@@ -668,7 +659,7 @@ export default function HomeLandingPage(): React.ReactElement {
         </div>
 
         {/* Scroll hint */}
-        <div className="absolute bottom-6 inset-x-0 flex flex-col items-center gap-2 opacity-40">
+        <div className="absolute bottom-6 inset-x-0 hidden [@media(min-width:768px)_and_(min-height:900px)]:flex flex-col items-center gap-2 opacity-40">
           <span className="text-xs text-white tracking-widest uppercase">Scroll to explore</span>
           <motion.span
             className="text-white text-lg"
@@ -689,16 +680,16 @@ export default function HomeLandingPage(): React.ReactElement {
             viewport={{ once: true }}
             className="mb-10"
           >
-            <SectionBadge label="Core Features" dark={dark} />
+            <SectionBadge label="Why It Works" dark={dark} />
             <h2 className={`text-4xl font-bold tracking-tight leading-[1.07] mt-1 ${t.text(dark)}`}>
-              Everything You Need to
+              The Follow-Up You
               <br />
               <span className="bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent">
-                Get Paid — On Time.
+                Never Get Around To.
               </span>
             </h2>
             <p className={`mt-3 max-w-md text-sm leading-relaxed ${t.textMuted(dark)}`}>
-              Three focused tools working together to make sure revenue never slips through the cracks.
+              Late invoices usually need a nudge. TraqBill sends it, so you can get on with the work.
             </p>
           </motion.div>
 
@@ -721,14 +712,14 @@ export default function HomeLandingPage(): React.ReactElement {
           >
             <SectionBadge label="How It Works" dark={dark} />
             <h2 className={`text-4xl font-bold tracking-tight leading-[1.07] mt-1 ${t.text(dark)}`}>
-              From Prompt to
+              From Sent to Paid,
               <br />
               <span className="bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent">
-                Paid — in Minutes.
+                Without the Chasing.
               </span>
             </h2>
             <p className={`mt-3 max-w-md text-sm leading-relaxed ${t.textMuted(dark)}`}>
-              Four simple steps from writing a prompt to watching revenue land in your account.
+              You send the invoice. TraqBill handles the follow-up.
             </p>
           </motion.div>
 
@@ -784,110 +775,91 @@ export default function HomeLandingPage(): React.ReactElement {
                 </span>
               </div>
 
+              <p className={`mb-3 text-xs ${t.textMuted(dark)}`}>Example data</p>
+
               {activeStep === 0 && (
-                <motion.div key="panel-0" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-4">
+                <motion.div key="panel-0" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
                   <div className={`border rounded-xl p-4 ${t.border(dark)} ${dark ? "bg-slate-800/50" : "bg-slate-50"}`}>
-                    <div className="text-xs font-bold text-emerald-500 uppercase tracking-widest mb-2">✦ AI Prompt</div>
-                    <div className={`text-sm ${t.text(dark)}`}>
-                      Invoice Acme Corp $3,200 for UI design work — net 14 days
-                      <span className="inline-block w-0.5 h-3.5 bg-emerald-500 ml-0.5 animate-pulse" />
+                    <div className={`text-xs font-semibold mb-1.5 ${t.badgeText(dark)}`}>You type</div>
+                    <div className={`text-sm ${t.text(dark)}`}>Invoice Acme Corp $3,200 for UI design work, due in 14 days</div>
+                  </div>
+                  <div className={`rounded-xl overflow-hidden border ${t.border(dark)}`}>
+                    <div className="bg-gradient-to-r from-emerald-900 to-teal-700 p-4 text-white flex justify-between items-start">
+                      <div>
+                        <div className="font-bold text-sm">Acme Corp</div>
+                        <div className="text-xs opacity-80 mt-0.5">Invoice 2041 · Due in 14 days</div>
+                      </div>
+                      <div className="text-xl font-bold">$3,200</div>
+                    </div>
+                    <div className="flex justify-between px-4 py-3 text-xs">
+                      <span className={t.textSub(dark)}>UI design work</span>
+                      <span className={`font-medium ${t.text(dark)}`}>$3,200</span>
                     </div>
                   </div>
-                  <button className="self-start rounded-full bg-emerald-500 text-white text-xs font-medium px-4 py-2">
-                    Generate Invoice →
-                  </button>
-                  <p className={`text-xs leading-relaxed ${t.textMuted(dark)}`}>
-                    TraqBill understands plain English. No forms — just describe the work and let AI do the rest.
-                  </p>
                 </motion.div>
               )}
 
               {activeStep === 1 && (
                 <motion.div key="panel-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
-                  <div className={`rounded-xl overflow-hidden border ${t.border(dark)}`}>
-                    <div className="bg-gradient-to-r from-emerald-900 to-teal-700 p-4 text-white flex justify-between items-start">
-                      <div>
-                        <div className="font-bold text-sm">Acme Corp</div>
-                        <div className="text-xs opacity-65 mt-0.5">Invoice #2041 · Due in 14 days</div>
+                  <div className={`text-sm font-semibold ${t.text(dark)}`}>Invoice 2041 · due on day 14</div>
+                  <div className="flex flex-col gap-2.5">
+                    {[
+                      { done: true,  day: "Day 0",  label: "Invoice sent"     },
+                      { done: true,  day: "Day 2",  label: "Viewed by client" },
+                      { done: true,  day: "Day 11", label: "Gentle reminder"  },
+                      { done: true,  day: "Day 14", label: "Due today reminder" },
+                      { done: false, day: "Day 17", label: "Firm reminder"    },
+                      { done: false, day: "Day 21", label: "Second firm reminder" },
+                      { done: false, day: "Day 28", label: "Formal notice"    },
+                    ].map((row) => (
+                      <div key={row.day} className="flex items-center gap-3 text-sm">
+                        <span className={`w-14 shrink-0 text-xs ${t.textMuted(dark)}`}>{row.day}</span>
+                        {row.done
+                          ? <Check className="h-4 w-4 shrink-0 text-emerald-500" aria-label="Done" />
+                          : <span className={`mx-1 h-2 w-2 shrink-0 rounded-full border ${dark ? "border-slate-500" : "border-slate-400"}`} />}
+                        <span className={row.done ? `font-medium ${t.text(dark)}` : t.textMuted(dark)}>{row.label}</span>
                       </div>
-                      <div className="text-right">
-                        <div className="text-xl font-bold">$3,200</div>
-                        <div className="text-xs opacity-60 mt-0.5">Total Due</div>
-                      </div>
-                    </div>
-                    <div className={`divide-y px-4 ${t.rowDivide(dark)}`}>
-                      {[
-                        ["UI Design — Homepage", "$1,800"],
-                        ["Component Library",    "$900" ],
-                        ["Prototype & Handoff",  "$500" ],
-                      ].map(([name, amt]) => (
-                        <div key={name} className="flex justify-between py-2.5 text-xs">
-                          <span className={t.textSub(dark)}>{name}</span>
-                          <span className={`font-medium ${t.text(dark)}`}>{amt}</span>
-                        </div>
-                      ))}
-                    </div>
+                    ))}
                   </div>
-                  <p className={`text-xs ${t.textMuted(dark)}`}>Branded, itemized & ready to review in seconds ✓</p>
                 </motion.div>
               )}
 
               {activeStep === 2 && (
                 <motion.div key="panel-2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
-                  <div className={`flex gap-3 items-start p-3 rounded-xl border ${t.border(dark)} ${dark ? "bg-slate-800/40" : "bg-slate-50"}`}>
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0 ${dark ? "bg-emerald-900/60 text-emerald-400" : "bg-emerald-50 text-emerald-600"}`}>
-                      ●
+                  <div className={`rounded-xl border p-4 ${t.border(dark)} ${dark ? "bg-slate-800/50" : "bg-slate-50"}`}>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className={`text-sm font-semibold ${t.text(dark)}`}>Northside Retail</span>
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${dark ? "bg-red-500/15 text-red-300" : "bg-red-50 text-red-700"}`}>High risk</span>
                     </div>
-                    <div>
-                      <div className={`text-xs font-semibold ${t.text(dark)}`}>Automated Reminder Sequence</div>
-                      <div className={`text-xs ${t.textMuted(dark)} mt-0.5`}>Invoice #2041 · Acme Corp · $3,200</div>
-                    </div>
+                    <div className={`mt-2 text-2xl font-bold ${t.text(dark)}`}>91% chance of late payment</div>
+                    <ul className={`mt-3 list-disc space-y-1 pl-4 text-sm ${t.textSub(dark)}`}>
+                      <li>1 invoice currently overdue</li>
+                      <li>Pays 16 days after the due date on average</li>
+                      <li>Needs 2.0 reminders per invoice</li>
+                    </ul>
                   </div>
-                  <div className="flex flex-col gap-2">
-                    {[
-                      { done: true,  label: "✓ Invoice sent — Day 0"       },
-                      { done: true,  label: "✓ Viewed by client — Day 2"   },
-                      { done: true,  label: "✓ Friendly reminder — Day 12" },
-                      { done: false, label: "○ Final notice — Day 14"     },
-                      { done: false, label: "○ Escalation — Day 21"       },
-                    ].map((row, i) => (
-                      <div key={i} className="flex items-center gap-2.5">
-                        <div className={`w-2 h-2 rounded-full shrink-0 ${row.done ? "bg-emerald-500" : t.border(dark)}`} />
-                        <span className={`text-xs ${row.done ? t.text(dark) : t.textMuted(dark)} ${row.done ? "font-medium" : ""}`}>
-                          {row.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                  <p className={`text-sm ${t.textMuted(dark)}`}>The next invoice gets an extra reminder a week before it's due.</p>
                 </motion.div>
               )}
 
               {activeStep === 3 && (
                 <motion.div key="panel-3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
+                  <div className={`flex items-center gap-3 rounded-xl border p-4 ${t.border(dark)} ${dark ? "bg-slate-800/50" : "bg-slate-50"}`}>
+                    <Check className="h-5 w-5 shrink-0 text-emerald-500" />
+                    <div>
+                      <div className={`text-sm font-semibold ${t.text(dark)}`}>Invoice 2041 is paid</div>
+                      <div className={`text-xs mt-0.5 ${t.textMuted(dark)}`}>Remaining reminders cancelled</div>
+                    </div>
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     {[
-                      { label: "Total Revenue", value: "$24.8K",   trend: "↑ 22% this month",  color: "text-emerald-500" },
-                      { label: "Outstanding",   value: "$6,400",   trend: "2 invoices pending", color: "text-amber-500"  },
-                      { label: "Avg. Pay Time", value: "4.2d",     trend: "↓ from 11 days",    color: "text-emerald-500" },
-                      { label: "Top Client",    value: "Acme Corp",trend: "$12,400 lifetime",   color: t.textMuted(dark) },
+                      { label: "Collected this month",  value: "$3,200" },
+                      { label: "Still owed",            value: "$6,450" },
                     ].map((card) => (
                       <div key={card.label} className={`rounded-xl p-3 border ${t.border(dark)} ${dark ? "bg-slate-800/50" : "bg-slate-50"}`}>
                         <div className={`text-xs ${t.textMuted(dark)} mb-1`}>{card.label}</div>
                         <div className={`text-lg font-bold ${t.text(dark)}`}>{card.value}</div>
-                        <div className={`text-xs mt-0.5 ${card.color}`}>{card.trend}</div>
                       </div>
-                    ))}
-                  </div>
-                  <div className="flex items-end gap-1 h-12">
-                    {[24, 38, 30, 50, 42].map((h, i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ height: 0 }}
-                        animate={{ height: h }}
-                        transition={{ delay: i * 0.08, type: "spring" }}
-                        style={{ height: h }}
-                        className="flex-1 rounded-t bg-gradient-to-t from-emerald-500 to-teal-400 opacity-70"
-                      />
                     ))}
                   </div>
                 </motion.div>
@@ -898,64 +870,44 @@ export default function HomeLandingPage(): React.ReactElement {
       </section>
 
 
-      {/* ══ ROADMAP ══ */}
-      <section id="roadmap" className={`border-t ${t.border(dark)}`}>
+      {/* ══ ALSO INCLUDED ══ */}
+      <section id="included" className={`border-t ${t.border(dark)}`}>
         <div className="mx-auto w-full max-w-[1600px] px-6 py-20 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-10"
-          >
-            <SectionBadge label="What's Next" dark={dark} />
-            <h2 className={`text-4xl font-bold tracking-tight leading-[1.07] mt-1 ${t.text(dark)}`}>
-              TraqBill Gets Smarter
-              <br />
-              <span className="bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent">
-                As You Use It.
-              </span>
+          <div className="mb-12">
+            <p className={`text-xs font-medium uppercase tracking-[0.18em] ${t.textMuted(dark)}`}>What You Get</p>
+            <h2 className={`mt-4 text-4xl font-semibold leading-tight tracking-tight md:text-5xl ${t.text(dark)}`}>
+              One place to bill and get paid.
             </h2>
-            <p className={`mt-3 max-w-md text-sm leading-relaxed ${t.textMuted(dark)}`}>
-              TraqBill ships lean and grows with real usage. Here's what's coming as your payment history builds up.
+            <p className={`mt-4 max-w-2xl text-base leading-relaxed ${t.textSub(dark)}`}>
+              Follow-ups only work if the invoice is right to begin with. TraqBill covers that part too,
+              from the first draft to the final payment.
             </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-            {[
-              {
-                tag: "Billing",
-                title: "More Invoice Flexibility",
-                desc: "Recurring invoices for retainers, partial/deposit payments, multi-currency support, and a full audit trail per client.",
-              },
-              {
-                tag: "Collections",
-                title: "AI-Personalized Follow-Ups",
-                desc: "Reminder tone and timing shaped by each client's real payment behavior — plus risk scores and alerts before you send to a slow payer.",
-              },
-              {
-                tag: "Cash Flow",
-                title: "Forecasting & Insights",
-                desc: "Forward-looking collection forecasts, shortage warnings, revenue trend charts, and plain-language dashboard summaries.",
-              },
-            ].map((card, i) => (
-              <motion.div
-                key={card.title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className={`relative overflow-hidden rounded-2xl border p-6 ${t.border(dark)} ${dark ? "bg-slate-900/40" : "bg-slate-50"}`}
-              >
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium mb-4 ${
-                  dark ? "bg-amber-900/30 text-amber-400" : "bg-amber-50 text-amber-700"
-                }`}>
-                  Coming Soon · {card.tag}
-                </span>
-                <h3 className={`text-lg font-semibold mb-2 ${t.text(dark)}`}>{card.title}</h3>
-                <p className={`text-sm leading-relaxed ${t.textMuted(dark)}`}>{card.desc}</p>
-              </motion.div>
-            ))}
           </div>
+
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {included.map(({ icon: Icon, title, desc, cta, to }) => (
+              <li
+                key={title}
+                className={`flex flex-col rounded-3xl border p-6 transition-shadow ${
+                  dark
+                    ? "border-white/10 bg-[#1A1D27]"
+                    : "border-emerald-100 bg-white shadow-[0_8px_30px_rgba(6,95,70,0.06)] hover:shadow-[0_8px_30px_rgba(6,95,70,0.12)]"
+                }`}
+              >
+                <div className={`grid h-11 w-11 place-items-center rounded-2xl ${dark ? "bg-emerald-500/15 text-emerald-400" : "bg-emerald-100 text-emerald-700"}`}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className={`mt-6 text-xl font-semibold leading-snug ${t.text(dark)}`}>{title}</h3>
+                <p className={`mt-2 mb-8 text-[15px] leading-relaxed ${t.textSub(dark)}`}>{desc}</p>
+                <Link
+                  to={to}
+                  className={`mt-auto inline-flex items-center gap-2 self-start rounded text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${t.text(dark)} ${dark ? "hover:text-emerald-400" : "hover:text-emerald-700"}`}
+                >
+                  {cta} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -973,15 +925,14 @@ export default function HomeLandingPage(): React.ReactElement {
               <div>
                 <SectionBadge label="Why TraqBill" dark={dark} />
                 <h2 className={`text-4xl font-bold tracking-tight leading-[1.07] mt-1 ${t.text(dark)}`}>
-                  Not Just Invoices.
+                  You Did the Work.
                   <br />
                   <span className="bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent">
-                    A Revenue System.
+                    Don't Chase the Money.
                   </span>
                 </h2>
                 <p className={`mt-3 max-w-sm text-sm leading-relaxed ${t.textMuted(dark)}`}>
-                  Built for freelancers, agencies and indie businesses who want to focus on work —
-                  with a system that assures cash flow.
+                  Most invoicing tools help you send the bill. TraqBill is built for what comes after.
                 </p>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1008,8 +959,8 @@ export default function HomeLandingPage(): React.ReactElement {
               className={`rounded-2xl ring-1 overflow-hidden shadow-lg ${t.card(dark)}`}
             >
               <div className={`grid grid-cols-3 gap-2 border-b px-6 py-3 text-xs font-bold uppercase tracking-wider ${t.compareHeader(dark)} ${t.compareHeaderTxt(dark)}`}>
-                <span>Workflow</span>
-                <span>Traditional Tools</span>
+                <span></span>
+                <span>On your own</span>
                 <span className="text-emerald-500">TraqBill</span>
               </div>
               <div className="px-6 py-2">
@@ -1026,10 +977,10 @@ export default function HomeLandingPage(): React.ReactElement {
               </div>
               <div className={`border-t p-6 flex items-center justify-between ${t.ctaStrip(dark)}`}>
                 <div>
-                  <div className={`text-sm font-semibold ${t.text(dark)}`}>Ready to switch?</div>
+                  <div className={`text-sm font-semibold ${t.text(dark)}`}>Send your first invoice</div>
                   <div className={`text-xs mt-0.5 ${t.textMuted(dark)}`}>No credit card required.</div>
                 </div>
-                <Link to="/billing/invoices">
+                <Link to="/auth/signup">
                   <SoftButton variant="accent">
                     Start Free <ArrowUpRight className="ml-1 inline h-4 w-4" />
                   </SoftButton>
@@ -1047,17 +998,21 @@ export default function HomeLandingPage(): React.ReactElement {
             <span className="text-emerald-500">✦</span> TraqBill
           </div>
           <span className={`text-xs ${t.footerText(dark)}`}>
-            © {new Date().getFullYear()} TraqBill, Inc. All rights reserved.
+            © {new Date().getFullYear()} TraqBill
           </span>
           <div className="flex gap-5">
-            {["Privacy", "Terms", "Contact"].map((l) => (
-              <a key={l} href="#" className={`text-xs transition-colors ${t.footerText(dark)} hover:text-emerald-500`}>
-                {l}
-              </a>
+            {[
+              { label: "Privacy", to: "/privacy" },
+              { label: "Terms",   to: "/terms"   },
+              { label: "Contact", to: CONTACT_URL },
+            ].map((l) => (
+              <Link key={l.label} to={l.to} className={`text-xs transition-colors ${t.textMuted(dark)} hover:text-emerald-500`}>
+                {l.label}
+              </Link>
             ))}
           </div>
         </div>
       </footer>
     </motion.div>
   );
-}
+}

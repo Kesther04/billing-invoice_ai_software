@@ -47,10 +47,11 @@ client/
 │   tailwind.config.js, tsconfig.app.json, tsconfig.json, tsconfig.node.json, vercel.json,
 │   vite.config.ts
 ├── public/
-│   └── logo.svg
+│   └── logo.svg, og.png
 └── src/
     ├── app/
-    │   └── App.tsx, ErrorPage.tsx, Home.tsx, layout.tsx, main.tsx, router.tsx
+    │   └── App.tsx, contact.ts, ErrorPage.tsx, Home.tsx, layout.tsx, LegalPages.tsx,
+    │       main.tsx, router.tsx
     ├── assets/
     │   ├── images/
     │   │   └── hero.png, hero4.png
@@ -62,7 +63,7 @@ client/
     │   │   ├── context/
     │   │   │   └── AuthContext.tsx
     │   │   ├── hooks/
-    │   │   │   └── useLogin.ts, useLogout.ts, useProfile.ts, useRegister.ts, useReset.ts
+    │   │   │   └── useLogin.ts, useLogout.ts, useProfile.ts, useRegister.ts, useReset.ts, useReturnTo.ts
     │   │   └── pages/
     │   │       └── ForgotPassword.tsx, Login.tsx, ResetPassword.tsx, SignUp.tsx
     │   ├── billing/   # smart invoicing
