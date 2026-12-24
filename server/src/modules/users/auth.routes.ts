@@ -13,8 +13,21 @@ import {
   refreshHandler,
 } from "./auth.controller";
 import { requireAuth } from "./jwt.strategy";
+import { validateBody } from "../../shared/middlewares/validate.middleware";
+import {
+  registerIndividualSchema,
+  registerCreateOrgSchema,
+  registerJoinOrgSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from "../../shared/validators/user.validator";
 
 const router = Router();
+
+// The auth forms show the response's `message` as is.
+const validate = (schema: Parameters<typeof validateBody>[0]) =>
+  validateBody(schema, { firstErrorAsMessage: true });
 
 // ─── Registration ─────────────────────────────────────────────────────────────
 
@@ -24,7 +37,7 @@ const router = Router();
  * @access  Public
  * @body    { name, email, password }
  */
-router.post("/register/individual", registerIndividualHandler);
+router.post("/register/individual", validate(registerIndividualSchema), registerIndividualHandler);
 
 /**
  * @route   POST /auth/register/create-org
@@ -32,7 +45,7 @@ router.post("/register/individual", registerIndividualHandler);
  * @access  Public
  * @body    { name, email, password, orgName }
  */
-router.post("/register/create-org", registerCreateOrgHandler);
+router.post("/register/create-org", validate(registerCreateOrgSchema), registerCreateOrgHandler);
 
 /**
  * @route   POST /auth/register/join-org
@@ -40,7 +53,7 @@ router.post("/register/create-org", registerCreateOrgHandler);
  * @access  Public
  * @body    { name, email, password, inviteCode }
  */
-router.post("/register/join-org", registerJoinOrgHandler);
+router.post("/register/join-org", validate(registerJoinOrgSchema), registerJoinOrgHandler);
 
 // ─── Login ────────────────────────────────────────────────────────────────────
 
@@ -50,7 +63,7 @@ router.post("/register/join-org", registerJoinOrgHandler);
  * @access  Public
  * @body    { email, password }
  */
-router.post("/login", loginHandler);
+router.post("/login", validate(loginSchema), loginHandler);
 
 // ─── Password Reset ───────────────────────────────────────────────────────────
 
@@ -60,7 +73,7 @@ router.post("/login", loginHandler);
  * @access  Public
  * @body    { email }
  */
-router.post("/forgot-password", forgotPasswordHandler);
+router.post("/forgot-password", validate(forgotPasswordSchema), forgotPasswordHandler);
 
 /**
  * @route   POST /auth/reset-password
@@ -68,7 +81,7 @@ router.post("/forgot-password", forgotPasswordHandler);
  * @access  Public
  * @body    { token, newPassword }
  */
-router.post("/reset-password", resetPasswordHandler);
+router.post("/reset-password", validate(resetPasswordSchema), resetPasswordHandler);
 
 // ─── Protected ────────────────────────────────────────────────────────────────
 

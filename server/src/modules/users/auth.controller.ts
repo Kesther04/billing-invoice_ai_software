@@ -1,5 +1,6 @@
 // src/users/auth.controller.ts
-// HTTP layer only. Validates body shape, delegates to service, formats response.
+// HTTP layer only. Bodies are validated in auth.routes (user.validator);
+// this delegates to the service and formats the response.
 
 import { Request, Response } from "express";
 import {
@@ -42,11 +43,6 @@ function handleError(err: unknown, res: Response): void {
 export async function registerIndividualHandler(req: Request, res: Response): Promise<void> {
   const { name, email, password } = req.body;
 
-  if (!name || !email || !password) {
-    res.status(400).json({ success: false, message: "name, email and password are required" });
-    return;
-  }
-
   try {
     const result = await registerIndividual({ name, email, password });
     const response = setRefreshTokenCookie(res, result);
@@ -60,14 +56,6 @@ export async function registerIndividualHandler(req: Request, res: Response): Pr
 
 export async function registerCreateOrgHandler(req: Request, res: Response): Promise<void> {
   const { name, email, password, orgName } = req.body;
-
-  if (!name || !email || !password || !orgName) {
-    res.status(400).json({
-      success: false,
-      message: "name, email, password and orgName are required",
-    });
-    return;
-  }
 
   try {
     const result = await registerCreateOrg({ name, email, password, orgName });
@@ -83,14 +71,6 @@ export async function registerCreateOrgHandler(req: Request, res: Response): Pro
 export async function registerJoinOrgHandler(req: Request, res: Response): Promise<void> {
   const { name, email, password, inviteCode } = req.body;
 
-  if (!name || !email || !password || !inviteCode) {
-    res.status(400).json({
-      success: false,
-      message: "name, email, password and inviteCode are required",
-    });
-    return;
-  }
-
   try {
     const result = await registerJoinOrg({ name, email, password, inviteCode });
     const response = setRefreshTokenCookie(res, result);
@@ -105,11 +85,6 @@ export async function registerJoinOrgHandler(req: Request, res: Response): Promi
 export async function loginHandler(req: Request, res: Response): Promise<void> {
   const { email, password } = req.body;
 
-  if (!email || !password) {
-    res.status(400).json({ success: false, message: "email and password are required" });
-    return;
-  }
-
   try {
     const result = await login({ email, password });
     const response = setRefreshTokenCookie(res, result);
@@ -123,11 +98,6 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
 
 export async function forgotPasswordHandler(req: Request, res: Response): Promise<void> {
   const { email } = req.body;
-
-  if (!email) {
-    res.status(400).json({ success: false, message: "email is required" });
-    return;
-  }
 
   try {
     await forgotPassword({ email });
@@ -148,16 +118,6 @@ export async function forgotPasswordHandler(req: Request, res: Response): Promis
 
 export async function resetPasswordHandler(req: Request, res: Response): Promise<void> {
   const { token, newPassword } = req.body;
-
-  if (!token || !newPassword) {
-    res.status(400).json({ success: false, message: "token and newPassword are required" });
-    return;
-  }
-
-  if (typeof newPassword === "string" && newPassword.length < 8) {
-    res.status(400).json({ success: false, message: "Password must be at least 8 characters" });
-    return;
-  }
 
   try {
     await resetPassword({ token, newPassword });

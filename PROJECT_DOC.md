@@ -1,337 +1,213 @@
 Product Name: TraqBill
 
 
+LOGICAL STRUCTURE (the simple picture)
+
+TraqBill does three things in a loop: **create** an invoice, **collect** the money, **understand** the cash flow.
+
+```
+        User  (belongs to an Organization, bills Clients)
+          │
+          ▼
+   1. CREATE  ─────────►  2. COLLECT  ─────────►  3. UNDERSTAND
+   billing                revenue-automation      revenue-intelligence
+
+   typed form,            payment links           dashboard + AI summary
+   AI prompt, or          payment webhook         client risk scores
+   recurring schedule     AI reminders            cash flow forecast
+          ▲                                              │
+          └──────── who to bill, who to chase ───────────┘
+```
+
+How the code is layered:
+
+```
+   React client  ──►  Express API  ──►  PostgreSQL   (the saved data)
+                          │
+                          ├──►  Redis     (background jobs + cache)
+                          └──►  Outside   (AI model, Flutterwave, email)
+
+   Inside the API:  routes → controller → service → repository → database
+```
+
+What happens when an invoice changes:
+
+```
+   Invoice sent      →  schedule reminders,  refresh forecast
+   Invoice overdue   →  rescore client risk, refresh forecast
+   Part payment      →  rescore client risk, refresh forecast
+   Fully paid        →  cancel reminders, rescore client risk, refresh forecast
+```
+
 
 FRONTEND STRUCTURE
-```client/
+```
+client/
+├── eslint.config.js, index.html, package-lock.json, package.json, postcss.config.js,
+│   tailwind.config.js, tsconfig.app.json, tsconfig.json, tsconfig.node.json, vercel.json,
+│   vite.config.ts
 ├── public/
 │   └── logo.svg
-│
 └── src/
-    │
     ├── app/
-    │   ├── App.tsx
-    │   ├── Home.tsx
-    │   ├── layout.tsx
-    │   ├── main.tsx
-    │   └── router.tsx
-    │
-    ├── images/
-    │   ├── hero.png
-    │   └── hero4.png
-    │
+    │   └── App.tsx, Home.tsx, layout.tsx, main.tsx, router.tsx
+    ├── assets/
+    │   ├── images/
+    │   │   └── hero.png, hero4.png
+    │   └── styles/
+    │       └── index.css
     ├── modules/
-    │
     │   ├── auth/
+    │   │   ├── api.ts, index.ts, types.ts
     │   │   ├── context/
     │   │   │   └── AuthContext.tsx
-    │   │   │
     │   │   ├── hooks/
-    │   │   │   ├── useLogin.ts
-    │   │   │   ├── useLogout.ts
-    │   │   │   ├── useProfile.ts
-    │   │   │   ├── useRegister.ts
-    │   │   │   └── useReset.ts
-    │   │   │
-    │   │   ├── pages/
-    │   │   │   ├── ForgotPassword.tsx
-    │   │   │   ├── Login.tsx
-    │   │   │   ├── ResetPassword.tsx
-    │   │   │   └── SignUp.tsx
-    │   │   │
-    │   │   ├── api.ts
-    │   │   ├── types.ts
-    │   │   └── index.ts
-    │   │
-    │   ├── billing/                         # Smart Invoicing
+    │   │   │   └── useLogin.ts, useLogout.ts, useProfile.ts, useRegister.ts, useReset.ts
+    │   │   └── pages/
+    │   │       └── ForgotPassword.tsx, Login.tsx, ResetPassword.tsx, SignUp.tsx
+    │   ├── billing/   # smart invoicing
+    │   │   ├── api.ts, index.ts, types.ts
     │   │   ├── components/
-    │   │   │   ├── InvoiceEditor.tsx
-    │   │   │   ├── InvoiceLineItems.tsx
-    │   │   │   ├── InvoicePreview.tsx
-    │   │   │   ├── InvoicePromptInput.tsx
-    │   │   │   ├── InvoiceStatusBadge.tsx
-    │   │   │   └── PromptHistoryList.tsx
-    │   │   │
-    │   │   ├── pages/
-    │   │   │   ├── AiInvoicePage.tsx
-    │   │   │   ├── InvoiceDetailsPage.tsx
-    │   │   │   └── InvoiceListPage.tsx
-    │   │   │
+    │   │   │   └── HighRiskInvoiceAlert.tsx, InvoiceEditor.tsx, InvoiceLineItems.tsx,
+    │   │   │       InvoicePreview.tsx, InvoicePromptInput.tsx, InvoiceStatusBadge.tsx,
+    │   │   │       InvoiceViewReceipt.tsx, PromptHistoryList.tsx, RecurringInvoiceForm.tsx
     │   │   ├── hooks/
-    │   │   │   ├── useAI.ts
-    │   │   │   └── useInvoice.ts
-    │   │   │
-    │   │   ├── api.ts
-    │   │   ├── types.ts
-    │   │   └── index.ts
-    │   │
-    │   ├── revenue-automation/              # Collection Engine
+    │   │   │   └── useAI.ts, useBrandSettings.ts, useInvoice.ts, useInvoiceTracking.ts,
+    │   │   │       useRecurringInvoices.ts
+    │   │   └── pages/
+    │   │       └── AiInvoicePage.tsx, InvoiceDetailsPage.tsx, InvoiceListPage.tsx,
+    │   │           PublicInvoicePage.tsx, RecurringInvoicesPage.tsx
+    │   ├── clients/
+    │   │   ├── api.ts, index.ts, types.ts
     │   │   ├── components/
-    │   │   │   ├── PaymentLinkGenerator.tsx
-    │   │   │   ├── PaymentStatusTracker.tsx
-    │   │   │   ├── ReminderLog.tsx
-    │   │   │   ├── ReminderScheduler.tsx
-    │   │   │   └── ReminderTemplateEditor.tsx
-    │   │   │
+    │   │   │   └── ClientDetailsCard.tsx, ClientForm.tsx, ClientList.tsx, ClientPicker.tsx,
+    │   │   │       ClientRiskBadge.tsx, ClientRiskCard.tsx
+    │   │   ├── hooks/
+    │   │   │   └── useClient.ts, useClientRisk.ts
     │   │   ├── pages/
-    │   │   │   └── AutomationSettingsPage.tsx
-    │   │   │
+    │   │   │   └── ClientRiskPage.tsx, ClientsPage.tsx
+    │   │   └── utils/
+    │   │       └── party.ts, riskTone.ts
+    │   ├── revenue-automation/   # payment links + reminders
+    │   │   ├── api.ts, index.ts, types.ts
+    │   │   ├── components/
+    │   │   │   └── PaymentLinkGenerator.tsx, PaymentStatusTracker.tsx, ReminderLog.tsx,
+    │   │   │       ReminderScheduler.tsx, ReminderTemplateEditor.tsx
     │   │   ├── hooks/
     │   │   │   └── useRevenueAutomation.ts
-    │   │   │
-    │   │   ├── api.ts
-    │   │   ├── types.ts
-    │   │   └── index.ts
-    │   │
-    │   ├── revenue-intelligence/            # Cash Flow Intelligence
-    │   │   ├── components/
-    │   │   │   ├── AIInsightsSummary.tsx
-    │   │   │   ├── PendingPaymentsCard.tsx
-    │   │   │   ├── RevenueOverviewCard.tsx
-    │   │   │   ├── RevenueTrendChart.tsx
-    │   │   │   └── TopClientsCard.tsx
-    │   │   │
-    │   │   ├── pages/
-    │   │   │   └── DashboardPage.tsx
-    │   │   │
-    │   │   ├── hooks/
-    │   │   │   └── useRevenueAnalytics.ts
-    │   │   │
-    │   │   ├── api.ts
-    │   │   ├── types.ts
-    │   │   └── index.ts
-    │   │
-    │   └── clients/
+    │   │   └── pages/
+    │   │       └── AutomationSettingsPage.tsx
+    │   └── revenue-intelligence/   # dashboard + cash flow
+    │       ├── api.ts, index.ts, types.ts
     │       ├── components/
-    │       │   ├── ClientDetailsCard.tsx
-    │       │   ├── ClientForm.tsx
-    │       │   └── ClientList.tsx
-    │       │
-    │       ├── pages/
-    │       │   └── ClientsPage.tsx
-    │       │
+    │       │   └── AIInsightsSummary.tsx, CashFlowForecastCard.tsx, CashFlowSettingsDialog.tsx,
+    │       │       CashShortageAlert.tsx, CollectionMetricsCard.tsx, CollectionRateChart.tsx,
+    │       │       PendingPaymentsCard.tsx, RevenueOverviewCard.tsx, RevenueTrendChart.tsx,
+    │       │       TopClientsCard.tsx, WelcomeEmptyState.tsx
     │       ├── hooks/
-    │       │   └── useClient.ts
-    │       │
-    │       ├── api.ts
-    │       ├── types.ts
-    │       └── index.ts
-    │
-    ├── shared/
-    │   ├── api/
-    │   │   └── client.ts                    # used by every module's api.ts
-    │   │
-    │   ├── components/
-    │   │   ├── Badge.tsx
-    │   │   ├── Button.tsx
-    │   │   ├── Input.tsx
-    │   │   ├── Loader.tsx
-    │   │   ├── Logo.tsx
-    │   │   ├── Modal.tsx
-    │   │   ├── Navbar.tsx
-    │   │   ├── Table.tsx
-    │   │   └── TypeWriter.tsx
-    │   │
-    │   ├── hooks/
-    │   │   └── useDebounce.ts               # used (ClientsPage)
-    │   │
-    │   ├── themes/
-    │   │   ├── ThemeContext.tsx
-    │   │   └── ThemeToggle.tsx
-    │   │
-    │   ├── constants/
-    │   │   ├── http.ts                      # used (shared/api/client.ts)
-    │   │   ├── tokenStore.ts                # used (AuthContext, shared/api/client.ts)
-    │   │   ├── invoiceStatus.ts             # EMPTY — unused
-    │   │   └── reminderIntervals.ts         # EMPTY — unused
-    │   │
-    │   └── utils/
-    │       ├── formatDate.ts                # ONLY ONE IN USE (ClientDetailsCard)
-    │       ├── themeClasses.ts              # used (Navbar, Logo, Home, layout, auth pages, Dashboard, AutomationSettings)
-    │       ├── calculateTotals.ts           # EMPTY — unused
-    │       ├── formatCurrency.ts            # EMPTY — unused
-    │       └── generateInvoiceNumber.ts     # EMPTY — unused
-    │
-    │
-    ├── styles/
-    │   └── index.css
-    │
-    └── types/
-        (empty — no global.d.ts present)
+    │       │   └── useRevenueAnalytics.ts
+    │       └── pages/
+    │           └── DashboardPage.tsx
+    └── shared/
+        ├── api/
+        │   └── client.ts
+        ├── components/
+        │   └── Button.tsx, ErrorBanner.tsx, Input.tsx, Loader.tsx, Logo.tsx, Modal.tsx,
+        │       Navbar.tsx, Table.tsx, TypeWriter.tsx
+        ├── constants/
+        │   └── http.ts, tokenStore.ts
+        ├── currency/
+        │   └── currencyContext.tsx, currencySelect.tsx
+        ├── hooks/
+        │   └── useDebounce.ts
+        ├── themes/
+        │   └── ThemeContext.tsx, ThemeToggle.tsx
+        └── utils/
+            └── formatCurrency.ts, formatDate.ts, generatePdf.ts, themeClasses.ts
 ```
 
 
 BACKEND STRUCTURE
-```server/
+```
+server/
+├── nodemon.json, package-lock.json, package.json, prisma.config.ts, tsconfig.json, vitest.config.ts
+├── prisma/
+│   ├── schema.prisma
+│   └── migrations/   # one folder per database migration
 └── src/
-    │
-    ├── server.ts                            # bootstrap only (listen)
-    ├── app.ts                               # express setup
-    │
-    ├── modules/
-    │
-    │   ├── billing/                         # Core Feature 1: Smart Invoicing
-    │   │   ├── ai/
-    │   │   │   ├── ai.controller.ts
-    │   │   │   ├── ai.service.ts
-    │   │   │   ├── ai.routes.ts
-    │   │   │   ├── ai.prompt.ts
-    │   │   │   ├── ai.parser.ts
-    │   │   │   ├── ai.repository.ts
-    │   │   │   └── ai.types.ts
-    │   │   │
-    │   │   ├── invoices/
-    │   │   │   ├── invoice.controller.ts
-    │   │   │   ├── invoice.service.ts
-    │   │   │   ├── invoice.routes.ts
-    │   │   │   ├── invoice.repository.ts
-    │   │   │   ├── invoice.tracker.ts       # view receipt / open tracking
-    │   │   │   ├── invoice.status.ts
-    │   │   │   └── invoice.types.ts
-    │   │   │
-    │   │   └── index.ts
-    │   │
-    │   ├── revenue-automation/              # Core Feature 2: AI Collection Engine
-    │   │   ├── payments/
-    │   │   │   ├── payment.controller.ts
-    │   │   │   ├── payment.service.ts
-    │   │   │   ├── payment.webhook.ts       # Paystack webhook handler
-    │   │   │   ├── payment.routes.ts
-    │   │   │   ├── payment.repository.ts
-    │   │   │   └── payment.types.ts
-    │   │   │
-    │   │   ├── reminders/
-    │   │   │   ├── reminder.controller.ts
-    │   │   │   ├── reminder.service.ts
-    │   │   │   ├── reminder.ai.ts           # AI tone + message generation
-    │   │   │   ├── reminder.scheduler.ts
-    │   │   │   ├── reminder.escalation.ts   # gentle → firm → formal logic
-    │   │   │   ├── reminder.routes.ts
-    │   │   │   ├── reminder.repository.ts
-    │   │   │   └── reminder.types.ts
-    │   │   │
-    │   │   ├── risk/                        # Client risk scoring (was missing)
-    │   │   │   ├── risk.controller.ts
-    │   │   │   ├── risk.service.ts          # scoring logic per client
-    │   │   │   ├── risk.routes.ts
-    │   │   │   ├── risk.repository.ts
-    │   │   │   └── risk.types.ts
-    │   │   │
-    │   │   └── index.ts
-    │   │
-    │   ├── revenue-intelligence/            # Core Feature 3: Cash Flow Intelligence
-    │   │   ├── analytics/
-    │   │   │   ├── analytics.controller.ts
-    │   │   │   ├── analytics.service.ts
-    │   │   │   ├── analytics.ai.ts          # AI-narrated dashboard summaries
-    │   │   │   ├── analytics.routes.ts
-    │   │   │   ├── analytics.repository.ts
-    │   │   │   └── analytics.types.ts
-    │   │   │
-    │   │   ├── forecasting/                 # Cash flow forecasting (was missing)
-    │   │   │   ├── forecast.controller.ts
-    │   │   │   ├── forecast.service.ts      # expected collections + shortage alerts
-    │   │   │   ├── forecast.routes.ts
-    │   │   │   ├── forecast.repository.ts
-    │   │   │   └── forecast.types.ts
-    │   │   │
-    │   │   └── index.ts
-    │   │
-    │   ├── clients/                         # Supporting Domain
-    │   │   ├── client.controller.ts
-    │   │   ├── client.service.ts
-    │   │   ├── client.routes.ts
-    │   │   ├── client.repository.ts
-    │   │   └── client.types.ts
-    │   │
-    │   ├── users/                           # Auth + Accounts
-    │   │   ├── auth.controller.ts
-    │   │   ├── auth.service.ts
-    │   │   ├── auth.routes.ts
-    │   │   ├── user.repository.ts
-    │   │   ├── user.types.ts
-    │   │   └── jwt.strategy.ts
-    │   │
-    │   └── organizations/                   # Multi-tenant SaaS
-    │       ├── org.controller.ts
-    │       ├── org.service.ts
-    │       ├── org.routes.ts
-    │       ├── org.repository.ts
-    │       └── org.types.ts
-    │
-    ├── shared/
-    │   ├── middlewares/
-    │   │   ├── auth.middleware.ts
-    │   │   ├── error.middleware.ts
-    │   │   ├── validate.middleware.ts
-    │   │   ├── rate-limit.middleware.ts
-    │   │   └── tenant.middleware.ts
-    │   │
-    │   ├── utils/
-    │   │   ├── logger.ts
-    │   │   ├── date.ts
-    │   │   ├── currency.ts
-    │   │   ├── calculateTotals.ts
-    │   │   ├── sanitize.ts
-    │   │   └── invoiceNumber.ts
-    │   │
-    │   ├── validators/
-    │   │   ├── invoice.validator.ts
-    │   │   ├── ai.validator.ts
-    │   │   ├── payment.validator.ts
-    │   │   ├── reminder.validator.ts
-    │   │   └── user.validator.ts
-    │   │
-    │   ├── database/
-    │   │   ├── index.ts
-    │   │   ├── migrations/
-    │   │   └── seed/
-    │   │
-    │   └── constants/
-    │       ├── invoiceStatus.ts
-    │       ├── paymentStatus.ts
-    │       └── reminderIntervals.ts
-    │
-    ├── infrastructure/
-    │   ├── queues/
-    │   │   ├── reminder.queue.ts            # reminder job queue
-    │   │   └── recurring-invoice.queue.ts   # recurring invoice queue
-    │   │
-    │   ├── jobs/
-    │   │   ├── reminder.job.ts              # processes reminder queue
-    │   │   ├── recurring-invoice.job.ts     # auto-generates recurring invoices
-    │   │   ├── risk-score.job.ts            # recalculates client risk scores
-    │   │   └── forecast.job.ts             # refreshes cash flow forecasts
-    │   │
-    │   └── events/
-    │       ├── invoice.events.ts            # invoice created/paid/overdue
-    │       ├── payment.events.ts            # payment confirmed via webhook
-    │       └── reminder.events.ts           # reminder sent/cancelled
-    │
-    ├── prisma/                              # moved out of src/generated
-    │   ├── schema.prisma
-    │   ├── migrations/
-    │   └── seed.ts
-    │
+    ├── app.ts, server.ts
     ├── config/
-    │   ├── env.ts
-    │   ├── database.ts
-    │   ├── ai.ts
-    │   ├── payment.ts
-    │   ├── scheduler.ts
-    │   └── storage.ts
-    │
-    └── types/
-        ├── global.d.ts
-        └── express.d.ts
-```
-
-```
-Possible Background Operations
-infrastructure/
-  ├── queues/        # BullMQ / Redis
-  ├── jobs/          # background processors
-  └── events/        # event-driven billing updates
+    │   └── auth.ts, env.ts, payment.ts, prisma.ts, queues.ts, redis.ts,
+    │       redisCache.ts, scheduler.ts
+    ├── generated/   # Prisma client, auto-generated, don't edit
+    ├── jobs/   # background jobs (BullMQ + Redis)
+    │   ├── index.ts
+    │   └── workers/
+    │       └── forecast.worker.ts, recurringInvoice.worker.ts, reminder.worker.ts,
+    │           riskScoring.worker.ts
+    ├── modules/
+    │   ├── billing/   # 1. create invoices
+    │   │   ├── index.ts
+    │   │   ├── ai/
+    │   │   │   └── ai.controller.ts, ai.parser.ts, ai.prompt.ts, ai.repository.ts, ai.routes.ts,
+    │   │   │       ai.service.ts, ai.types.ts
+    │   │   ├── invoices/
+    │   │   │   └── invoice.balance.test.ts, invoice.balance.ts, invoice.calculations.ts,
+    │   │   │       invoice.controller.ts, invoice.events.ts, invoice.mailer.ts, invoice.repository.ts,
+    │   │   │       invoice.routes.ts, invoice.service.ts, invoice.status.ts, invoice.tracker.ts,
+    │   │   │       invoice.types.ts
+    │   │   └── recurring/
+    │   │       └── recurring.controller.ts, recurring.cron.ts, recurring.dates.test.ts,
+    │   │           recurring.dates.ts, recurring.generator.ts, recurring.repository.ts,
+    │   │           recurring.routes.ts, recurring.service.ts, recurring.types.ts,
+    │   │           recurring.validator.ts
+    │   ├── clients/
+    │   │   └── client.controller.ts, client.linking.test.ts, client.repository.ts, client.routes.ts,
+    │   │       client.service.ts, client.types.ts, index.ts
+    │   ├── revenue-automation/   # 2. collect payments
+    │   │   ├── index.ts
+    │   │   ├── payments/
+    │   │   │   └── payment.controller.ts, payment.events.ts, payment.repository.ts, payment.routes.ts,
+    │   │   │       payment.service.ts, payment.types.ts
+    │   │   └── reminders/
+    │   │       └── reminder.ai.test.ts, reminder.ai.ts, reminder.controller.ts, reminder.events.ts,
+    │   │           reminder.listeners.ts, reminder.mailer.ts, reminder.repository.ts,
+    │   │           reminder.routes.ts, reminder.service.ts, reminder.types.ts
+    │   ├── revenue-intelligence/   # 3. understand cash flow
+    │   │   ├── index.ts
+    │   │   ├── analytics/
+    │   │   │   └── analytics.ai.test.ts, analytics.ai.ts, analytics.controller.ts,
+    │   │   │       analytics.metrics.ts, analytics.routes.ts, analytics.service.ts, analytics.types.ts
+    │   │   ├── forecast/
+    │   │   │   └── cashShortage.ts, cashflow.test.ts, forecast.controller.ts, forecast.engine.ts,
+    │   │   │       forecast.listeners.ts, forecast.routes.ts, forecast.service.ts, forecast.types.ts,
+    │   │   │       forecast.validator.ts
+    │   │   ├── ledger/
+    │   │   │   └── ledger.build.ts, ledger.dates.ts, ledger.repository.ts, ledger.seed.ts,
+    │   │   │       ledger.types.ts
+    │   │   └── risk/
+    │   │       └── risk.controller.ts, risk.listeners.ts, risk.repository.ts, risk.routes.ts,
+    │   │           risk.scoring.test.ts, risk.scoring.ts, risk.seed.ts, risk.service.ts, risk.types.ts
+    │   ├── system/
+    │   │   └── jobs.controller.ts, jobs.routes.ts
+    │   └── users/
+    │       └── auth.controller.ts, auth.routes.ts, auth.service.ts, hash.ts, index.ts, jwt.strategy.ts,
+    │           user.repository.ts, user.types.ts
+    ├── scripts/
+    │   └── seed-risk.ts
+    └── shared/
+        ├── constants/
+        │   └── paymentStatus.ts, reminderIntervals.ts
+        ├── database/
+        │   └── index.ts
+        ├── middlewares/
+        │   └── auth.middleware.ts, error.middleware.ts, rate-limit.middleware.ts,
+        │       validate.middleware.ts
+        ├── utils/
+        │   └── calculateTotals.ts, currency.ts, invoiceNumber.ts, logger.ts
+        └── validators/
+            └── ai.validator.ts, invoice.validator.ts, payment.validator.ts, reminder.validator.ts,
+                user.validator.ts
 ```
 
 
