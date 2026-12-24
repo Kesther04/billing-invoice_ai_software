@@ -1,14 +1,19 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { BarChart2, RefreshCw } from "lucide-react";
+import { AlertCircle, BarChart2, RefreshCw } from "lucide-react";
 import { useTheme } from "../../../shared/themes/ThemeContext";
 import { useCurrency } from "../../../shared/currency/currencyContext";
 import CurrencySelect from "../../../shared/currency/currencySelect";
 import { useRevenueAnalytics } from "../hooks/useRevenueAnalytics";
 import RevenueOverviewCard from "../components/RevenueOverviewCard";
-// import RevenueTrendChart from "../components/RevenueTrendChart";
+import RevenueTrendChart from "../components/RevenueTrendChart";
 import PendingPaymentsCard from "../components/PendingPaymentsCard";
-// import TopClientsCard from "../components/TopClientsCard";
-// import AIInsightsSummary from "../components/AIInsightsSummary";
+import TopClientsCard from "../components/TopClientsCard";
+import AIInsightsSummary from "../components/AIInsightsSummary";
+import CashShortageAlert from "../components/CashShortageAlert";
+import ForecastCard from "../components/ForecastCard";
+import CollectionMetricsCard from "../components/CollectionMetricsCard";
+import CashFlowSettingsDialog from "../components/CashFlowSettingsDialog";
 import { t } from "../../../shared/utils/themeClasses";
 import { useAuth } from "../../auth/context/AuthContext";
 
@@ -22,7 +27,8 @@ export default function DashboardPage() {
   const { dark } = useTheme();
   const { user } = useAuth();
   const { currency, setCurrency } = useCurrency();
-  const { data, loading, refresh } = useRevenueAnalytics();
+  const { data, forecast, loading, error, forecastError, refresh, setForecast, reloadAnalytics } = useRevenueAnalytics();
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const firstName = user?.name?.split(" ")[0] ?? "there";
 
@@ -62,7 +68,16 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
-        {loading || !data ? (
+        {error && !loading ? (
+          <div className={`rounded-2xl border p-6 flex items-start gap-3 ${dark ? "border-red-500/30 bg-red-500/10" : "border-red-200 bg-red-50"}`} role="alert">
+            <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className={`text-sm font-semibold ${dark ? "text-red-300" : "text-red-800"}`}>Couldn't load your revenue data</p>
+              <p className={`text-xs mt-1 ${dark ? "text-red-400" : "text-red-700"}`}>{error}</p>
+              <button onClick={refresh} className="mt-3 text-xs font-semibold text-red-600 hover:underline">Try again</button>
+            </div>
+          </div>
+        ) : loading || !data ? (
           <div className="space-y-4 sm:space-y-5">
             <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {[...Array(4)].map((_, i) => <Skeleton key={i} dark={dark} className="h-24 sm:h-28" />)}
@@ -75,31 +90,66 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="space-y-4 sm:space-y-5">
+            {/* Cash shortage warning: the most urgent thing on the page */}
+            {forecast && (
+              <CashShortageAlert dark={dark} shortage={forecast.cashShortage} displayCurrency={currency} onConfigure={() => setSettingsOpen(true)} />
+            )}
+
             {/* Overview stats */}
             <RevenueOverviewCard dark={dark} overview={data.overview} displayCurrency={currency} />
 
+            {/* AI Insights */}
+            {data.insights.length > 0 && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+                <AIInsightsSummary dark={dark} insights={data.insights} />
+              </motion.div>
+            )}
+
+            {/* Forecast */}
+            {forecast ? (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+                <ForecastCard dark={dark} forecast={forecast.forecast} displayCurrency={currency} />
+              </motion.div>
+            ) : forecastError ? (
+              <p className={`text-xs ${dark ? "text-amber-400" : "text-amber-700"}`}>{forecastError}</p>
+            ) : null}
+
+            {/* Collections: rates, delay, monthly revenue, per client */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+              <CollectionMetricsCard dark={dark} cashFlow={data.cashFlow} displayCurrency={currency} />
+            </motion.div>
+
             {/* Trend chart */}
-            {/* <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
               <RevenueTrendChart dark={dark} data={data.trend} sourceCurrency={data.overview.currency} displayCurrency={currency} />
-            </motion.div> */}
+            </motion.div>
 
             {/* Mid row */}
-            <div className="grid grid-cols-1 md:grid-cols-1 gap-4 sm:gap-5">
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
                 <PendingPaymentsCard dark={dark} payments={data.pending} displayCurrency={currency} />
               </motion.div>
-              {/* <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-                <TopClientsCard dark={dark} clients={data.topClients} displayCurrency={currency} />
-              </motion.div> */}
+              {data.topClients.length > 0 && (
+                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
+                  <TopClientsCard dark={dark} clients={data.topClients} displayCurrency={currency} />
+                </motion.div>
+              )}
             </div>
-
-            {/* AI Insights */}
-            {/* <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <AIInsightsSummary dark={dark} insights={data.insights} />
-            </motion.div> */}
           </div>
         )}
       </div>
+
+      <CashFlowSettingsDialog
+        dark={dark}
+        open={settingsOpen}
+        defaultCurrency={data?.cashFlow.currency ?? currency}
+        onClose={() => setSettingsOpen(false)}
+        onSaved={(fc) => {
+          setForecast(fc);
+          // The reporting currency may have changed: reload the analytics too.
+          void reloadAnalytics();
+        }}
+      />
     </div>
   );
 }

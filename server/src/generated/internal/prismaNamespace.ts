@@ -395,6 +395,7 @@ export const ModelName = {
   Payment: 'Payment',
   PaymentWebhookEvent: 'PaymentWebhookEvent',
   RecurringInvoice: 'RecurringInvoice',
+  CashFlowSettings: 'CashFlowSettings',
   AutomationSettings: 'AutomationSettings',
   AutomationRule: 'AutomationRule',
   ReminderTemplate: 'ReminderTemplate',
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "passwordResetToken" | "client" | "invoice" | "lineItem" | "promptRun" | "userSession" | "payment" | "paymentWebhookEvent" | "recurringInvoice" | "automationSettings" | "automationRule" | "reminderTemplate" | "reminderLog"
+    modelProps: "organization" | "user" | "passwordResetToken" | "client" | "invoice" | "lineItem" | "promptRun" | "userSession" | "payment" | "paymentWebhookEvent" | "recurringInvoice" | "cashFlowSettings" | "automationSettings" | "automationRule" | "reminderTemplate" | "reminderLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1232,6 +1233,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CashFlowSettings: {
+      payload: Prisma.$CashFlowSettingsPayload<ExtArgs>
+      fields: Prisma.CashFlowSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CashFlowSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CashFlowSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.CashFlowSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CashFlowSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.CashFlowSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.CashFlowSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.CashFlowSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CashFlowSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.CashFlowSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>
+        }
+        update: {
+          args: Prisma.CashFlowSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.CashFlowSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CashFlowSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CashFlowSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.CashFlowSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashFlowSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.CashFlowSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCashFlowSettings>
+        }
+        groupBy: {
+          args: Prisma.CashFlowSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CashFlowSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CashFlowSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CashFlowSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
     AutomationSettings: {
       payload: Prisma.$AutomationSettingsPayload<ExtArgs>
       fields: Prisma.AutomationSettingsFieldRefs
@@ -1757,6 +1832,22 @@ export const RecurringInvoiceScalarFieldEnum = {
 export type RecurringInvoiceScalarFieldEnum = (typeof RecurringInvoiceScalarFieldEnum)[keyof typeof RecurringInvoiceScalarFieldEnum]
 
 
+export const CashFlowSettingsScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  currency: 'currency',
+  currentBalance: 'currentBalance',
+  balanceAsOf: 'balanceAsOf',
+  monthlyExpenses: 'monthlyExpenses',
+  expenseDayOfMonth: 'expenseDayOfMonth',
+  minimumBuffer: 'minimumBuffer',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CashFlowSettingsScalarFieldEnum = (typeof CashFlowSettingsScalarFieldEnum)[keyof typeof CashFlowSettingsScalarFieldEnum]
+
+
 export const AutomationSettingsScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -2202,6 +2293,7 @@ export type GlobalOmitConfig = {
   payment?: Prisma.PaymentOmit
   paymentWebhookEvent?: Prisma.PaymentWebhookEventOmit
   recurringInvoice?: Prisma.RecurringInvoiceOmit
+  cashFlowSettings?: Prisma.CashFlowSettingsOmit
   automationSettings?: Prisma.AutomationSettingsOmit
   automationRule?: Prisma.AutomationRuleOmit
   reminderTemplate?: Prisma.ReminderTemplateOmit

@@ -41,6 +41,8 @@ export interface AIInsight {
   body: string;
   metric?: string;
   createdAt: string;
+  /** true = wording from the AI model (numbers verified server-side). */
+  aiWritten?: boolean;
 }
 
 export interface RevenueAnalytics {
@@ -49,4 +51,121 @@ export interface RevenueAnalytics {
   pending: PendingPayment[];
   topClients: TopClient[];
   insights: AIInsight[];
+  cashFlow: CashFlowAnalytics;
 }
+
+/* ── Cash flow analytics (all money in `currency`) ─────────────────────── */
+export interface CollectionMetrics {
+  outstanding: number;
+  overdue: number;
+  openInvoiceCount: number;
+  overdueInvoiceCount: number;
+  totalBilled: number;
+  totalCollected: number;
+  collectionRate: number | null;      // 0-1, of money that has come due
+  onTimeRate: number | null;          // 0-1
+  avgPaymentDelayDays: number | null; // negative = early
+}
+
+export interface ClientCollectionMetrics extends CollectionMetrics {
+  clientId: string | null;
+  clientName: string;
+  invoiceCount: number;
+  overdueShare: number;               // 0-1
+  lastPaymentAt: string | null;
+}
+
+export interface MonthlyRevenuePoint {
+  month: string;                      // "YYYY-MM"
+  invoiced: number;
+  collected: number;
+}
+
+export interface CashFlowAnalytics {
+  currency: string;
+  computedAt: string;
+  overall: CollectionMetrics;
+  clients: ClientCollectionMetrics[];
+  monthly: MonthlyRevenuePoint[];
+  trend: RevenueDataPoint[];
+  collectedThisMonth: number;
+  collectedLast30Days: number;
+  collectedPrevious30Days: number;
+  currencies: string[];
+}
+
+/* ── Forecast + cash shortage ──────────────────────────────────────────── */
+export interface ForecastWindow {
+  days: number;
+  expected: number;
+  fromInvoices: number;
+  fromRecurring: number;
+  ifAllOnTime: number;
+  headline: string;
+}
+
+export interface ForecastItem {
+  kind: "invoice" | "recurring";
+  id: string;
+  invoiceNumber: string | null;
+  clientName: string;
+  amount: number;
+  dueDate: string;
+  daysOverdue: number;
+  collectibility: number;
+  likelyDate: string | null;
+  probabilityWithin14: number;
+  probabilityWithin30: number;
+  delaySource: "client" | "organization" | "default";
+}
+
+export interface CollectionForecast {
+  currency: string;
+  asOf: string;
+  horizonDays: number;
+  windows: ForecastWindow[];
+  daily: { date: string; expected: number }[];
+  items: ForecastItem[];
+  atRisk: number;
+  beyondHorizon: number;
+  assumptions: string[];
+}
+
+export type CashShortageStatus = "not_configured" | "ok" | "shortage" | "already_below";
+
+export interface CashShortage {
+  status: CashShortageStatus;
+  currency: string;
+  horizonDays: number;
+  openingBalance: number | null;
+  minimumBuffer: number;
+  shortageDate: string | null;
+  daysUntilShortage: number | null;
+  lowestBalance: number | null;
+  lowestBalanceDate: string | null;
+  shortfall: number;
+  totalInflows: number;
+  totalOutflows: number;
+  balanceIsStale: boolean;
+  message: string;
+  series: { date: string; inflow: number; outflow: number; balance: number }[];
+}
+
+export interface OrganizationForecast {
+  organizationId: string;
+  currency: string;
+  computedAt: string;
+  forecast: CollectionForecast;
+  cashShortage: CashShortage;
+}
+
+export interface CashFlowSettings {
+  currency: string;
+  currentBalance: number;
+  balanceAsOf: string;
+  monthlyExpenses: number;
+  expenseDayOfMonth: number | null;
+  minimumBuffer: number;
+}
+
+export type CashFlowSettingsInput = Omit<CashFlowSettings, "balanceAsOf"> & { balanceAsOf?: string };

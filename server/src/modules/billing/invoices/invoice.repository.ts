@@ -185,6 +185,12 @@ export async function updateInvoice(
       ...(body.notes          !== undefined ? { notes:          body.notes }          : {}),
       ...(body.brand          !== undefined ? { brand:          body.brand as object } : {}),
       ...(body.clientId       ? { client: { connect: { id: body.clientId } } }        : {}),
+      // Marking an invoice paid by hand (no payment webhook) settles it in
+      // full: without this the balance stayed at the total, so cash-flow
+      // analytics, forecasts and reminders still counted it as owed.
+      ...(body.status === "paid" && existing.status !== "paid"
+        ? { amountPaid: body.total ?? existing.total, balanceDue: 0 }
+        : {}),
       ...(body.lineItems ? {
         lineItems: {
           deleteMany: {},

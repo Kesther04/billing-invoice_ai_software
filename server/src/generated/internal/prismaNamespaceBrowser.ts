@@ -62,6 +62,7 @@ export const ModelName = {
   Payment: 'Payment',
   PaymentWebhookEvent: 'PaymentWebhookEvent',
   RecurringInvoice: 'RecurringInvoice',
+  CashFlowSettings: 'CashFlowSettings',
   AutomationSettings: 'AutomationSettings',
   AutomationRule: 'AutomationRule',
   ReminderTemplate: 'ReminderTemplate',
@@ -272,6 +273,22 @@ export const RecurringInvoiceScalarFieldEnum = {
 } as const
 
 export type RecurringInvoiceScalarFieldEnum = (typeof RecurringInvoiceScalarFieldEnum)[keyof typeof RecurringInvoiceScalarFieldEnum]
+
+
+export const CashFlowSettingsScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  currency: 'currency',
+  currentBalance: 'currentBalance',
+  balanceAsOf: 'balanceAsOf',
+  monthlyExpenses: 'monthlyExpenses',
+  expenseDayOfMonth: 'expenseDayOfMonth',
+  minimumBuffer: 'minimumBuffer',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CashFlowSettingsScalarFieldEnum = (typeof CashFlowSettingsScalarFieldEnum)[keyof typeof CashFlowSettingsScalarFieldEnum]
 
 
 export const AutomationSettingsScalarFieldEnum = {

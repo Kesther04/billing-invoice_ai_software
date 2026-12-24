@@ -73,6 +73,11 @@ export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
  */
 export type RecurringInvoice = Prisma.RecurringInvoiceModel
 /**
+ * Model CashFlowSettings
+ * 
+ */
+export type CashFlowSettings = Prisma.CashFlowSettingsModel
+/**
  * Model AutomationSettings
  * 
  */
