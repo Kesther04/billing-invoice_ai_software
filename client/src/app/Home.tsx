@@ -873,16 +873,25 @@ export default function HomeLandingPage(): React.ReactElement {
       {/* ══ ALSO INCLUDED ══ */}
       <section id="included" className={`border-t ${t.border(dark)}`}>
         <div className="mx-auto w-full max-w-[1600px] px-6 py-20 md:px-8">
-          <div className="mb-12">
-            <p className={`text-xs font-medium uppercase tracking-[0.18em] ${t.textMuted(dark)}`}>What You Get</p>
-            <h2 className={`mt-4 text-4xl font-semibold leading-tight tracking-tight md:text-5xl ${t.text(dark)}`}>
-              One place to bill and get paid.
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-12"
+          >
+            <SectionBadge label="What You Get" dark={dark} />
+            <h2 className={`text-4xl font-bold tracking-tight leading-[1.07] mt-1 ${t.text(dark)}`}>
+              One Place to Bill
+              <br />
+              <span className="bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent">
+                and Get Paid.
+              </span>
             </h2>
-            <p className={`mt-4 max-w-2xl text-base leading-relaxed ${t.textSub(dark)}`}>
+            <p className={`mt-3 max-w-md text-sm leading-relaxed ${t.textMuted(dark)}`}>
               Follow-ups only work if the invoice is right to begin with. TraqBill covers that part too,
               from the first draft to the final payment.
             </p>
-          </div>
+          </motion.div>
 
           <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {included.map(({ icon: Icon, title, desc, cta, to }) => (
