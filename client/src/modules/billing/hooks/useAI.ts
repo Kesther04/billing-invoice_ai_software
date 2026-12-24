@@ -49,7 +49,10 @@ export function useAI() {
       status: "success",
     };
     try {
-      const {draft, promptRunId} = await aiBillingService.generate(prompt);
+      const { draft: parsed, promptRunId, invoiceId } = await aiBillingService.generate(prompt);
+      // Carry the server-saved invoice's id so "Save" updates it rather
+      // than creating a duplicate.
+      const draft: ParsedInvoiceDraft = { ...parsed, invoiceId };
       run.draft = draft;
       run.id = promptRunId;
       setState((s) => ({

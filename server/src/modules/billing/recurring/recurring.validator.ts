@@ -40,7 +40,7 @@ const FREQUENCIES = ["weekly", "monthly", "quarterly", "yearly"] as const;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const createRecurringInvoiceSchema = z.object({
-  clientId:       z.string().uuid().optional(),
+  clientId:       z.string().uuid().optional().nullable(), // null = new client from template.to
   frequency:      z.enum(FREQUENCIES),
   interval:       z.number().int().positive().optional().default(1),
   dayOfMonth:     z.number().int().min(1).max(31).optional(),

@@ -2,6 +2,7 @@
 import * as recurringRepository from "./recurring.repository";
 import { generateDueInvoices as runGenerator, type GenerateDueInvoicesResult } from "./recurring.generator";
 import { computeInvoiceTotals } from "../invoices/invoice.calculations";
+import { linkRecipient } from "../invoices/invoice.service";
 import type {
   CreateRecurringInvoiceBody,
   RecurringInvoiceDTO,
@@ -24,7 +25,12 @@ export async function createRecurringInvoice(
   if (body.template.depositAmount != null && (body.template.depositAmount <= 0 || body.template.depositAmount > total)) {
     throw new ValidationError("template.depositAmount must be greater than 0 and no more than the computed total");
   }
-  return recurringRepository.createRecurringInvoice(body, organizationId, createdById);
+  const recipient = await linkRecipient(organizationId, body.clientId, body.template.to);
+  return recurringRepository.createRecurringInvoice(
+    { ...body, clientId: recipient.clientId, template: { ...body.template, to: recipient.to } },
+    organizationId,
+    createdById
+  );
 }
 
 export async function listRecurringInvoices(organizationId: string): Promise<RecurringInvoiceDTO[]> {
@@ -47,7 +53,23 @@ export async function updateRecurringInvoice(
   if (existing.status === "cancelled" || existing.status === "completed") {
     throw new ValidationError(`This schedule is ${existing.status} and can no longer be edited`);
   }
-  const updated = await recurringRepository.updateRecurringInvoice(id, organizationId, body);
+  // Recipient follows the same rules as invoices: a linked schedule's "to"
+  // always mirrors its client; an unlinked one gets linked now.
+  let patch = body;
+  if (body.template || body.clientId !== undefined) {
+    // clientId: null means "bill someone else": resolve from the typed recipient.
+    const recipient = await linkRecipient(
+      organizationId,
+      body.clientId === null ? undefined : (body.clientId ?? existing.clientId),
+      body.template?.to ?? existing.template.to
+    );
+    patch = {
+      ...body,
+      clientId: recipient.clientId,
+      template: { ...(body.template ?? existing.template), to: recipient.to },
+    };
+  }
+  const updated = await recurringRepository.updateRecurringInvoice(id, organizationId, patch);
   if (!updated) throw new NotFoundError("Recurring invoice not found");
   return updated;
 }

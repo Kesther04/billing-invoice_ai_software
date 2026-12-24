@@ -3,6 +3,7 @@ import { env } from "../../../config/env";
 import { getSystemPrompt, buildUserMessage } from "./ai.prompt";
 import { parseAIResponse, ParseError } from "./ai.parser";
 import * as aiRepository from "./ai.repository";
+import { linkRecipient } from "../invoices/invoice.service";
 import type { GenerateInvoiceResponse, PromptRunDTO } from "./ai.types";
 
 const client = new Groq({
@@ -18,10 +19,9 @@ export async function generateInvoiceDraft(params: {
   prompt: string;
   organizationId: string;
   createdById?: string;
-  userName: string;
-  userEmail: string;
 }): Promise<GenerateInvoiceResponse> {
-  const { prompt, organizationId, createdById, userName, userEmail } = params;
+  const { prompt, organizationId, createdById } = params;
+  const sender = await aiRepository.getSenderIdentity(createdById, organizationId);
 
   let rawResponse: string;
 
@@ -32,7 +32,7 @@ export async function generateInvoiceDraft(params: {
       max_tokens: 1024,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: getSystemPrompt(undefined, userName, userEmail) },
+        { role: "system", content: getSystemPrompt(undefined, sender.name, sender.email) },
         { role: "user", content: buildUserMessage(prompt) },
       ],
     });
@@ -70,6 +70,23 @@ export async function generateInvoiceDraft(params: {
     throw new Error(message);
   }
 
+  // The sender is always the logged-in user, never whatever the model
+  // guessed. Only an address the prompt itself supplied is kept.
+  draft.fromParty = {
+    name:    sender.name,
+    email:   sender.email,
+    company: sender.company,
+    address: draft.fromParty?.address,
+  };
+
+  // Every recipient becomes a saved client, the same rule as every other
+  // invoice: an existing client is matched (email, then unique name),
+  // otherwise one is recorded now, even with partial details, which can be
+  // completed later in the Clients module.
+  const recipient = await linkRecipient(organizationId, undefined, draft.toParty);
+  draft.toParty = recipient.to;
+  draft.clientId = recipient.clientId;
+
   const run = await aiRepository.createSuccessRun({
     prompt,
     draft,
@@ -80,6 +97,7 @@ export async function generateInvoiceDraft(params: {
   return {
     draft,
     promptRunId: run.id,
+    invoiceId: run.invoiceId,
   };
 }
 

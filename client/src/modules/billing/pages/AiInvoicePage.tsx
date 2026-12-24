@@ -106,7 +106,12 @@ export default function AiInvoicePage() {
     if (!draft) return;
     setIsSaving(true);
     try {
-      const saved = await invoiceBillingService.create(draft);
+      // The server already saved a draft invoice for this generation:
+      // update that one so saving never leaves a duplicate behind.
+      const { invoiceId, ...payload } = draft as Partial<Invoice> & { invoiceId?: string };
+      const saved = invoiceId
+        ? await invoiceBillingService.update(invoiceId, payload)
+        : await invoiceBillingService.create(payload);
       setIsSaving(false);
       setSaved(true);
       setTimeout(() => {

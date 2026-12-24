@@ -11,6 +11,7 @@ import InvoicePreview from "../components/InvoicePreview";
 import InvoiceStatusBadge from "../components/InvoiceStatusBadge";
 import { useInvoice } from "../hooks/useInvoice";
 import { useBrandSettings } from "../hooks/useBrandSettings";
+import { useAuth } from "../../auth/context/AuthContext";
 import { Plus, Repeat, Sparkles } from "lucide-react";
 
 /* ─────────────────────────────────────────────────────────────────
@@ -37,7 +38,10 @@ function relDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-function makeFreshInvoice(brand?: InvoiceBrand): Invoice {
+/** The logged-in user as the default sender on a new invoice (still editable). */
+type Sender = { name?: string; email?: string; company?: string };
+
+function makeFreshInvoice(brand?: InvoiceBrand, sender?: Sender): Invoice {
   const today = new Date();
   const due   = new Date(today);
   due.setDate(due.getDate() + 30);
@@ -46,8 +50,9 @@ function makeFreshInvoice(brand?: InvoiceBrand): Invoice {
     id: nanoid(),
     invoiceNumber: `INV-${Date.now().toString().slice(-6)}`,
     status: "draft",
-    from: { name: "", email: "", address: "" },
+    from: { name: sender?.name ?? "", email: sender?.email ?? "", company: sender?.company, address: "" },
     to: { name: "", email: "", company: "", address: "" },
+    clientId: null,
     issueDate: today.toISOString().split("T")[0],
     dueDate: due.toISOString().split("T")[0],
     lineItems: [{ id: nanoid(), description: "", quantity: 1, unitPrice: 0, total: 0 }],
@@ -96,6 +101,12 @@ export default function InvoiceListPage() {
 
   const { listInvoices, createInvoice, updateInvoice, sendInvoice, sending } = useInvoice(); // ← sendInvoice, sending added
   const { lastBrand, rememberBrand } = useBrandSettings();
+  const { user, organization } = useAuth();
+  const sender = useMemo<Sender>(() => ({
+    name: user?.name,
+    email: user?.email,
+    company: organization?.type === "ORGANIZATION" ? organization.name : undefined,
+  }), [user, organization]);
 
   /* ── load from API ─────────────────────────────────────────── */
   const loadInvoices = useCallback(async () => {
@@ -369,7 +380,7 @@ export default function InvoiceListPage() {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
-                  onClick={() => setView({ name: "create", invoice: makeFreshInvoice(lastBrand) })}
+                  onClick={() => setView({ name: "create", invoice: makeFreshInvoice(lastBrand, sender) })}
                   className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all"
                 >
                   <Plus className="w-4 h-4 stroke-[2.2]" />
@@ -475,7 +486,7 @@ export default function InvoiceListPage() {
                       </p>
                       {!query && activeFilter === "all" && !listError && (
                         <button
-                          onClick={() => setView({ name: "create", invoice: makeFreshInvoice(lastBrand) })}
+                          onClick={() => setView({ name: "create", invoice: makeFreshInvoice(lastBrand, sender) })}
                           className={`text-xs font-medium transition-colors ${dark ? "text-emerald-400 hover:text-emerald-300" : "text-emerald-600 hover:text-emerald-500"}`}
                         >
                           + Create invoice →

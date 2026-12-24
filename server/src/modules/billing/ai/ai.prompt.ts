@@ -11,7 +11,7 @@ export function getSystemPrompt(
 ): string {
   const senderLine =
     userName || userEmail
-      ? `The invoice sender (freelancer or agency owner using this tool) is: ${userName ?? "NIL"}${userEmail ? ` <${userEmail}>` : ""}. If the prompt does not explicitly name a different sender in fromParty, use this as the fromParty.name and fromParty.email.`
+      ? `The invoice sender (freelancer or agency owner using this tool) is: ${userName ?? "NIL"}${userEmail ? ` <${userEmail}>` : ""}. The sender is fixed: always return exactly this as fromParty.name and fromParty.email. Any other person or business named in the prompt is the client (toParty), not the sender.`
       : `No sender identity was provided. If fromParty is not mentioned in the prompt, leave its fields null.`;
 
   return `You are an invoice parser for TraqBill, a professional invoicing tool.

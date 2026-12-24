@@ -33,7 +33,7 @@ export async function createSuccessRun(params: {
   draft: ParsedInvoiceDraft;
   organizationId: string;
   createdById?: string;
-}): Promise<PromptRunDTO> {
+}): Promise<PromptRunDTO & { invoiceId: string }> {
   const { prompt, draft, organizationId, createdById } = params;
 
   return prisma.$transaction(async (tx) => {
@@ -47,7 +47,7 @@ export async function createSuccessRun(params: {
       },
     });
 
-    await tx.invoice.create({
+    const invoice = await tx.invoice.create({
       data: {
         invoiceNumber:
           draft.invoiceNumber ?? generateInvoiceNumber(),
@@ -67,6 +67,9 @@ export async function createSuccessRun(params: {
         taxAmount: draft.taxAmount,
         discountAmount: draft.discountAmount,
         total: draft.total,
+        // A new invoice owes its full total until a payment confirms.
+        amountPaid: 0,
+        balanceDue: draft.total,
 
         currency: draft.currency ?? "USD",
         notes: draft.notes,
@@ -86,7 +89,8 @@ export async function createSuccessRun(params: {
           },
         },
 
-        // ...(draft.clientId && {client: { connect: {id: draft.toParty.clientId, },},}),
+        // ai.service has already matched or recorded the client.
+        ...(draft.clientId && { client: { connect: { id: draft.clientId } } }),
 
         ...(createdById && {
           createdBy: {
@@ -107,7 +111,7 @@ export async function createSuccessRun(params: {
       },
     });
 
-    return toDTO(run);
+    return { ...toDTO(run), invoiceId: invoice.id };
   });
 }
 
@@ -152,4 +156,25 @@ export async function getPromptRun(
     where: { id, organizationId },
   });
   return run ? toDTO(run) : null;
+}
+
+/* ── Sender identity ─────────────────────────────────────────────────────────
+   The logged-in user (and their organization, for agency accounts) is
+   always the sender on an AI-drafted invoice. */
+export async function getSenderIdentity(userId: string | undefined, organizationId: string): Promise<{
+  name?: string;
+  email?: string;
+  company?: string;
+}> {
+  const [user, org] = await Promise.all([
+    userId ? prisma.user.findFirst({ where: { id: userId, organizationId }, select: { name: true, email: true } }) : null,
+    prisma.organization.findUnique({ where: { id: organizationId }, select: { name: true, email: true, type: true } }),
+  ]);
+  return {
+    name:    user?.name ?? org?.name,
+    email:   user?.email ?? org?.email,
+    // An individual's "organization" is just their own account, so only
+    // agencies get a company line.
+    company: org?.type === "ORGANIZATION" ? org.name : undefined,
+  };
 }

@@ -30,7 +30,7 @@ export interface RecurringInvoiceTemplate {
 }
 
 export interface CreateRecurringInvoiceBody {
-  clientId?: string;
+  clientId?: string | null; // null = new client from template.to
   frequency: RecurrenceFrequency;
   /** Every N periods — e.g. frequency="monthly", interval=2 → every 2 months. */
   interval?: number;
@@ -44,7 +44,9 @@ export interface CreateRecurringInvoiceBody {
   template: RecurringInvoiceTemplate;
 }
 
-export type UpdateRecurringInvoiceBody = Partial<Omit<CreateRecurringInvoiceBody, "template">> & {
+export type UpdateRecurringInvoiceBody = Partial<Omit<CreateRecurringInvoiceBody, "template" | "clientId">> & {
+  /** null = un-link the current client and bill the typed recipient instead. */
+  clientId?: string | null;
   template?: Partial<RecurringInvoiceTemplate>;
   status?: RecurringInvoiceStatusValue;
 };

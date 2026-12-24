@@ -52,7 +52,10 @@ export interface CreateInvoiceBody {
   recurringInvoiceId?: string;
 }
 
-export type UpdateInvoiceBody = Partial<CreateInvoiceBody>;
+export type UpdateInvoiceBody = Partial<Omit<CreateInvoiceBody, "clientId">> & {
+  /** null = un-link the current client and bill the typed recipient instead. */
+  clientId?: string | null;
+};
 
 export interface InvoiceDTO {
   id:                string;

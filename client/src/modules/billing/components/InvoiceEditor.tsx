@@ -5,6 +5,8 @@ import InvoiceLineItems from "./InvoiceLineItems";
 import CurrencySelect from "../../../shared/currency/currencySelect";
 import { DEFAULT_CURRENCY, formatCurrency } from "../../../shared/utils/formatCurrency";
 import { HighRiskInvoiceAlert } from "./HighRiskInvoiceAlert";
+import { ClientPicker } from "../../clients/components/ClientPicker";
+import { partyFromClient, EMPTY_PARTY } from "../../clients/utils/party";
 
 
 interface Props {
@@ -421,23 +423,17 @@ export default function InvoiceEditor({
             </div>
           </div>
 
-          {/* To */}
+          {/* To: a saved client (read-only) or a new one recorded on save */}
           <div>
             <p className={heading}>Bill To</p>
-            <div className="space-y-3">
-              <Field label="Name" dark={dark}>
-                <Input value={invoice.to?.name ?? ""} onChange={(v) => onUpdate({ to: { ...invoice.to, name: v } })} dark={dark} placeholder="Client Name" />
-              </Field>
-              <Field label="Company" dark={dark}>
-                <Input value={invoice.to?.company ?? ""} onChange={(v) => onUpdate({ to: { ...invoice.to, company: v } })} dark={dark} placeholder="Client Company" />
-              </Field>
-              <Field label="Email" dark={dark}>
-                <Input type="email" value={invoice.to?.email ?? ""} onChange={(v) => onUpdate({ to: { ...invoice.to, email: v } })} dark={dark} placeholder="client@email.com" />
-              </Field>
-              <Field label="Address" dark={dark}>
-                <Textarea value={invoice.to?.address ?? ""} onChange={(v) => onUpdate({ to: { ...invoice.to, address: v } })} dark={dark} rows={2} placeholder="Street, City, State ZIP" />
-              </Field>
-            </div>
+            <ClientPicker
+              dark={dark}
+              clientId={invoice.clientId}
+              party={invoice.to ?? {}}
+              onSelect={(client) => onUpdate({ clientId: client.id, to: partyFromClient(client) })}
+              onNewPartyChange={(to) => onUpdate({ to })}
+              onClear={() => onUpdate({ clientId: null, to: { ...EMPTY_PARTY } })}
+            />
           </div>
         </div>
       </div>

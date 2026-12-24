@@ -3,7 +3,7 @@ import { apiClient } from "../../shared/api/client";
 import type { PromptRun, Invoice, ParsedInvoiceDraft, RecurringInvoice, CreateRecurringInvoiceInput } from "./types";
 
 export const aiBillingService = {
-  generate: async (prompt: string): Promise<{ draft: ParsedInvoiceDraft; promptRunId: string }> => {
+  generate: async (prompt: string): Promise<{ draft: ParsedInvoiceDraft; promptRunId: string; invoiceId?: string }> => {
     const response = await apiClient.post("/billing/ai/generate", { prompt });
     return response.data;
   },

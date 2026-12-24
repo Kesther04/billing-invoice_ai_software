@@ -27,8 +27,9 @@ export interface Invoice {
   balanceDue: number;
   depositAmount?: number;
   recurringInvoiceId?: string;
-  /** Set when the invoice is linked to a saved Client (server InvoiceDTO.clientId). */
-  clientId?: string;
+  /** The saved Client this invoice bills (server InvoiceDTO.clientId).
+   *  null = un-linked in the editor to bill a different/new client. */
+  clientId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -85,6 +86,11 @@ export interface ParsedInvoiceDraft {
   dueDate?: string;
   notes?: string;
   aiConfidence?: number;
+  /** The saved client this draft bills (matched or newly recorded);
+   *  toParty is that client's saved details. */
+  clientId?: string;
+  /** The draft invoice the server saved for this generation. */
+  invoiceId?: string;
 }
 
 /* ── Phase 10 — Recurring invoices ─────────────────────────────────────── */
@@ -131,7 +137,8 @@ export interface RecurringInvoice {
 }
 
 export interface CreateRecurringInvoiceInput {
-  clientId?: string;
+  /** null = bill a new client typed into template.to (recorded on save). */
+  clientId?: string | null;
   frequency: RecurrenceFrequency;
   interval?: number;
   dayOfMonth?: number;

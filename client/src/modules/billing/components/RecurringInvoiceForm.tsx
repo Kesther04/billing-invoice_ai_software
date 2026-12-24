@@ -5,6 +5,9 @@ import { Plus, X } from "lucide-react";
 import CurrencySelect from "../../../shared/currency/currencySelect";
 import { DEFAULT_CURRENCY, formatCurrency } from "../../../shared/utils/formatCurrency";
 import ErrorBanner from "../../../shared/components/ErrorBanner";
+import { ClientPicker } from "../../clients/components/ClientPicker";
+import { partyFromClient, EMPTY_PARTY, type PickerParty } from "../../clients/utils/party";
+import { useAuth } from "../../auth/context/AuthContext";
 import type {
   CreateRecurringInvoiceInput,
   RecurrenceFrequency,
@@ -26,7 +29,9 @@ interface FormLineItem {
 }
 
 interface FormState {
-  to: { name: string; email: string };
+  /** Saved client this schedule bills; null = a new client, recorded on save. */
+  clientId: string | null;
+  to: PickerParty;
   from: { name: string; email: string };
   currency: string;
   frequency: RecurrenceFrequency;
@@ -42,11 +47,12 @@ interface FormState {
   dueInDays: number;
 }
 
-function toFormState(value?: RecurringInvoice): FormState {
+function toFormState(value?: RecurringInvoice, sender?: { name?: string; email?: string }): FormState {
   if (!value) {
     return {
-      to: { name: "", email: "" },
-      from: { name: "", email: "" },
+      clientId: null,
+      to: { ...EMPTY_PARTY },
+      from: { name: sender?.name ?? "", email: sender?.email ?? "" },
       currency: DEFAULT_CURRENCY,
       frequency: "monthly",
       interval: 1,
@@ -63,7 +69,8 @@ function toFormState(value?: RecurringInvoice): FormState {
   }
   const t = value.template;
   return {
-    to: { name: t.to?.name ?? "", email: t.to?.email ?? "" },
+    clientId: value.clientId ?? null,
+    to: { name: t.to?.name ?? "", email: t.to?.email ?? "", company: t.to?.company, address: t.to?.address },
     from: { name: t.from?.name ?? "", email: t.from?.email ?? "" },
     currency: t.currency ?? DEFAULT_CURRENCY,
     frequency: value.frequency,
@@ -144,11 +151,16 @@ const chipBtnCls = (dark: boolean) =>
   }`;
 
 export default function RecurringInvoiceForm({ dark, initialValue, onCancel, onSubmit }: RecurringInvoiceFormProps) {
-  const [form, setForm] = useState<FormState>(() => toFormState(initialValue));
+  const { user, organization } = useAuth();
+  const [form, setForm] = useState<FormState>(() =>
+    toFormState(initialValue, {
+      name: organization?.type === "ORGANIZATION" ? organization.name : user?.name,
+      email: user?.email,
+    })
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const updateTo = (patch: Partial<FormState["to"]>) => setForm((f) => ({ ...f, to: { ...f.to, ...patch } }));
   const updateFrom = (patch: Partial<FormState["from"]>) => setForm((f) => ({ ...f, from: { ...f.from, ...patch } }));
 
   const updateLineItem = (idx: number, patch: Partial<FormLineItem>) =>
@@ -167,7 +179,7 @@ export default function RecurringInvoiceForm({ dark, initialValue, onCancel, onS
   }, [form.lineItems, form.taxRate, form.discountAmount]);
 
   function validate(): string | null {
-    if (!form.to.name.trim()) return "Client name is required.";
+    if (!form.clientId && !form.to.name?.trim()) return "Choose a saved client or enter a new client's name.";
     if (!form.startDate) return "Start date is required.";
     if (form.lineItems.some((li) => !li.description.trim())) return "Every line item needs a description.";
     if (form.lineItems.some((li) => li.quantity <= 0)) return "Quantities must be greater than zero.";
@@ -196,8 +208,15 @@ export default function RecurringInvoiceForm({ dark, initialValue, onCancel, onS
         startDate: form.startDate,
         endDate: form.endDate,
         maxOccurrences: form.maxOccurrences,
+        // A saved client wins on the server; otherwise "to" becomes a new client.
+        clientId: form.clientId,
         template: {
-          to: { name: form.to.name.trim(), email: form.to.email.trim() || undefined },
+          to: {
+            name: form.to.name?.trim() || undefined,
+            email: form.to.email?.trim() || undefined,
+            company: form.to.company?.trim() || undefined,
+            address: form.to.address?.trim() || undefined,
+          },
           from: { name: form.from.name.trim() || undefined, email: form.from.email.trim() || undefined },
           currency: form.currency,
           lineItems: form.lineItems.map((li) => ({
@@ -228,13 +247,15 @@ export default function RecurringInvoiceForm({ dark, initialValue, onCancel, onS
       {/* Client + sender */}
       <div className={sectionCls(dark)}>
         <h3 className={headingCls(dark)}>Client</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-          <Field label="Client name" dark={dark}>
-            <Input value={form.to.name} onChange={(v) => updateTo({ name: v })} dark={dark} placeholder="Acme Studios" />
-          </Field>
-          <Field label="Client email" dark={dark}>
-            <Input value={form.to.email} onChange={(v) => updateTo({ email: v })} dark={dark} type="email" placeholder="billing@acme.com" />
-          </Field>
+        <div className="mb-4">
+          <ClientPicker
+            dark={dark}
+            clientId={form.clientId}
+            party={form.to}
+            onSelect={(client) => setForm((f) => ({ ...f, clientId: client.id, to: partyFromClient(client) }))}
+            onNewPartyChange={(to) => setForm((f) => ({ ...f, to }))}
+            onClear={() => setForm((f) => ({ ...f, clientId: null, to: { ...EMPTY_PARTY } }))}
+          />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="From (business name)" dark={dark}>

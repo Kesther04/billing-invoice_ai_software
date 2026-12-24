@@ -236,6 +236,7 @@ export type ClientOrderByWithRelationInput = {
 
 export type ClientWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  organizationId_email?: Prisma.ClientOrganizationIdEmailCompoundUniqueInput
   AND?: Prisma.ClientWhereInput | Prisma.ClientWhereInput[]
   OR?: Prisma.ClientWhereInput[]
   NOT?: Prisma.ClientWhereInput | Prisma.ClientWhereInput[]
@@ -250,7 +251,7 @@ export type ClientWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   invoices?: Prisma.InvoiceListRelationFilter
   recurringInvoices?: Prisma.RecurringInvoiceListRelationFilter
-}, "id">
+}, "id" | "organizationId_email">
 
 export type ClientOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -381,6 +382,11 @@ export type ClientListRelationFilter = {
 
 export type ClientOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ClientOrganizationIdEmailCompoundUniqueInput = {
+  organizationId: string
+  email: string
 }
 
 export type ClientCountOrderByAggregateInput = {

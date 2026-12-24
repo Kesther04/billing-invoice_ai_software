@@ -6,11 +6,38 @@ import { createPaymentLink } from "../../../config/payment";
 import { sendInvoiceEmail } from "./invoice.mailer";
 import * as invoiceTracker from "./invoice.tracker";
 import { invoiceEvents } from "./invoice.events";
-import type { CreateInvoiceBody, InvoiceDTO, UpdateInvoiceBody } from "./invoice.types";
+import * as clientService from "../../clients/client.service";
+import type { CreateInvoiceBody, InvoiceDTO, Party, UpdateInvoiceBody } from "./invoice.types";
+
+/* ── Recipient ↔ Client linking ───────────────────────────────────────────
+   Every invoice recipient is a saved Client. Given an explicit clientId,
+   the "to" block is copied from that client; otherwise the typed/AI-drafted
+   party is matched to an existing client (email, then unique name) or
+   recorded as a new one. Either way the stored "to" is the client's own
+   details, so it can only be changed from the Clients module. */
+export async function linkRecipient(
+  organizationId: string,
+  clientId: string | null | undefined,
+  to: Party | undefined
+): Promise<{ clientId?: string; to: Party }> {
+  if (clientId) {
+    try {
+      const client = await clientService.getClientRecord(clientId, organizationId);
+      return { clientId: client.id, to: clientService.partyFromClient(client) };
+    } catch {
+      throw new ValidationError("The selected client no longer exists");
+    }
+  }
+  const client = await clientService.resolveClientForParty(organizationId, to);
+  return client
+    ? { clientId: client.id, to: clientService.partyFromClient(client) }
+    : { to: to ?? {} };
+}
 
 export async function createInvoice(body: CreateInvoiceBody, organizationId: string, createdById?: string): Promise<InvoiceDTO> {
   validateCreateBody(body);
-  return invoiceRepository.createInvoice(body, organizationId, createdById);
+  const recipient = await linkRecipient(organizationId, body.clientId, body.to);
+  return invoiceRepository.createInvoice({ ...body, ...recipient }, organizationId, createdById);
 }
 
 export async function listInvoices(organizationId: string, filters?: { status?: string; clientId?: string }): Promise<InvoiceDTO[]> {
@@ -30,7 +57,7 @@ export async function updateInvoice(id: string, organizationId: string, body: Up
   if (body.status && body.status !== existing.status && !isValidTransition(existing.status, body.status)) {
     throw new ValidationError(`Cannot transition invoice from "${existing.status}" to "${body.status}"`);
   }
-  const updated = await invoiceRepository.updateInvoice(id, organizationId, body);
+  const updated = await invoiceRepository.updateInvoice(id, organizationId, await lockRecipient(existing, organizationId, body));
   if (!updated) throw new NotFoundError("Invoice not found");
   if (
     (body.status === "paid" || body.status === "cancelled") &&
@@ -39,6 +66,30 @@ export async function updateInvoice(id: string, organizationId: string, body: Up
     invoiceEvents.emitInvoiceSettled({ invoiceId: id, organizationId, status: body.status });
   }
   return updated;
+}
+
+/** Applies the recipient rules to an update body:
+ *  - switching to another saved client (clientId given) → copy that client
+ *  - clientId: null → the user un-linked the client to bill someone new:
+ *    match/record a client from the typed recipient (an email match still
+ *    copies the saved client, so typed text never edits an existing one)
+ *  - already linked → ignore any edited "to"; drafts re-copy the client so
+ *    they pick up edits made in the Clients module
+ *  - an older, unlinked invoice → link it now from its current recipient */
+async function lockRecipient(existing: InvoiceDTO, organizationId: string, body: UpdateInvoiceBody): Promise<UpdateInvoiceBody> {
+  const { to, clientId, ...rest } = body;
+
+  if (clientId === null) {
+    return { ...rest, ...(await linkRecipient(organizationId, undefined, to ?? existing.to)) };
+  }
+  if (clientId && clientId !== existing.clientId) {
+    return { ...rest, ...(await linkRecipient(organizationId, clientId, undefined)) };
+  }
+  if (existing.clientId) {
+    if (existing.status !== "draft") return rest;
+    return { ...rest, ...(await linkRecipient(organizationId, existing.clientId, undefined)) };
+  }
+  return { ...rest, ...(await linkRecipient(organizationId, undefined, to ?? existing.to)) };
 }
 
 export async function deleteInvoice(id: string, organizationId: string): Promise<void> {

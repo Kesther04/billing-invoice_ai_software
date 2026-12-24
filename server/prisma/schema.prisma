@@ -155,6 +155,12 @@ model Client {
   organization Organization @relation(fields: [organizationId], references: [id])
   invoices     Invoice[]
   recurringInvoices RecurringInvoice[]
+
+  // One client per email within an organization. Emails are always stored
+  // trimmed + lowercased (client.repository normalises every write), which
+  // is what makes this unique index case-insensitive in practice. NULL
+  // emails don't collide, so clients without an email are unaffected.
+  @@unique([organizationId, email])
 }
 
 // ─── Invoice ──────────────────────────────────────────────────────────────────

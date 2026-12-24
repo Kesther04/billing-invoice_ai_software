@@ -37,12 +37,18 @@ export interface ParsedInvoiceDraft {
   currency: string;
   notes?: string;
   aiConfidence?: number;
+  /** Set when toParty matched an existing client: toParty is then that
+   *  client's saved details and the editor shows it locked. */
+  clientId?: string;
 }
 
 /* ── What the generate endpoint returns to the frontend ─────────────────────── */
 export interface GenerateInvoiceResponse {
   draft: ParsedInvoiceDraft;
   promptRunId: string;      // so the frontend can link the saved invoice back
+  /** The draft invoice saved alongside the run. The AI page updates this one
+   *  on "Save" instead of creating a duplicate. */
+  invoiceId: string;
 }
 
 /* ── PromptRun as returned from the DB (serialized for the API) ─────────────── */

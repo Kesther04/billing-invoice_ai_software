@@ -5,6 +5,7 @@
 // testing without waiting for the cron or faking the system clock).
 import * as recurringRepository from "./recurring.repository";
 import * as invoiceRepository from "../invoices/invoice.repository";
+import { linkRecipient } from "../invoices/invoice.service";
 import { computeInvoiceTotals } from "../invoices/invoice.calculations";
 import { round2 } from "../invoices/invoice.balance";
 import { computeNextRunDate } from "./recurring.dates";
@@ -63,10 +64,14 @@ async function generateForOne(rec: DueRecurringInvoiceRow, now: Date): Promise<n
     const issueDate = cursor;
     const dueDate = new Date(issueDate.getTime() + template.dueInDays * DAY_MS);
 
+    // Same recipient rules as a hand-made invoice: copy the linked client
+    // (fresh, so Clients-module edits flow through) or record a new one.
+    const recipient = await linkRecipient(rec.organizationId, rec.clientId, template.to);
+
     const invoice = await invoiceRepository.createInvoice(
       {
         from:           template.from,
-        to:             template.to,
+        to:             recipient.to,
         issueDate:      issueDate.toISOString().slice(0, 10),
         dueDate:        dueDate.toISOString().slice(0, 10),
         lineItems:      template.lineItems.map((li) => ({ ...li, total: round2(li.quantity * li.unitPrice) })),
@@ -80,7 +85,7 @@ async function generateForOne(rec: DueRecurringInvoiceRow, now: Date): Promise<n
         brand:          template.brand,
         source:         "manual",
         status:         "draft",
-        clientId:       rec.clientId ?? undefined,
+        clientId:       recipient.clientId,
         depositAmount:  template.depositAmount && template.depositAmount <= totals.total ? template.depositAmount : undefined,
         recurringInvoiceId: rec.id,
       },
