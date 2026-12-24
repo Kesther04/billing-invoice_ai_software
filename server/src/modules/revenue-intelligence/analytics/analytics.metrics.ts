@@ -10,7 +10,9 @@ import type {
   CashFlowAnalytics,
   ClientCollectionMetrics,
   CollectionMetrics,
+  CollectionRatePoint,
   MonthlyRevenuePoint,
+  QuarterlyRevenuePoint,
   PendingPayment,
   TrendPoint,
 } from "./analytics.types";
@@ -121,6 +123,66 @@ export function computeMonthly(ledger: Ledger, months = 12): MonthlyRevenuePoint
   return points.map((p) => ({ ...p, invoiced: roundMoney(p.invoiced), collected: roundMoney(p.collected) }));
 }
 
+function quarterKey(d: Date): string {
+  return `${d.getUTCFullYear()}-Q${Math.floor(d.getUTCMonth() / 3) + 1}`;
+}
+
+export function computeQuarterly(ledger: Ledger, quarters = 8): QuarterlyRevenuePoint[] {
+  const asOf = ledger.asOf;
+  const currentQuarterStart = Math.floor(asOf.getUTCMonth() / 3) * 3;
+  const points: QuarterlyRevenuePoint[] = [];
+  const index = new Map<string, QuarterlyRevenuePoint>();
+  for (let i = quarters - 1; i >= 0; i -= 1) {
+    const d = new Date(Date.UTC(asOf.getUTCFullYear(), currentQuarterStart - i * 3, 1));
+    const point = { quarter: quarterKey(d), invoiced: 0, collected: 0 };
+    points.push(point);
+    index.set(point.quarter, point);
+  }
+  for (const inv of ledger.invoices) {
+    const ip = index.get(quarterKey(inv.issueDate));
+    if (ip) ip.invoiced += inv.total;
+    for (const p of inv.payments) {
+      const pp = index.get(quarterKey(p.paidAt));
+      if (pp) pp.collected += p.amount;
+    }
+  }
+  return points.map((p) => ({ ...p, invoiced: roundMoney(p.invoiced), collected: roundMoney(p.collected) }));
+}
+
+/** Per due-month collection and on-time rates, using the same rules as
+ *  computeCollectionMetrics (only invoices already past due count). */
+export function computeCollectionByMonth(ledger: Ledger, months = 12): CollectionRatePoint[] {
+  const today = startOfUtcDay(ledger.asOf);
+  const asOf = ledger.asOf;
+  const index = new Map<string, { due: number; collected: number; onTime: number }>();
+  const keys: string[] = [];
+  for (let i = months - 1; i >= 0; i -= 1) {
+    const key = monthKey(new Date(Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth() - i, 1)));
+    keys.push(key);
+    index.set(key, { due: 0, collected: 0, onTime: 0 });
+  }
+  for (const inv of ledger.invoices) {
+    if (inv.dueDate.getTime() >= today.getTime()) continue;
+    const bucket = index.get(monthKey(inv.dueDate));
+    if (!bucket) continue;
+    bucket.due += inv.total;
+    bucket.collected += Math.min(inv.amountPaid, inv.total);
+    const cutoff = addDays(inv.dueDate, ON_TIME_GRACE_DAYS + 1).getTime();
+    bucket.onTime += inv.payments.filter((p) => p.paidAt.getTime() < cutoff).reduce((s, p) => s + p.amount, 0);
+  }
+  return keys.map((month) => {
+    const b = index.get(month)!;
+    return {
+      month,
+      dueAmount: roundMoney(b.due),
+      collected: roundMoney(b.collected),
+      collectedOnTime: roundMoney(Math.min(b.onTime, b.due)),
+      collectionRate: b.due > 0 ? round4(b.collected / b.due) : null,
+      onTimeRate: b.due > 0 ? round4(Math.min(b.onTime, b.due) / b.due) : null,
+    };
+  });
+}
+
 export function computeDailyTrend(ledger: Ledger, days = 30): TrendPoint[] {
   const today = startOfUtcDay(ledger.asOf);
   const index = new Map<string, TrendPoint>();
@@ -184,10 +246,14 @@ export function computeCashFlowAnalytics(ledger: Ledger): CashFlowAnalytics {
     overall,
     clients: computeClientMetrics(ledger, overall.overdue),
     monthly: computeMonthly(ledger),
+    quarterly: computeQuarterly(ledger),
+    collectionByMonth: computeCollectionByMonth(ledger),
     trend: computeDailyTrend(ledger),
     collectedThisMonth: collectedBetween(ledger, monthStart, tomorrow),
     collectedLast30Days: collectedBetween(ledger, addDays(tomorrow, -30), tomorrow),
     collectedPrevious30Days: collectedBetween(ledger, addDays(tomorrow, -60), addDays(tomorrow, -30)),
     currencies: ledger.currencies,
+    invoiceCount: ledger.invoices.length,
+    activeScheduleCount: ledger.schedules.length,
   };
 }

@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { CashFlowAnalytics } from "../types";
-import { convertAmount, formatConverted, formatCurrency } from "../../../shared/utils/formatCurrency";
+import { formatConverted } from "../../../shared/utils/formatCurrency";
 
 interface Props {
   dark: boolean;
@@ -18,8 +17,6 @@ function delayText(days: number | null): string {
   return `${d.toFixed(d < 10 ? 1 : 0)}d ${days < 0 ? "early" : "late"}`;
 }
 
-const monthLabel = (m: string) =>
-  new Date(`${m}-01T00:00:00Z`).toLocaleDateString(undefined, { month: "short", timeZone: "UTC" });
 
 export default function CollectionMetricsCard({ dark, cashFlow, displayCurrency }: Props) {
   const [showAll, setShowAll] = useState(false);
@@ -31,11 +28,6 @@ export default function CollectionMetricsCard({ dark, cashFlow, displayCurrency 
   const strong = dark ? "text-slate-200" : "text-slate-800";
   const rowBorder = dark ? "border-slate-800" : "border-slate-100";
 
-  const monthly = cashFlow.monthly.map((m) => ({
-    month: monthLabel(m.month),
-    Invoiced: convertAmount(m.invoiced, cashFlow.currency, displayCurrency),
-    Collected: convertAmount(m.collected, cashFlow.currency, displayCurrency),
-  }));
   const clients = showAll ? cashFlow.clients : cashFlow.clients.slice(0, 6);
 
   const tile = (label: string, value: string, sub: string, tone = strong) => (
@@ -60,30 +52,6 @@ export default function CollectionMetricsCard({ dark, cashFlow, displayCurrency 
           o.overdue > 0 ? "text-red-500" : strong)}
       </div>
 
-      <p className={`text-xs font-semibold mt-6 mb-2 ${strong}`}>Monthly revenue</p>
-      <div className="h-52 -mx-2">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={monthly} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke={dark ? "#1e293b" : "#f1f5f9"} />
-            <XAxis dataKey="month" tick={{ fontSize: 10, fill: dark ? "#64748b" : "#94a3b8" }} axisLine={false} tickLine={false} />
-            <YAxis
-              tick={{ fontSize: 10, fill: dark ? "#64748b" : "#94a3b8" }}
-              axisLine={false}
-              tickLine={false}
-              width={56}
-              tickFormatter={(v) => formatCurrency(Number(v), displayCurrency, { notation: "compact", maximumFractionDigits: 1 })}
-            />
-            <Tooltip
-              formatter={(v, name) => [formatCurrency(Number(v), displayCurrency), name]}
-              contentStyle={{ fontSize: 12, borderRadius: 12, background: dark ? "#0f172a" : "#fff", border: `1px solid ${dark ? "#334155" : "#e2e8f0"}` }}
-              cursor={{ fill: dark ? "#1e293b55" : "#f1f5f9" }}
-            />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="Invoiced" fill={dark ? "#475569" : "#cbd5e1"} radius={[4, 4, 0, 0]} />
-            <Bar dataKey="Collected" fill="#10b981" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
 
       {cashFlow.clients.length > 0 && (
         <>

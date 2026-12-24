@@ -32,7 +32,15 @@ export default function TopClientsCard({ dark, clients, displayCurrency }: Props
 
   return (
     <div className={`rounded-2xl border p-6 ${cardBg}`}>
-      <h3 className={`text-sm font-semibold mb-4 ${dark ? "text-slate-200" : "text-slate-800"}`}>Top Clients</h3>
+      <h3 className={`text-sm font-semibold ${dark ? "text-slate-200" : "text-slate-800"}`}>Top Clients</h3>
+      <p className={`text-xs mt-0.5 mb-4 ${dark ? "text-slate-500" : "text-slate-400"}`}>By amount billed · bar shows share collected</p>
+
+      {clients.length === 0 && (
+        <div className={`text-center py-8 rounded-xl border border-dashed ${dark ? "border-slate-800" : "border-slate-200"}`}>
+          <p className={`text-sm font-medium ${dark ? "text-slate-300" : "text-slate-600"}`}>No clients billed yet</p>
+          <p className={`text-xs mt-1 ${dark ? "text-slate-500" : "text-slate-400"}`}>Your biggest clients by amount billed will rank here.</p>
+        </div>
+      )}
 
       <div className="space-y-0">
         {clients.map((c, i) => (
@@ -65,7 +73,7 @@ export default function TopClientsCard({ dark, clients, displayCurrency }: Props
             </div>
             <div className="text-right shrink-0">
               <p className={`text-sm font-bold ${dark ? "text-slate-200" : "text-slate-800"}`}>{fmt(c.totalBilled, c.currency)}</p>
-              <p className={`text-xs ${dark ? "text-slate-600" : "text-slate-400"}`}>{c.invoiceCount} invoices</p>
+              <p className={`text-xs ${dark ? "text-slate-600" : "text-slate-400"}`}>{c.invoiceCount} {c.invoiceCount === 1 ? "invoice" : "invoices"}</p>
             </div>
           </motion.div>
         ))}

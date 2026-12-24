@@ -15,13 +15,20 @@ export default function RevenueOverviewCard({ dark, overview, displayCurrency }:
   const target = displayCurrency ?? sourceCurrency;
   const fmt = (n: number) => formatConverted(n, sourceCurrency, target);
 
+  // growthPercent = collections in the last 30 days vs the 30 days before
+  // (0 when there is no earlier period to compare with).
+  const g = overview.growthPercent;
+  const growthSub = g === 0 ? "No change vs. previous 30 days" : `${g > 0 ? "+" : ""}${g}% vs. previous 30 days`;
+  const growthPositive = g > 0 ? true : g < 0 ? false : null;
+  const hasOverdue = overview.overdueRevenue > 0;
+
   const stats = [
     {
-      label: "Total Revenue",
+      label: "Total Collected",
       value: fmt(overview.totalRevenue),
-      sub: `+${overview.growthPercent}% this month`,
+      sub: growthSub,
       icon: DollarSign,
-      positive: true,
+      positive: growthPositive,
       gradient: "from-emerald-900 to-emerald-800",
       gradientLight: "from-emerald-50 to-white",
       iconBg: "bg-emerald-500/20",
@@ -33,9 +40,9 @@ export default function RevenueOverviewCard({ dark, overview, displayCurrency }:
     {
       label: "Collected This Month",
       value: fmt(overview.collectedThisMonth),
-      sub: "This billing cycle",
+      sub: "So far this month",
       icon: CheckCircle2,
-      positive: true,
+      positive: null,
       gradient: dark ? "from-slate-800 to-slate-900" : "from-white to-slate-50",
       iconBg: "bg-sky-500/10",
       iconColor: "text-sky-400",
@@ -57,9 +64,9 @@ export default function RevenueOverviewCard({ dark, overview, displayCurrency }:
     {
       label: "Overdue",
       value: fmt(overview.overdueRevenue),
-      sub: "Needs follow-up",
-      icon: AlertTriangle,
-      positive: false,
+      sub: hasOverdue ? "Needs follow-up" : "All caught up",
+      icon: hasOverdue ? AlertTriangle : CheckCircle2,
+      positive: hasOverdue ? false : null,
       gradient: dark ? "from-slate-800 to-slate-900" : "from-white to-slate-50",
       iconBg: "bg-red-500/10",
       iconColor: "text-red-400",

@@ -51,6 +51,8 @@ export interface RevenueAnalytics {
   pending: PendingPayment[];
   topClients: TopClient[];
   insights: AIInsight[];
+  /** 2-4 plain-language sentences narrating the dashboard. */
+  summary: string;
   cashFlow: CashFlowAnalytics;
 }
 
@@ -81,17 +83,36 @@ export interface MonthlyRevenuePoint {
   collected: number;
 }
 
+export interface QuarterlyRevenuePoint {
+  quarter: string;                    // "2026-Q4"
+  invoiced: number;
+  collected: number;
+}
+
+export interface CollectionRatePoint {
+  month: string;                      // "YYYY-MM", by due date
+  dueAmount: number;
+  collected: number;
+  collectedOnTime: number;
+  collectionRate: number | null;      // null = nothing fell due
+  onTimeRate: number | null;
+}
+
 export interface CashFlowAnalytics {
   currency: string;
   computedAt: string;
   overall: CollectionMetrics;
   clients: ClientCollectionMetrics[];
-  monthly: MonthlyRevenuePoint[];
+  monthly: MonthlyRevenuePoint[];     // last 12 months
+  quarterly: QuarterlyRevenuePoint[]; // last 8 quarters
+  collectionByMonth: CollectionRatePoint[];
   trend: RevenueDataPoint[];
   collectedThisMonth: number;
   collectedLast30Days: number;
   collectedPrevious30Days: number;
   currencies: string[];
+  invoiceCount: number;
+  activeScheduleCount: number;
 }
 
 /* ── Forecast + cash shortage ──────────────────────────────────────────── */

@@ -87,6 +87,31 @@ describe("analytics on seed data", () => {
     expect(a.monthly[11]).toMatchObject({ month: "2026-12", collected: 4000 });
   });
 
+  it("collection rate by due month", () => {
+    const byMonth = (m: string) => a.collectionByMonth.find((p) => p.month === m)!;
+    // Due in December (Dec 4, Dec 12): reliable 1,800 + occasional 1,300 + patchy 1,700 + slow 3,000 = 7,800 due;
+    //   collected 1,800 + 1,300 + 1,700 + slow partial 1,000 = 5,800, all on time → 5,800 / 7,800 = 0.7436
+    expect(byMonth("2026-12")).toMatchObject({ dueAmount: 7800, collected: 5800, collectedOnTime: 5800, collectionRate: 0.7436, onTimeRate: 0.7436 });
+    // Due in November (Nov 4, Nov 14): 1,800 + 1,300 + 1,700 + 3,000 + chronic 4,500 = 12,300 due;
+    //   collected 7,800 (chronic unpaid); on time: reliable 1,800 + occasional 1,300 = 3,100 → 0.6341 / 0.252
+    expect(byMonth("2026-11")).toMatchObject({ dueAmount: 12300, collected: 7800, collectedOnTime: 3100, collectionRate: 0.6341, onTimeRate: 0.252 });
+    // Due in July (Jul 7): 1,200 + 900 + 1,500 + 2,500 + 4,000 = 10,100, all paid; on time 1,200 + 900 = 2,100 → 0.2079
+    expect(byMonth("2026-07")).toMatchObject({ dueAmount: 10100, collectionRate: 1, onTimeRate: 0.2079 });
+    // Nothing fell due in March
+    expect(byMonth("2026-03")).toMatchObject({ dueAmount: 0, collectionRate: null, onTimeRate: null });
+    expect(a.collectionByMonth).toHaveLength(12);
+  });
+
+  it("quarterly revenue", () => {
+    const q4 = a.quarterly.find((q) => q.quarter === "2026-Q4")!;
+    // Issued Oct 1 – Dec 24 (issue = due − 30): 7,800 (Oct 5) + 4,500 (Oct 15) + 4,800 (Nov 4) + 3,000 (Nov 12) + 2,000 (Dec 4) + 1,600 (Dec 8) = 23,700
+    expect(q4.invoiced).toBe(23700);
+    // Paid Oct 1 – Dec 24: reliable 5,100 + occasional 3,700 + patchy 5,100 + slow 7,000 + chronic 500 = 21,400
+    expect(q4.collected).toBe(21400);
+    expect(a.quarterly).toHaveLength(8);
+    expect(a.quarterly[0].quarter).toBe("2025-Q1");
+  });
+
   it("pending list: open invoices only, earliest due first", () => {
     const pending = computePending(ledger);
     expect(pending).toHaveLength(6);

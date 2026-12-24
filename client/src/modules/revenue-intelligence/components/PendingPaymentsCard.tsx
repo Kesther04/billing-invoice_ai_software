@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { AlertTriangle, Clock, CalendarCheck } from "lucide-react";
+import { Link } from "react-router-dom";
+import { AlertTriangle, Clock, CalendarCheck, PartyPopper } from "lucide-react";
 import type { PendingPayment } from "../types";
 import { formatCurrency, formatConverted, convertAmount, DEFAULT_CURRENCY } from "../../../shared/utils/formatCurrency";
 
@@ -16,6 +17,8 @@ const statusConfig = {
   upcoming:  { label: (d: number) => `Due in ${Math.abs(d)}d`, color: "text-sky-400", bg: "bg-sky-400/10", icon: CalendarCheck },
 };
 
+const MAX_ROWS = 6;
+
 export default function PendingPaymentsCard({ dark, payments, displayCurrency }: Props) {
   const cardBg = dark ? "bg-[#0f1117] border-slate-800" : "bg-white border-slate-200";
   const rowBorder = dark ? "border-slate-800" : "border-slate-100";
@@ -27,6 +30,7 @@ export default function PendingPaymentsCard({ dark, payments, displayCurrency }:
   // total isn't adding naira to dollars.
   const total = payments.reduce((s, p) => s + convertAmount(p.amount, p.currency, target), 0);
   const overdue = payments.filter((p) => p.status === "overdue");
+  const visible = payments.slice(0, MAX_ROWS);
 
   return (
     <div className={`rounded-2xl border p-6 ${cardBg}`}>
@@ -45,8 +49,16 @@ export default function PendingPaymentsCard({ dark, payments, displayCurrency }:
         )}
       </div>
 
+      {payments.length === 0 && (
+        <div className={`flex flex-col items-center text-center py-8 rounded-xl border border-dashed ${dark ? "border-slate-800" : "border-slate-200"}`}>
+          <PartyPopper className="h-5 w-5 text-emerald-500 mb-2" />
+          <p className={`text-sm font-medium ${dark ? "text-slate-300" : "text-slate-600"}`}>Nothing waiting on payment</p>
+          <p className={`text-xs mt-1 ${dark ? "text-slate-500" : "text-slate-400"}`}>Sent invoices that are still unpaid will appear here.</p>
+        </div>
+      )}
+
       <div className="space-y-0">
-        {payments.map((p, i) => {
+        {visible.map((p, i) => {
           const cfg = statusConfig[p.status];
           const Icon = cfg.icon;
           return (
@@ -72,6 +84,12 @@ export default function PendingPaymentsCard({ dark, payments, displayCurrency }:
           );
         })}
       </div>
+
+      {payments.length > MAX_ROWS && (
+        <Link to="/billing/invoices" className={`block mt-3 text-xs font-medium ${dark ? "text-emerald-400" : "text-emerald-600"} hover:underline`}>
+          View all {payments.length} unpaid invoices →
+        </Link>
+      )}
     </div>
   );
 }

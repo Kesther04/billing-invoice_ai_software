@@ -38,6 +38,22 @@ export interface MonthlyRevenuePoint {
   collected: number;   // by payment date
 }
 
+export interface QuarterlyRevenuePoint {
+  quarter:   string;   // "2026-Q4"
+  invoiced:  number;
+  collected: number;
+}
+
+/** How well the money that fell due in a month has been collected. */
+export interface CollectionRatePoint {
+  month:           string;          // "YYYY-MM", by due date
+  dueAmount:       number;          // billed on invoices that fell due this month (and are past due)
+  collected:       number;          // collected on those invoices so far
+  collectedOnTime: number;          // collected by due date + 1 day grace
+  collectionRate:  number | null;   // null when nothing fell due
+  onTimeRate:      number | null;
+}
+
 /* ── Overview stat cards (shape kept for the existing dashboard) ───────── */
 export interface RevenueOverview {
   totalRevenue:       number;   // all money ever collected
@@ -97,12 +113,17 @@ export interface CashFlowAnalytics {
   overall:   CollectionMetrics;
   clients:   ClientCollectionMetrics[];   // most overdue first
   monthly:   MonthlyRevenuePoint[];       // last 12 months, oldest first
+  quarterly: QuarterlyRevenuePoint[];     // last 8 quarters, oldest first
+  collectionByMonth: CollectionRatePoint[]; // last 12 months, oldest first
   trend:     TrendPoint[];                // last 30 days, oldest first
   collectedThisMonth: number;
   collectedLast30Days: number;
   collectedPrevious30Days: number;
   /** Currencies billed in; >1 means amounts were converted with the app's static rates. */
   currencies: string[];
+  /** Sent (non-draft, non-cancelled) invoices. 0 + no schedules = a new account. */
+  invoiceCount: number;
+  activeScheduleCount: number;
 }
 
 /** GET /revenue/analytics */
@@ -112,5 +133,7 @@ export interface RevenueAnalytics {
   trend:      TrendPoint[];
   topClients: TopClient[];
   insights:   Insight[];
+  /** 2–4 plain-language sentences narrating the dashboard. */
+  summary:    string;
   cashFlow:   CashFlowAnalytics;
 }

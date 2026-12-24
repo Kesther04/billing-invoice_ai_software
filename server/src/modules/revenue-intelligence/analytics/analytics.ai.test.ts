@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../../../config/env", () => ({ env: { GROQ_API_KEY: "", GROQ_MODEL: "test" } }));
 vi.mock("../../../config/redisCache", () => ({ cacheGet: vi.fn(async () => null), cacheSet: vi.fn(async () => undefined) }));
 
-import { buildInsightFacts, extractNumbers, generateInsights, isSafeRewrite } from "./analytics.ai";
+import { buildInsightFacts, buildNarrative, extractNumbers, generateInsights, isSafeRewrite } from "./analytics.ai";
 import { computeCashFlowAnalytics } from "./analytics.metrics";
 import { buildSeedLedger } from "../ledger/ledger.seed";
 import { buildOrganizationForecast } from "../forecast/forecast.service";
@@ -74,5 +74,22 @@ describe("AI rewrite fact-check", () => {
     const insights = await generateInsights("seed-org", cashFlow, forecast);
     expect(insights).toHaveLength(5);
     expect(insights.every((i) => i.aiWritten === false)).toBe(true);
+  });
+});
+
+describe("dashboard narrative", () => {
+  it("narrates the seed account in plain language", () => {
+    expect(buildNarrative(cashFlow, forecast)).toBe(
+      "You're owed $18,100 across 6 open invoices, and $14,500 of it is overdue. " +
+      "$9,466 is likely to arrive in the next 14 days. " +
+      "You've collected $4,000 so far this month. " +
+      "Heads up: Cash is projected to fall below your $2,000 buffer on 1 Jan 2027 (in 8 days)."
+    );
+  });
+
+  it("welcomes a brand-new account", () => {
+    const empty = computeCashFlowAnalytics(buildSeedLedger(NOW, { settings: null }));
+    const blank = { ...empty, invoiceCount: 0, activeScheduleCount: 0 };
+    expect(buildNarrative(blank, null)).toMatch(/^You haven't sent any invoices yet/);
   });
 });

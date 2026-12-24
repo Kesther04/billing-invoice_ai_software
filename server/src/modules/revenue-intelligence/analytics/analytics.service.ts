@@ -5,7 +5,7 @@ import { getForecast } from "../forecast/forecast.service";
 import type { OrganizationForecast } from "../forecast/forecast.types";
 import { logger } from "../../../shared/utils/logger";
 import { computeCashFlowAnalytics, computePending } from "./analytics.metrics";
-import { generateInsights } from "./analytics.ai";
+import { buildNarrative, generateInsights } from "./analytics.ai";
 import type { CashFlowAnalytics, RevenueAnalytics, RevenueOverview, TopClient } from "./analytics.types";
 
 export function buildOverview(cashFlow: CashFlowAnalytics): RevenueOverview {
@@ -61,6 +61,7 @@ export async function getRevenueAnalytics(organizationId: string, ledgerOverride
     trend: cashFlow.trend,
     topClients: buildTopClients(cashFlow),
     insights,
+    summary: buildNarrative(cashFlow, forecast),
     cashFlow,
   };
 }

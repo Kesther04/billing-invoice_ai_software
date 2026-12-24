@@ -15,7 +15,7 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 const shortDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
 
-export default function ForecastCard({ dark, forecast, displayCurrency }: Props) {
+export default function CashFlowForecastCard({ dark, forecast, displayCurrency }: Props) {
   const [days, setDays] = useState(14);
   const [showAssumptions, setShowAssumptions] = useState(false);
   const fmt = (n: number) => formatConverted(n, forecast.currency, displayCurrency);
@@ -42,6 +42,22 @@ export default function ForecastCard({ dark, forecast, displayCurrency }: Props)
   const strong = dark ? "text-slate-200" : "text-slate-800";
 
   if (!win) return null;
+
+  if (forecast.items.length === 0) {
+    return (
+      <div className={`rounded-2xl border p-5 sm:p-6 ${cardBg}`}>
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-lg bg-gradient-to-b from-sky-500/20 to-sky-500/5">
+            <CalendarClock className="h-4 w-4 text-sky-500" />
+          </div>
+          <div>
+            <h3 className={`text-sm font-semibold ${strong}`}>Expected collections</h3>
+            <p className={`text-xs ${muted}`}>No unpaid invoices or recurring schedules, so nothing is expected yet. Send an invoice or set up a recurring one to see your forecast.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`rounded-2xl border p-5 sm:p-6 ${cardBg}`}>

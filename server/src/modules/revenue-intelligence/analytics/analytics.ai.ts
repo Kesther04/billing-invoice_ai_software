@@ -293,3 +293,42 @@ export async function generateInsights(
   if (rewrites.size > 0) await cacheSet(key, insights, CACHE_TTL_SECONDS).catch(() => undefined);
   return insights;
 }
+
+/**
+ * The dashboard's plain-language narration: 2–4 sentences, template-only
+ * (every figure comes straight from the computed numbers), e.g.
+ *   "You're owed $18,100 across 6 open invoices, and $14,500 of it is
+ *    overdue. $9,466 is likely to arrive in the next 14 days. …"
+ */
+export function buildNarrative(cashFlow: CashFlowAnalytics, forecast: OrganizationForecast | null): string {
+  const m = (n: number) => formatMoney(n, cashFlow.currency);
+  const o = cashFlow.overall;
+
+  if (cashFlow.invoiceCount === 0 && cashFlow.activeScheduleCount === 0) {
+    return "You haven't sent any invoices yet. Once you do, this page will show what you're owed, when it's likely to arrive, and which clients pay late.";
+  }
+
+  const sentences: string[] = [];
+  if (o.outstanding > 0) {
+    const open = plural(o.openInvoiceCount, "open invoice");
+    sentences.push(
+      o.overdue > 0
+        ? `You're owed ${m(o.outstanding)} across ${open}, and ${m(o.overdue)} of it is overdue.`
+        : `You're owed ${m(o.outstanding)} across ${open}, and none of it is overdue.`
+    );
+  } else {
+    sentences.push("Nothing is outstanding right now: every sent invoice has been paid.");
+  }
+
+  const w14 = forecast?.forecast.windows.find((w) => w.days === 14);
+  if (w14 && w14.expected > 0) sentences.push(`${m(w14.expected)} is likely to arrive in the next 14 days.`);
+
+  if (cashFlow.collectedThisMonth > 0) sentences.push(`You've collected ${m(cashFlow.collectedThisMonth)} so far this month.`);
+  else if (o.totalCollected === 0) sentences.push("No payments have come in yet.");
+
+  const shortage = forecast?.cashShortage;
+  if (shortage && (shortage.status === "shortage" || shortage.status === "already_below")) {
+    sentences.push(`Heads up: ${shortage.message.split(". ")[0].replace(/\.$/, "")}.`);
+  }
+  return sentences.join(" ");
+}
