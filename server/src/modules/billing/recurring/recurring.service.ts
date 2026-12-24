@@ -17,13 +17,17 @@ export async function createRecurringInvoice(
   organizationId: string,
   createdById?: string
 ): Promise<RecurringInvoiceDTO> {
-  if (new Date(body.startDate).toString() === "Invalid Date") throw new ValidationError("startDate is invalid");
+  if (new Date(body.startDate).toString() === "Invalid Date") throw new ValidationError("The start date isn't a real date");
   if (body.endDate && new Date(body.endDate) < new Date(body.startDate)) {
-    throw new ValidationError("endDate cannot be before startDate");
+    throw new ValidationError("The end date can't be before the start date");
+  }
+  if (body.clientId == null && !Object.values(body.template.to).some(Boolean)) {
+    throw new ValidationError("Choose a client or enter who this schedule bills");
   }
   const { total } = computeInvoiceTotals(body.template.lineItems, body.template.taxRate, body.template.discountAmount);
+  if (total < 0) throw new ValidationError("The discount can't be more than the invoice total");
   if (body.template.depositAmount != null && (body.template.depositAmount <= 0 || body.template.depositAmount > total)) {
-    throw new ValidationError("template.depositAmount must be greater than 0 and no more than the computed total");
+    throw new ValidationError("The deposit must be more than zero and no more than the invoice total");
   }
   const recipient = await linkRecipient(organizationId, body.clientId, body.template.to);
   return recurringRepository.createRecurringInvoice(
@@ -101,9 +105,7 @@ export async function deleteRecurringInvoice(id: string, organizationId: string)
   await recurringRepository.deleteRecurringInvoice(id, organizationId);
 }
 
-/** Runs the generator immediately for every organization's due schedules —
- *  exposed via POST /billing/recurring-invoices/run-now so this can be
- *  tested (or manually triggered) without waiting for the daily cron. */
-export async function runNow(now?: Date): Promise<GenerateDueInvoicesResult> {
-  return runGenerator(now);
+/** Runs the generator now for one organization's due schedules. */
+export async function runNow(organizationId: string): Promise<GenerateDueInvoicesResult> {
+  return runGenerator(new Date(), organizationId);
 }

@@ -7,11 +7,14 @@ import PaymentStatusTracker from "../components/PaymentStatusTracker";
 import ReminderScheduler from "../components/ReminderScheduler";
 import ReminderLog from "../components/ReminderLog";
 import ReminderTemplateEditor from "../components/ReminderTemplateEditor";
+import ErrorBanner from "../../../shared/components/ErrorBanner";
 import { t } from "../../../shared/utils/themeClasses";
 
 export default function AutomationSettingsPage() {
   const { dark } = useTheme();
   const {
+    invoices,
+    error,
     settings,
     links,
     log,
@@ -62,6 +65,8 @@ export default function AutomationSettingsPage() {
           </div>
         </motion.div>
 
+        {error && <ErrorBanner message={error} dark={dark} className="mb-5" />}
+
         {loading ? (
           <div className={`rounded-2xl border p-12 text-center text-sm ${dark ? "bg-[#0f1117] border-slate-800 text-slate-500" : "bg-white border-slate-200 text-slate-400"}`}>
             Loading automation settings…
@@ -70,7 +75,7 @@ export default function AutomationSettingsPage() {
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                <PaymentLinkGenerator dark={dark} links={links} generatingLink={generatingLink} onGenerate={generateLink} />
+                <PaymentLinkGenerator dark={dark} links={links} invoices={invoices} generatingLink={generatingLink} onGenerate={generateLink} />
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
                 <PaymentStatusTracker dark={dark} links={links} />

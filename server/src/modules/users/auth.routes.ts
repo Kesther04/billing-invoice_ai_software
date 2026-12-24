@@ -14,6 +14,7 @@ import {
 } from "./auth.controller";
 import { requireAuth } from "./jwt.strategy";
 import { validateBody } from "../../shared/middlewares/validate.middleware";
+import { loginLimiters, passwordResetLimiter, registerLimiter } from "../../shared/middlewares/rate-limit.middleware";
 import {
   registerIndividualSchema,
   registerCreateOrgSchema,
@@ -37,6 +38,7 @@ const validate = (schema: Parameters<typeof validateBody>[0]) =>
  * @access  Public
  * @body    { name, email, password }
  */
+router.use("/register", registerLimiter);
 router.post("/register/individual", validate(registerIndividualSchema), registerIndividualHandler);
 
 /**
@@ -63,7 +65,7 @@ router.post("/register/join-org", validate(registerJoinOrgSchema), registerJoinO
  * @access  Public
  * @body    { email, password }
  */
-router.post("/login", validate(loginSchema), loginHandler);
+router.post("/login", ...loginLimiters, validate(loginSchema), loginHandler);
 
 // ─── Password Reset ───────────────────────────────────────────────────────────
 
@@ -73,7 +75,7 @@ router.post("/login", validate(loginSchema), loginHandler);
  * @access  Public
  * @body    { email }
  */
-router.post("/forgot-password", validate(forgotPasswordSchema), forgotPasswordHandler);
+router.post("/forgot-password", passwordResetLimiter, validate(forgotPasswordSchema), forgotPasswordHandler);
 
 /**
  * @route   POST /auth/reset-password
@@ -81,7 +83,7 @@ router.post("/forgot-password", validate(forgotPasswordSchema), forgotPasswordHa
  * @access  Public
  * @body    { token, newPassword }
  */
-router.post("/reset-password", validate(resetPasswordSchema), resetPasswordHandler);
+router.post("/reset-password", passwordResetLimiter, validate(resetPasswordSchema), resetPasswordHandler);
 
 // ─── Protected ────────────────────────────────────────────────────────────────
 

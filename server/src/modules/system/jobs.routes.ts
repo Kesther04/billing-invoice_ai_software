@@ -1,11 +1,11 @@
 // server/src/modules/system/jobs.routes.ts
 import { Router } from "express";
 import { getJobsHealth, getJobsHealthForQueue } from "./jobs.controller";
-import { authMiddleware } from "../../shared/middlewares/auth.middleware";
+import { requireAdminToken } from "../../shared/middlewares/adminToken.middleware";
 
 const router = Router();
 
-router.use(authMiddleware);
+router.use(requireAdminToken); // spans every tenant, so a customer login must not open it
 
 router.get("/",             getJobsHealth);
 router.get("/:queueName",   getJobsHealthForQueue);

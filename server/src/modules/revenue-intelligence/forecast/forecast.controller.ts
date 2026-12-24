@@ -1,4 +1,5 @@
 // server/src/modules/revenue-intelligence/forecast/forecast.controller.ts
+import { sendUnexpectedError } from "../../../shared/utils/httpError";
 import type { Request, Response } from "express";
 import * as forecastService from "./forecast.service";
 import { cashFlowSettingsSchema } from "./forecast.validator";
@@ -19,8 +20,7 @@ export async function getForecastHandler(req: Request, res: Response): Promise<v
   try {
     res.status(200).json(await forecastService.getForecast(organizationId));
   } catch (err) {
-    console.error("[forecast.controller] get", err);
-    res.status(500).json({ message: "Failed to load the cash flow forecast" });
+    sendUnexpectedError(err, req, res, "Couldn't load the cash flow forecast. Please try again.");
   }
 }
 
@@ -31,8 +31,7 @@ export async function refreshForecastHandler(req: Request, res: Response): Promi
   try {
     res.status(200).json(await forecastService.computeForecastForOrganization(organizationId));
   } catch (err) {
-    console.error("[forecast.controller] refresh", err);
-    res.status(500).json({ message: "Failed to refresh the cash flow forecast" });
+    sendUnexpectedError(err, req, res, "Couldn't refresh the cash flow forecast. Please try again.");
   }
 }
 
@@ -43,8 +42,7 @@ export async function getSettingsHandler(req: Request, res: Response): Promise<v
   try {
     res.status(200).json({ settings: await forecastService.getSettings(organizationId) });
   } catch (err) {
-    console.error("[forecast.controller] settings get", err);
-    res.status(500).json({ message: "Failed to load cash flow settings" });
+    sendUnexpectedError(err, req, res, "Couldn't load cash flow settings. Please try again.");
   }
 }
 
@@ -69,7 +67,6 @@ export async function saveSettingsHandler(req: Request, res: Response): Promise<
     });
     res.status(200).json(result);
   } catch (err) {
-    console.error("[forecast.controller] settings save", err);
-    res.status(500).json({ message: "Failed to save cash flow settings" });
+    sendUnexpectedError(err, req, res, "Couldn't save cash flow settings. Please try again.");
   }
 }

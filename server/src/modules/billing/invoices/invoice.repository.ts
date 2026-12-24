@@ -1,7 +1,7 @@
 // server/src/modules/billing/invoices/invoice.repository.ts
 import prisma from "../../../config/prisma";
-import type { CreateInvoiceBody, InvoiceDTO, UpdateInvoiceBody } from "./invoice.types";
-import { resolveStatus, isTerminal } from "./invoice.status";
+import type { InvoiceDTO, PricedInvoice, PricedInvoicePatch } from "./invoice.types";
+import { resolveStatus, isTerminal, startOfToday } from "./invoice.status";
 import { recomputeBalanceDue } from "./invoice.balance";
 import { nanoid } from "nanoid";
 import { Prisma } from "../../../generated/client";
@@ -85,7 +85,7 @@ export function generatePublicToken(): string {
 
 /* ── Create / List / Get / Update / Delete ──────────────────────────────── */
 export async function createInvoice(
-  body: CreateInvoiceBody,
+  body: PricedInvoice,
   organizationId: string,
   createdById?: string
 ): Promise<InvoiceDTO> {
@@ -140,13 +140,15 @@ export async function listInvoices(
   const invoices = await prisma.invoice.findMany({
     where: {
       organizationId,
-      ...(filters?.status   ? { status:   filters.status   as any } : {}),
       ...(filters?.clientId ? { clientId: filters.clientId }        : {}),
     },
     include: INCLUDE_LINE_ITEMS,
     orderBy: { createdAt: "desc" },
   });
-  return invoices.map(toDTO);
+  // Filtered on the shown status: "overdue" depends on today's date, and the
+  // stored column only catches up at the nightly sweep.
+  const dtos = invoices.map(toDTO);
+  return filters?.status ? dtos.filter((i) => i.status === filters.status) : dtos;
 }
 
 export async function getInvoice(id: string, organizationId: string): Promise<InvoiceDTO | null> {
@@ -157,7 +159,7 @@ export async function getInvoice(id: string, organizationId: string): Promise<In
 export async function updateInvoice(
   id: string,
   organizationId: string,
-  body: UpdateInvoiceBody
+  body: PricedInvoicePatch
 ): Promise<InvoiceDTO | null> {
   const existing = await prisma.invoice.findFirst({ where: { id, organizationId } });
   if (!existing) return null;
@@ -165,6 +167,7 @@ export async function updateInvoice(
   const invoice = await prisma.invoice.update({
     where: { id },
     data: {
+      ...(body.invoiceNumber  ? { invoiceNumber:  body.invoiceNumber } : {}),
       ...(body.status         ? { status:         body.status as any } : {}),
       ...(body.from           ? { fromParty:      body.from as object } : {}),
       ...(body.to             ? { toParty:        body.to   as object } : {}),
@@ -189,7 +192,7 @@ export async function updateInvoice(
       // full: without this the balance stayed at the total, so cash-flow
       // analytics, forecasts and reminders still counted it as owed.
       ...(body.status === "paid" && existing.status !== "paid"
-        ? { amountPaid: body.total ?? existing.total, balanceDue: 0 }
+        ? { amountPaid: body.total ?? existing.total, balanceDue: 0, paymentLink: null }
         : {}),
       ...(body.lineItems ? {
         lineItems: {
@@ -209,37 +212,38 @@ export async function updateInvoice(
   return toDTO(invoice);
 }
 
-export async function deleteInvoice(id: string, organizationId: string): Promise<boolean> {
-  const existing = await prisma.invoice.findFirst({ where: { id, organizationId } });
-  if (!existing) return false;
-  await prisma.invoice.delete({ where: { id } });
-  return true;
+/** Drafts only, checked in the DELETE itself so a send can't slip in between. */
+export async function deleteDraft(id: string, organizationId: string): Promise<boolean> {
+  const { count } = await prisma.invoice.deleteMany({ where: { id, organizationId, status: "draft", payments: { none: {} } } });
+  return count === 1;
 }
 
 /* ── Mark as sent (status: draft → pending) ──────────────────────────────────
-   Stamps the public token, the Paystack link/reference and sentAt in one go,
-   since those only ever get set at send-time. */
+   The status check is part of the UPDATE itself, so of two simultaneous
+   sends (a double click) exactly one wins. The loser gets null. */
 export async function markSent(
   id: string,
   organizationId: string,
-  data: { publicToken: string; paymentLink?: string; flutterwaveReference?: string }
+  publicToken: string
 ): Promise<InvoiceDTO | null> {
-  const existing = await prisma.invoice.findFirst({ where: { id, organizationId } });
-  if (!existing || existing.status !== "draft") return null;
-
-  const invoice = await prisma.invoice.update({
-    where: { id },
-    data: {
-      status:                "pending",
-      sentAt:                new Date(),
-      publicToken:           data.publicToken,
-      paymentLink:           data.paymentLink,
-      flutterwaveReference:  data.flutterwaveReference,
-    },
-    include: INCLUDE_LINE_ITEMS,
+  const { count } = await prisma.invoice.updateMany({
+    where: { id, organizationId, status: "draft" },
+    data:  { status: "pending", sentAt: new Date(), publicToken },
   });
+  return count === 1 ? getInvoice(id, organizationId) : null;
+}
 
-  return toDTO(invoice);
+/** The email never went out: back to an editable draft that can be sent again. */
+export async function revertToDraft(id: string, organizationId: string): Promise<void> {
+  await prisma.invoice.updateMany({
+    where: { id, organizationId, status: { in: ["pending", "viewed"] }, amountPaid: 0 },
+    data:  { status: "draft", sentAt: null, viewedAt: null, publicToken: null, paymentLink: null, flutterwaveReference: null },
+  });
+}
+
+/** Points the public page and reminder emails at the newest checkout. */
+export async function setPaymentLink(id: string, organizationId: string, paymentLink: string, reference: string): Promise<void> {
+  await prisma.invoice.updateMany({ where: { id, organizationId }, data: { paymentLink, flutterwaveReference: reference } });
 }
 
 /* ── Public lookup by token — no organizationId scoping, this IS the
@@ -284,7 +288,7 @@ export async function markOverdueInvoices(): Promise<{ count: number; byOrganiza
   const updated = await prisma.invoice.updateManyAndReturn({
     where: {
       status: { in: ["pending", "viewed", "partially_paid"] } as any,
-      dueDate: { lt: new Date() },
+      dueDate: { lt: startOfToday() },
     },
     data: { status: "overdue" as any },
     select: { organizationId: true },

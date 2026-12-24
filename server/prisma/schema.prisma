@@ -168,7 +168,7 @@ model Client {
 
 model Invoice {
   id             String        @id @default(uuid())
-  invoiceNumber  String        @unique
+  invoiceNumber  String        // unique per organization, see @@unique below
   status         InvoiceStatus @default(draft)
   source         InvoiceSource @default(manual)
 
@@ -233,7 +233,9 @@ model Invoice {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([organizationId])
+  // Each business numbers its own invoices: one tenant using "INV-001" must
+  // not stop (or reveal itself to) another.
+  @@unique([organizationId, invoiceNumber])
   @@index([status])
   @@index([dueDate])
   @@index([clientId])

@@ -54,6 +54,8 @@ export default function PublicInvoicePage() {
 
   const brandColor = invoice.brand?.color || "#10b981";
   const logoUrl    = invoice.brand?.logoUrl;
+  const payAmount  = invoice.paymentLinkAmount ?? invoice.balanceDue;
+  const isDeposit  = invoice.amountPaid === 0 && payAmount < invoice.total;
 
   return (
     <div className={`min-h-screen ${bg} py-8 sm:py-12 px-3 sm:px-4`}>
@@ -107,16 +109,41 @@ export default function PublicInvoicePage() {
                   <span className={muted}>Tax ({invoice.taxRate}%)</span>
                   <span className={dark ? "text-zinc-300" : "text-zinc-700"}>{formatCurrency(invoice.taxAmount, invoice.currency)}</span>
                 </div>
+                {invoice.discountAmount > 0 && (
+                  <div className="flex justify-between py-1.5 text-sm">
+                    <span className={muted}>Discount</span>
+                    <span className={dark ? "text-zinc-300" : "text-zinc-700"}>-{formatCurrency(invoice.discountAmount, invoice.currency)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between pt-3 mt-1 border-t border-zinc-200 dark:border-zinc-700">
                   <span className={`font-semibold ${dark ? "text-white" : "text-zinc-900"}`}>Total</span>
                   <span className="font-bold text-lg" style={{ color: brandColor }}>
                     {formatCurrency(invoice.total, invoice.currency)}
                   </span>
                 </div>
+                {invoice.amountPaid > 0 && invoice.balanceDue > 0 && (
+                  <>
+                    <div className="flex justify-between py-1.5 text-sm">
+                      <span className={muted}>Paid so far</span>
+                      <span className={dark ? "text-zinc-300" : "text-zinc-700"}>-{formatCurrency(invoice.amountPaid, invoice.currency)}</span>
+                    </div>
+                    <div className="flex justify-between py-1.5 text-sm font-semibold">
+                      <span className={dark ? "text-white" : "text-zinc-900"}>Still to pay</span>
+                      <span className={dark ? "text-white" : "text-zinc-900"}>{formatCurrency(invoice.balanceDue, invoice.currency)}</span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
-            {invoice.status !== "paid" && invoice.paymentLink && (
+            {invoice.notes && (
+              <div className={`mt-8 pt-6 border-t ${dark ? "border-zinc-800" : "border-zinc-100"}`}>
+                <p className={label}>Notes</p>
+                <p className={`text-sm mt-1 break-words whitespace-pre-line ${muted}`}>{invoice.notes}</p>
+              </div>
+            )}
+
+            {invoice.status !== "paid" && invoice.status !== "cancelled" && invoice.paymentLink && (
               <div className="mt-8 flex justify-center">
                 <a
                   href={invoice.paymentLink}
@@ -124,9 +151,13 @@ export default function PublicInvoicePage() {
                   rel="noopener noreferrer"
                   className="px-6 py-3 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all"
                 >
-                  Pay {formatCurrency(invoice.total, invoice.currency)} now
+                  Pay {formatCurrency(payAmount, invoice.currency)}{isDeposit ? " deposit" : " now"}
                 </a>
               </div>
+            )}
+
+            {invoice.status === "cancelled" && (
+              <p className={`mt-8 text-center text-sm font-medium ${muted}`}>This invoice was cancelled. You don't need to pay it.</p>
             )}
 
             {invoice.status === "paid" && (

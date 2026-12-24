@@ -8,13 +8,9 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET:   z.string().min(28, "JWT_ACCESS_SECRET must be at least 28 characters"),
   JWT_REFRESH_SECRET:  z.string().min(28, "JWT_REFRESH_SECRET must be at least 28 characters"),
 
-  // Google Gemini
+  // Groq (AI drafting)
   GROQ_API_KEY: z.string().min(1, "GROQ_API_KEY is required"),
   GROQ_MODEL:   z.string().min(1, "GROQ_MODEL is required"),
-
-  // // OpenAI (Now optional to avoid validation errors if you stop using it)
-  // OPENAI_API_KEY: z.string().optional(),
-  // OPENAI_MODEL:   z.string().default("gpt-4o-mini"),
 
   // SMTP (password reset emails) — required so a missing/misspelled var
   // fails loudly at boot instead of silently breaking mail delivery later.
@@ -29,6 +25,18 @@ const envSchema = z.object({
   FLUTTERWAVE_WEBHOOK_HASH: z.string().min(1, "FLUTTERWAVE_WEBHOOK_HASH is required"),
   // Optional
   FRONTEND_URL: z.string().default("https://traqbill.vercel.app").describe("The URL of the frontend application, used for CORS and reset links"),
+
+  // More allowed browser origins, comma separated (e.g. a preview deployment)
+  CORS_EXTRA_ORIGINS: z.string().default(""),
+  // How many proxies sit in front of the API. Rate limits need the visitor's
+  // real address: too low and everyone shares one limit, too high and
+  // visitors can fake theirs. 1 suits Render, Railway, Fly and similar.
+  TRUST_PROXY: z.coerce.number().int().min(0).optional(),
+
+  // Operations (all optional)
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).optional(),
+  ERROR_ALERT_WEBHOOK_URL: z.string().url().optional().or(z.literal("")),
+  ADMIN_API_TOKEN: z.string().min(24, "ADMIN_API_TOKEN must be at least 24 characters").optional().or(z.literal("")),
 
   // Queues/jobs (BullMQ)
   REDIS_URL: z.string().default("redis://localhost:6379"),

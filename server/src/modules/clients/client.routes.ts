@@ -9,6 +9,8 @@ import {
   deleteClientHandler,
 } from "./client.controller";
 import { requireAuth } from "../users/jwt.strategy";
+import { validateBody } from "../../shared/middlewares/validate.middleware";
+import { createClientSchema, updateClientSchema } from "../../shared/validators/client.validator";
 
 const router = Router();
 
@@ -19,7 +21,7 @@ router.use(requireAuth);
  * @desc    Create a client under the authenticated user's organization
  * @access  Private
  */
-router.post("/", createClientHandler);
+router.post("/", validateBody(createClientSchema), createClientHandler);
 
 /**
  * @route   GET /clients
@@ -40,7 +42,7 @@ router.get("/:id", getClientHandler);
  * @desc    Update a client
  * @access  Private
  */
-router.patch("/:id", updateClientHandler);
+router.patch("/:id", validateBody(updateClientSchema), updateClientHandler);
 
 /**
  * @route   DELETE /clients/:id

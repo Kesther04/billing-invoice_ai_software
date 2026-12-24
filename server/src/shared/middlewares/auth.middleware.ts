@@ -31,8 +31,9 @@ export function authMiddleware(
       organizationName: payload.organizationName,
     };
     next();
-  } catch (error) {
-    console.error("Authentication error:", error);
+  } catch {
+    // Expired tokens are routine (the client refreshes and retries), so the
+    // request log's 401 is record enough.
     res.status(401).json({ message: "Invalid or expired token" });
   }
 }

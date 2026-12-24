@@ -1,23 +1,18 @@
 // src/shared/middlewares/error.middleware.ts
 
 import type { Request, Response, NextFunction } from "express";
-import { logger } from "../utils/logger";
+import { sendUnexpectedError } from "../utils/httpError";
 
-export function errorMiddleware(
-  err: any,
-  _req: Request,
-  res: Response,
-  _next: NextFunction
-): void {
-  const status  = err.status ?? err.statusCode ?? 500;
-  const message = err.message ?? "Internal Server Error";
+const FRIENDLY: Record<string, string> = {
+  "entity.too.large":    "That upload is too large. Try a smaller logo.",
+  "entity.parse.failed": "The request wasn't valid JSON.",
+};
 
-  if (status >= 500) {
-    logger.error({ err }, message);
-  }
+export function errorMiddleware(err: any, req: Request, res: Response, next: NextFunction): void {
+  if (res.headersSent) return next(err);
 
-  res.status(status).json({
-    message,
-    ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
-  });
+  const status = err.status ?? err.statusCode ?? 500;
+  if (status >= 500) return sendUnexpectedError(err, req, res);
+
+  res.status(status).json({ success: false, message: FRIENDLY[err.type] ?? err.message, requestId: req.id });
 }

@@ -50,7 +50,7 @@ client/
 │   └── logo.svg
 └── src/
     ├── app/
-    │   └── App.tsx, Home.tsx, layout.tsx, main.tsx, router.tsx
+    │   └── App.tsx, ErrorPage.tsx, Home.tsx, layout.tsx, main.tsx, router.tsx
     ├── assets/
     │   ├── images/
     │   │   └── hero.png, hero4.png
@@ -123,17 +123,20 @@ client/
         ├── themes/
         │   └── ThemeContext.tsx, ThemeToggle.tsx
         └── utils/
-            └── formatCurrency.ts, formatDate.ts, generatePdf.ts, themeClasses.ts
+            └── formatCurrency.ts, formatDate.ts, generatePdf.ts, reportError.ts, themeClasses.ts
 ```
 
 
 BACKEND STRUCTURE
 ```
 server/
-├── nodemon.json, package-lock.json, package.json, prisma.config.ts, tsconfig.json, vitest.config.ts
+├── nodemon.json, package-lock.json, package.json, prisma.config.ts, tsconfig.json, vitest.config.ts,
+│   vitest.e2e.config.ts, .env.example
 ├── prisma/
 │   ├── schema.prisma
 │   └── migrations/   # one folder per database migration
+├── test/
+│   └── e2e/   # full-flow, reminder, security and rate-limit tests (see README)
 └── src/
     ├── app.ts, server.ts
     ├── config/
@@ -189,7 +192,7 @@ server/
     │   │       └── risk.controller.ts, risk.listeners.ts, risk.repository.ts, risk.routes.ts,
     │   │           risk.scoring.test.ts, risk.scoring.ts, risk.seed.ts, risk.service.ts, risk.types.ts
     │   ├── system/
-    │   │   └── jobs.controller.ts, jobs.routes.ts
+    │   │   └── clientErrors.routes.ts, health.routes.ts, jobs.controller.ts, jobs.routes.ts
     │   └── users/
     │       └── auth.controller.ts, auth.routes.ts, auth.service.ts, hash.ts, index.ts, jwt.strategy.ts,
     │           user.repository.ts, user.types.ts
@@ -201,12 +204,14 @@ server/
         ├── database/
         │   └── index.ts
         ├── middlewares/
-        │   └── auth.middleware.ts, error.middleware.ts, rate-limit.middleware.ts,
+        │   └── adminToken.middleware.ts, auth.middleware.ts, error.middleware.ts,
+        │       rate-limit.middleware.ts, requestLogger.middleware.ts,
         │       validate.middleware.ts
         ├── utils/
-        │   └── calculateTotals.ts, currency.ts, invoiceNumber.ts, logger.ts
+        │   └── calculateTotals.ts, currency.ts, httpError.ts, invoiceNumber.ts, logger.ts,
+        │       mailer.ts, monitoring.ts, query.ts, safeEqual.ts
         └── validators/
-            └── ai.validator.ts, invoice.validator.ts, payment.validator.ts, reminder.validator.ts,
+            └── ai.validator.ts, client.validator.ts, common.validator.ts, invoice.validator.ts, payment.validator.ts, reminder.validator.ts,
                 user.validator.ts
 ```
 

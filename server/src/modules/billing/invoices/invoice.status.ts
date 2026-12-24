@@ -23,8 +23,13 @@ export function isValidTransition(from: InvoiceStatus, to: InvoiceStatus): boole
  * "overdue" here only describes the due-date relationship, same as it
  * always did for pending/viewed.
  */
+/** Midnight UTC today. An invoice due today still has all of today to be paid. */
+export function startOfToday(now: Date = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
 export function resolveStatus(status: InvoiceStatus, dueDate: Date): InvoiceStatus {
-  if ((status === "pending" || status === "viewed" || status === "partially_paid") && dueDate < new Date()) {
+  if ((status === "pending" || status === "viewed" || status === "partially_paid") && dueDate < startOfToday()) {
     return "overdue";
   }
   return status;

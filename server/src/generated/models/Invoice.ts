@@ -516,11 +516,12 @@ export type InvoiceOrderByWithRelationInput = {
 
 export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  invoiceNumber?: string
   publicToken?: string
+  organizationId_invoiceNumber?: Prisma.InvoiceOrganizationIdInvoiceNumberCompoundUniqueInput
   AND?: Prisma.InvoiceWhereInput | Prisma.InvoiceWhereInput[]
   OR?: Prisma.InvoiceWhereInput[]
   NOT?: Prisma.InvoiceWhereInput | Prisma.InvoiceWhereInput[]
+  invoiceNumber?: Prisma.StringFilter<"Invoice"> | string
   status?: Prisma.EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus
   source?: Prisma.EnumInvoiceSourceFilter<"Invoice"> | $Enums.InvoiceSource
   fromParty?: Prisma.JsonFilter<"Invoice">
@@ -559,7 +560,7 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   lineItems?: Prisma.LineItemListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   reminderLogs?: Prisma.ReminderLogListRelationFilter
-}, "id" | "invoiceNumber" | "publicToken">
+}, "id" | "publicToken" | "organizationId_invoiceNumber">
 
 export type InvoiceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -908,6 +909,11 @@ export type InvoiceListRelationFilter = {
 
 export type InvoiceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type InvoiceOrganizationIdInvoiceNumberCompoundUniqueInput = {
+  organizationId: string
+  invoiceNumber: string
 }
 
 export type InvoiceCountOrderByAggregateInput = {

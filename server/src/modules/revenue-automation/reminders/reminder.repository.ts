@@ -21,13 +21,14 @@ function toEligibleInvoice(row: {
   balanceDue: number;
   total: number;
   currency: string;
-  from: unknown;
-  to: unknown;
+  fromParty: unknown;
+  toParty: unknown;
+  sentAt: Date | null;
   publicToken: string | null;
   paymentLink: string | null;
 }): ReminderEligibleInvoice {
-  const to = row.to as { name?: string; email?: string } | null;
-  const from = row.from as { name?: string; company?: string } | null;
+  const to = row.toParty as { name?: string; email?: string } | null;
+  const from = row.fromParty as { name?: string; company?: string } | null;
 
   return {
     id: row.id,
@@ -36,6 +37,7 @@ function toEligibleInvoice(row: {
     invoiceNumber: row.invoiceNumber,
     status: row.status,
     dueDate: row.dueDate,
+    sentAt: row.sentAt ?? undefined,
     balanceDue: row.balanceDue,
     total: row.total,
     currency: row.currency,
@@ -49,7 +51,7 @@ function toEligibleInvoice(row: {
 
 export async function getInvoiceForReminder(invoiceId: string): Promise<ReminderEligibleInvoice | null> {
   const row = await prisma.invoice.findUnique({ where: { id: invoiceId } });
-  return row ? toEligibleInvoice(row as any) : null;
+  return row ? toEligibleInvoice(row) : null;
 }
 
 export async function findReminderCandidates(): Promise<ReminderEligibleInvoice[]> {
@@ -59,21 +61,11 @@ export async function findReminderCandidates(): Promise<ReminderEligibleInvoice[
       balanceDue: { gt: 0 },
     },
   });
-  return rows.map((row) => toEligibleInvoice(row as any));
+  return rows.map(toEligibleInvoice);
 }
 
-/* ── Overdue detection ────────────────────────────────────────────────── */
-
-export async function markOverdueInvoices(): Promise<number> {
-  const result = await prisma.invoice.updateMany({
-    where: {
-      status: { in: ["pending", "viewed", "partially_paid"] } as any,
-      dueDate: { lt: new Date() },
-    },
-    data: { status: "overdue" as any },
-  });
-  return result.count;
-}
+/** A rule was pointed at a template this organization doesn't have. */
+export class UnknownTemplateError extends Error {}
 
 /* ── Automation settings ──────────────────────────────────────────────── */
 
@@ -100,6 +92,8 @@ const DEFAULT_TEMPLATES: Array<Pick<ReminderTemplateDTO, "name" | "channel" | "s
     isDefault: false,
   },
 ];
+
+const STAGE_TEMPLATE: Record<string, string> = { gentle: "Friendly Nudge", firm: "Firm Follow-up", formal: "Final Notice" };
 
 async function toSettingsDTO(settingsRow: {
   enabled: boolean;
@@ -133,6 +127,18 @@ async function toSettingsDTO(settingsRow: {
   };
 }
 
+async function createDefaultSettings(organizationId: string) {
+  try {
+    return await prisma.automationSettings.create({
+      data: { organizationId, enabled: true, templates: { create: DEFAULT_TEMPLATES } },
+      include: { rules: true, templates: true },
+    });
+  } catch (err) {
+    if ((err as { code?: string })?.code === "P2002") return null;
+    throw err;
+  }
+}
+
 export async function getOrCreateAutomationSettings(organizationId: string): Promise<AutomationSettingsDTO> {
   let settings = await prisma.automationSettings.findUnique({
     where: { organizationId },
@@ -140,26 +146,24 @@ export async function getOrCreateAutomationSettings(organizationId: string): Pro
   });
 
   if (!settings) {
-    const created = await prisma.automationSettings.create({
-      data: {
-        organizationId,
-        enabled: true,
-        templates: { create: DEFAULT_TEMPLATES },
-      },
-      include: { rules: true, templates: true },
-    });
+    const created = await createDefaultSettings(organizationId);
+    // Null: a request at the same moment created them first, so just read those.
+    if (created) {
+      // "Friendly Nudge" says "due soon", which is wrong once it's overdue, so
+      // each stage starts with the template written for it.
+      const templateFor = (stage: string) =>
+        created.templates.find((t) => t.name === STAGE_TEMPLATE[stage])?.id ?? created.templates[0]?.id ?? null;
 
-    const defaultTemplateId = created.templates.find((t) => t.isDefault)?.id ?? created.templates[0]?.id ?? null;
-
-    await prisma.automationRule.createMany({
-      data: REMINDER_RULES.map((def) => ({
-        automationSettingsId: created.id,
-        ruleKey: def.id,
-        enabled: true,
-        channel: "email",
-        templateId: defaultTemplateId,
-      })),
-    });
+      await prisma.automationRule.createMany({
+        data: REMINDER_RULES.map((def) => ({
+          automationSettingsId: created.id,
+          ruleKey: def.id,
+          enabled: true,
+          channel: "email",
+          templateId: templateFor(def.stage),
+        })),
+      });
+    }
 
     settings = await prisma.automationSettings.findUniqueOrThrow({
       where: { organizationId },
@@ -188,6 +192,10 @@ export async function updateAutomationSettings(
   }
 
   if (patch.rules) {
+    const templateIds = [...new Set(patch.rules.map((r) => r.templateId).filter((id): id is string => !!id))];
+    const owned = await prisma.reminderTemplate.count({ where: { id: { in: templateIds }, automationSettingsId: settings.id } });
+    if (owned !== templateIds.length) throw new UnknownTemplateError();
+
     for (const rule of patch.rules) {
       if (!REMINDER_RULES.some((def) => def.id === rule.id)) continue; // ignore unknown rule ids
       await prisma.automationRule.upsert({
@@ -280,6 +288,20 @@ export async function updateTemplate(
 }
 
 /* ── Reminder log ──────────────────────────────────────────────────────── */
+
+/** Which reminders this invoice has already had (or deliberately skipped).
+ *  The log is the lasting record: finished queue jobs vanish after a day. */
+export async function getHandledRuleIds(invoiceId: string): Promise<Set<string>> {
+  const rows = await prisma.reminderLog.findMany({
+    where: { invoiceId, status: { in: ["sent", "skipped"] } },
+    select: { ruleId: true },
+  });
+  return new Set(rows.map((r) => r.ruleId));
+}
+
+export async function wasReminderSent(invoiceId: string, ruleId: string): Promise<boolean> {
+  return (await prisma.reminderLog.count({ where: { invoiceId, ruleId, status: "sent" } })) > 0;
+}
 
 export async function createReminderLog(entry: {
   invoiceId: string;

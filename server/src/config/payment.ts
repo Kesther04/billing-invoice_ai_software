@@ -1,6 +1,8 @@
 // server/src/config/payment.ts
 import { env } from "./env";
 
+const TIMEOUT_MS = 15_000;
+
 const FLW_BASE_URL = "https://api.flutterwave.com/v3";
 
 interface InitializePaymentParams {
@@ -46,6 +48,7 @@ export async function createPaymentLink(
       },
       meta: params.meta,
     }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
   const json = (await response.json()) as {
@@ -61,28 +64,28 @@ export async function createPaymentLink(
   return { link: json.data.link, txRef: params.txRef };
 }
 
-/**
- * Verifies a transaction server-side by its tx_ref — wire this into a
- * /payments/verify route or a webhook handler later (Flutterwave webhooks
- * send a "verif-hash" header you check against FLUTTERWAVE_WEBHOOK_HASH,
- * not covered here since it's Layer 2).
- */
-export async function verifyTransactionByReference(
-  txRef: string
-): Promise<{ status: string; amount: number; currency: string }> {
-  const response = await fetch(
-    `${FLW_BASE_URL}/transactions/verify_by_reference?tx_ref=${encodeURIComponent(txRef)}`,
-    { headers: { Authorization: `Bearer ${env.FLUTTERWAVE_SECRET_KEY}` } }
-  );
+export interface VerifiedTransaction {
+  id:       number;
+  tx_ref:   string;
+  status:   string;
+  amount:   number;
+  currency: string;
+}
 
-  const json = (await response.json()) as {
-    status: "success" | "error";
-    data?:  { status: string; amount: number; currency: string };
-  };
+/**
+ * Asks Flutterwave what really happened with a transaction. The webhook's
+ * header is a fixed shared secret that doesn't cover the body, so the body
+ * alone is never proof of payment. Throws if Flutterwave can't answer.
+ */
+export async function verifyTransaction(transactionId: number): Promise<VerifiedTransaction> {
+  const response = await fetch(`${FLW_BASE_URL}/transactions/${encodeURIComponent(transactionId)}/verify`, {
+    headers: { Authorization: `Bearer ${env.FLUTTERWAVE_SECRET_KEY}` },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  const json = (await response.json()) as { status: "success" | "error"; message?: string; data?: VerifiedTransaction };
 
   if (!response.ok || json.status !== "success" || !json.data) {
-    throw new Error("Flutterwave: failed to verify transaction");
+    throw new Error(`Flutterwave: could not verify transaction ${transactionId} (${json.message ?? response.status})`);
   }
-
   return json.data;
 }

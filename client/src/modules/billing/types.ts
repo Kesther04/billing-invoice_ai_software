@@ -20,6 +20,8 @@ export interface Invoice {
   brand?: InvoiceBrand;
   publicToken?: string;
   paymentLink?: string;
+  /** Public page only: what paymentLink charges (a deposit or the balance). */
+  paymentLinkAmount?: number;
   sentAt?: string;
   viewedAt?: string;
   // Phase 10 — partial/deposit payments + balance tracking

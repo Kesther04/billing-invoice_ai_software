@@ -12,13 +12,15 @@ export interface InvoiceTotals {
   total: number;
 }
 
+export function priceLineItems<T extends TotalableLineItem>(lineItems: T[]): (T & { total: number })[] {
+  return lineItems.map((li) => ({ ...li, total: round2(li.quantity * li.unitPrice) }));
+}
+
 /**
  * Computes subtotal/taxAmount/total from line items the same way the
- * client's InvoiceDetailsPage `recalc()` does. Used by the recurring
- * invoice generator, which only ever stores unit prices/quantities in a
- * template and needs to compute fresh totals on every run (prices or
- * quantities may not have changed, but this keeps a single source of truth
- * instead of trusting a stale stored total).
+ * client's InvoiceDetailsPage `recalc()` does. The only place invoice money
+ * is worked out: typed, AI-drafted and recurring invoices all use it, and
+ * totals sent by the browser or suggested by the AI model are ignored.
  */
 export function computeInvoiceTotals(
   lineItems: TotalableLineItem[],

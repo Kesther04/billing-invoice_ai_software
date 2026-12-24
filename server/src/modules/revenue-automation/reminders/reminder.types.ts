@@ -18,6 +18,7 @@ export interface ReminderEligibleInvoice {
   invoiceNumber: string;
   status: string;
   dueDate: Date;
+  sentAt?: Date;
   balanceDue: number;
   total: number;
   currency: string;

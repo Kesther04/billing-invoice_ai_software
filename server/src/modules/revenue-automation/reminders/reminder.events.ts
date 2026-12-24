@@ -1,5 +1,6 @@
 // server/src/modules/revenue-automation/reminders/reminder.events.ts
 import { EventEmitter } from "node:events";
+import { logger } from "../../../shared/utils/logger";
 
 export interface ReminderOutcomeEvent {
   invoiceId:      string;
@@ -33,9 +34,9 @@ class ReminderEvents extends EventEmitter {
 export const reminderEvents = new ReminderEvents();
 
 reminderEvents.on("reminder.sent", (payload: ReminderOutcomeEvent) => {
-  console.log("[reminder.events] reminder.sent", payload);
+  logger.info(payload, "[reminder.events] reminder.sent");
 });
 
 reminderEvents.on("reminder.failed", (payload: ReminderFailedEvent) => {
-  console.warn("[reminder.events] reminder.failed", payload);
+  logger.warn(payload, "[reminder.events] reminder.failed");
 });

@@ -1,6 +1,7 @@
 // server/src/modules/revenue-automation/reminders/reminder.controller.ts
 import type { Request, Response } from "express";
 import * as reminderRepository from "./reminder.repository";
+import { positiveInt } from "../../../shared/utils/query";
 
 export async function getAutomationSettings(req: Request, res: Response): Promise<void> {
   const organizationId = req.user?.organizationId;
@@ -14,15 +15,19 @@ export async function updateAutomationSettings(req: Request, res: Response): Pro
   const organizationId = req.user?.organizationId;
   if (!organizationId) { res.status(401).json({ message: "Unauthorized" }); return; }
 
-  const settings = await reminderRepository.updateAutomationSettings(organizationId, req.body);
-  res.json(settings);
+  try {
+    res.json(await reminderRepository.updateAutomationSettings(organizationId, req.body));
+  } catch (err) {
+    if (!(err instanceof reminderRepository.UnknownTemplateError)) throw err;
+    res.status(400).json({ message: "That message template no longer exists. Refresh the page and pick another." });
+  }
 }
 
 export async function listReminderLog(req: Request, res: Response): Promise<void> {
   const organizationId = req.user?.organizationId;
   if (!organizationId) { res.status(401).json({ message: "Unauthorized" }); return; }
 
-  const limit = req.query.limit ? Number(req.query.limit) : undefined;
+  const limit = positiveInt(req.query.limit, 50, 200);
   const log = await reminderRepository.listReminderLog(organizationId, limit);
   res.json(log);
 }

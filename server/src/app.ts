@@ -10,15 +10,25 @@ import cookieParser from "cookie-parser";
 import { errorMiddleware } from "./shared/middlewares/error.middleware";
 import revenueAutomationRouter from "./modules/revenue-automation";
 import jobsRouter from "./modules/system/jobs.routes";
+import healthRouter from "./modules/system/health.routes";
+import clientErrorsRouter from "./modules/system/clientErrors.routes";
+import { requestLogger, securityHeaders } from "./shared/middlewares/requestLogger.middleware";
+import { generalLimiter } from "./shared/middlewares/rate-limit.middleware";
 
 // express configuration
 const app = express();
+app.disable("x-powered-by");
+app.set("trust proxy", env.TRUST_PROXY ?? (env.NODE_ENV === "production" ? 1 : 0));
+
+app.use(requestLogger);
+app.use(securityHeaders);
 
 const normalizeOrigin = (value: string) => value.replace(/\/+$/, "");
 
 const allowedOrigins = Array.from(new Set([
-  "http://localhost:5173",
+  ...(env.NODE_ENV === "production" ? [] : ["http://localhost:5173"]),
   normalizeOrigin(env.FRONTEND_URL),
+  ...env.CORS_EXTRA_ORIGINS.split(",").map((o) => normalizeOrigin(o.trim())).filter(Boolean),
 ]));
 
 // CORS must run before body parsing — otherwise a parser error (e.g. a
@@ -30,7 +40,7 @@ app.use(cors({
     if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
       callback(null, true);
     } else {
-      callback(new Error(`CORS blocked: ${origin}`));
+      callback(Object.assign(new Error("This website isn't allowed to use the TraqBill API"), { status: 403 }));
     }
   },
   credentials: true,
@@ -39,6 +49,12 @@ app.use(cors({
   preflightContinue: false,
   optionsSuccessStatus: 204,
 }));
+
+// Never throttle health checks or Flutterwave: a dropped webhook is a
+// payment nobody sees. The webhook checks its signature before doing any work.
+app.use((req, res, next) =>
+  req.path === "/health" || req.path === "/payments/webhook" ? next() : generalLimiter(req, res, next)
+);
 
 // Cookie Middleware
 app.use(cookieParser());
@@ -57,11 +73,11 @@ app.use("/auth", authRouter); // Mount all auth routes under /auth
 app.use("/billing", billRouter ); // Mount all invoice and AI routes under /billing
 app.use("/revenue", revRouter); // Mount all revenue analytics routes under /revenue
 app.use("/clients", clientRouter); // Mount all client routes under /clients
+app.use("/health", healthRouter); // Uptime checks
+app.use("/client-errors", clientErrorsRouter); // Crash reports from the React app
+app.use("/admin/jobs", jobsRouter); // Queue health — operator only
+// Last: it's mounted at "/", so its auth check catches every path below it.
 app.use("/", revenueAutomationRouter); // Mounts /payment-links and /payments/webhook
-app.use("/admin/jobs", jobsRouter); // Queue health — counts, stuck jobs, recent failures
-
-// rate limiting
-// (add rate-limit.middleware here if/when it's wired in)
 
 // error handling — must be the LAST app.use() so it catches everything
 // above it, including body-parser errors like the 413 you just hit.

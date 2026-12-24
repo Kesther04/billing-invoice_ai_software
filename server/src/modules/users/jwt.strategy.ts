@@ -1,17 +1,14 @@
 // src/users/jwt.strategy.ts
 
+import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
+import { env } from "../../config/env";
+import { ACCESS_EXPIRY, REFRESH_EXPIRY } from "../../config/auth";
 import { Request, Response, NextFunction } from "express";
 import { JwtPayload, UserRole, OrganizationType } from "./user.types";
 
-const ACCESS_SECRET  = process.env.JWT_ACCESS_SECRET!;
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET!;
-const ACCESS_EXPIRY  = process.env.JWT_ACCESS_EXPIRY  ?? "15m";
-const REFRESH_EXPIRY = process.env.JWT_REFRESH_EXPIRY ?? "30d";
-
-if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
-  throw new Error("JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be defined");
-}
+const ACCESS_SECRET  = env.JWT_ACCESS_SECRET;
+const REFRESH_SECRET = env.JWT_REFRESH_SECRET;
 
 // ─── Sign ─────────────────────────────────────────────────────────────────────
 
@@ -20,7 +17,9 @@ export function signAccessToken(payload: Omit<JwtPayload, "iat" | "exp">): strin
 }
 
 export function signRefreshToken(payload: Omit<JwtPayload, "iat" | "exp">): string {
-  return jwt.sign(payload, REFRESH_SECRET, { expiresIn: REFRESH_EXPIRY } as jwt.SignOptions);
+  // jwtid makes each token unique. Without it, two logins in the same second
+  // produce identical tokens and the second fails on UserSession.tokenHash.
+  return jwt.sign(payload, REFRESH_SECRET, { expiresIn: REFRESH_EXPIRY, jwtid: randomUUID() } as jwt.SignOptions);
 }
 
 

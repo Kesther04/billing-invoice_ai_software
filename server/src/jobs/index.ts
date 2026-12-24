@@ -10,6 +10,7 @@ import { createRecurringInvoiceWorker } from "./workers/recurringInvoice.worker"
 import { createRiskScoringWorker } from "./workers/riskScoring.worker";
 import { createForecastWorker } from "./workers/forecast.worker";
 import { logger } from "../shared/utils/logger";
+import { captureError } from "../shared/utils/monitoring";
 
 let workers: Worker[] = [];
 
@@ -29,8 +30,9 @@ export async function startJobSystem(): Promise<void> {
 
   workers.forEach((worker) => {
     worker.on("failed", (job, err) => {
-      logger.error({ queue: worker.name, jobId: job?.id, err }, "[jobs] worker reported a failed job");
+      captureError(err, { source: `job:${worker.name}`, jobId: job?.id, jobName: job?.name, attempt: job?.attemptsMade });
     });
+    worker.on("error", (err) => logger.error({ err, queue: worker.name }, "[jobs] worker error"));
   });
 
   await registerScheduledJobs();

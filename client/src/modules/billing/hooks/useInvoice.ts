@@ -132,7 +132,7 @@ export function useInvoice() {
               : "Failed to create invoice.",
         }));
 
-        return null;
+        throw err; // the caller shows the reason
       }
     },
     [authLoading, accessToken]
@@ -175,7 +175,7 @@ export function useInvoice() {
               : "Failed to update invoice.",
         }));
 
-        return null;
+        throw err; // the caller shows the reason
       }
     },
     [authLoading, accessToken]
@@ -214,7 +214,7 @@ export function useInvoice() {
           ...s,
           error: err instanceof Error ? err.message : "Failed to send invoice.",
         }));
-        return null;
+        throw err; // the caller shows the reason
       } finally {
         setSending(false);
       }

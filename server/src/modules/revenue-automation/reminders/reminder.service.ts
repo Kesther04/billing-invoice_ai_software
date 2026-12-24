@@ -88,13 +88,17 @@ export async function processSendReminderJob(data: ReminderJobData): Promise<voi
   }
 
   const invoice = await reminderRepository.getInvoiceForReminder(data.invoiceId);
-  if (!invoice || invoice.balanceDue <= 0 || invoice.status === "paid" || invoice.status === "cancelled") {
+  if (!invoice || invoice.balanceDue <= 0 || ["paid", "cancelled", "draft"].includes(invoice.status)) {
     reminderEvents.emitReminderSkipped({ ...data, reason: "invoice no longer owes money" });
+    return;
+  }
+  if (await reminderRepository.wasReminderSent(invoice.id, rule.id)) {
+    reminderEvents.emitReminderSkipped({ ...data, reason: "already sent" });
     return;
   }
 
   if (!invoice.clientEmail) {
-    const reason = "no recipient email on file";
+    const reason = "this client has no email address";
     reminderEvents.emitReminderSkipped({ ...data, reason });
     await reminderRepository.createReminderLog({
       invoiceId: invoice.id, organizationId: invoice.organizationId, ruleId: rule.id,
@@ -105,7 +109,7 @@ export async function processSendReminderJob(data: ReminderJobData): Promise<voi
 
   const override = await reminderRepository.getRuleOverride(invoice.organizationId, rule.id);
   if (!override.automationEnabled || !override.ruleEnabled) {
-    const reason = !override.automationEnabled ? "automation disabled for this organization" : "this rule is disabled";
+    const reason = !override.automationEnabled ? "reminders are turned off" : "this reminder is turned off";
     reminderEvents.emitReminderSkipped({ ...data, reason });
     await reminderRepository.createReminderLog({
       invoiceId: invoice.id, organizationId: invoice.organizationId, ruleId: rule.id,
@@ -128,7 +132,7 @@ export async function processSendReminderJob(data: ReminderJobData): Promise<voi
       organizationId: invoice.organizationId,
       ruleId: rule.id,
       stage,
-      channel: override.template?.channel ?? "email",
+      channel: "email", // the only channel that sends today
       status: "sent",
       subject,
       aiGenerated: !!aiDraft,
@@ -146,24 +150,35 @@ export async function processSendReminderJob(data: ReminderJobData): Promise<voi
   }
 }
 
+/** How late a missed reminder may still go out. Long enough to cover a
+ *  weekend of downtime, short enough that old invoices never get a surprise
+ *  "final notice" when the system comes back. */
+const CATCH_UP_WINDOW_MS = 3 * DAY_MS;
+
+/** Safety net for reminders whose queue job was lost. Only the latest step an
+ *  invoice missed is sent, never the whole backlog, and never one that's
+ *  already in the log or that fell due before the invoice was sent. */
 export async function runMissedReminderSweep(): Promise<{ scheduled: number }> {
   const candidates = await reminderRepository.findReminderCandidates();
   const now = Date.now();
   let scheduled = 0;
 
   for (const invoice of candidates) {
-    for (const rule of REMINDER_RULES) {
-      const runAt = invoice.dueDate.getTime() + rule.offsetDays * DAY_MS;
-      if (runAt > now) continue;
+    if (!invoice.sentAt) continue;
 
-      const jobId = reminderJobId(invoice.id, rule.id);
-      const existing = await reminderQueue.getJob(jobId);
-      if (existing) continue;
+    const [missed] = REMINDER_RULES
+      .map((rule) => ({ rule, runAt: invoice.dueDate.getTime() + rule.offsetDays * DAY_MS }))
+      .filter(({ runAt }) => runAt <= now && now - runAt <= CATCH_UP_WINDOW_MS && runAt >= invoice.sentAt!.getTime())
+      .slice(-1);
+    if (!missed) continue;
 
-      const data: ReminderJobData = { invoiceId: invoice.id, organizationId: invoice.organizationId, ruleId: rule.id };
-      await reminderQueue.add("send", data, { jobId, delay: 0 });
-      scheduled += 1;
-    }
+    const jobId = reminderJobId(invoice.id, missed.rule.id);
+    if (await reminderQueue.getJob(jobId)) continue;
+    if ((await reminderRepository.getHandledRuleIds(invoice.id)).has(missed.rule.id)) continue;
+
+    const data: ReminderJobData = { invoiceId: invoice.id, organizationId: invoice.organizationId, ruleId: missed.rule.id };
+    await reminderQueue.add("send", data, { jobId, delay: 0 });
+    scheduled += 1;
   }
 
   return { scheduled };

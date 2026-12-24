@@ -5,18 +5,18 @@
 export interface CreateClientDto {
   organizationId: string;
   name:    string;
-  email?:  string;
-  phone?:  string;
-  company?: string;
-  address?: string;
+  email?:  string | null;
+  phone?:  string | null;
+  company?: string | null;
+  address?: string | null;
 }
 
 export interface UpdateClientDto {
   name?:    string;
-  email?:   string;
-  phone?:   string;
-  company?: string;
-  address?: string;
+  email?:   string | null;
+  phone?:   string | null;
+  company?: string | null;
+  address?: string | null;
 }
 
 export interface ListClientsQuery {

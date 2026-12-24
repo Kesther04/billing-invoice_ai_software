@@ -21,13 +21,17 @@ const MAX_CATCHUP_RUNS_PER_SCHEDULE = 24;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** End dates are stored at midnight but runs happen at noon, so without this
+ *  an invoice due on the end date itself was skipped. */
+const endOfDay = (d: Date) => d.getTime() + DAY_MS - 1;
+
 export interface GenerateDueInvoicesResult {
   generated: number;
   errors: { recurringInvoiceId: string; error: string }[];
 }
 
-export async function generateDueInvoices(now: Date = new Date()): Promise<GenerateDueInvoicesResult> {
-  const due = await recurringRepository.findDueRecurringInvoices(now);
+export async function generateDueInvoices(now: Date = new Date(), organizationId?: string): Promise<GenerateDueInvoicesResult> {
+  const due = await recurringRepository.findDueRecurringInvoices(now, organizationId);
 
   let generated = 0;
   const errors: GenerateDueInvoicesResult["errors"] = [];
@@ -45,20 +49,18 @@ export async function generateDueInvoices(now: Date = new Date()): Promise<Gener
 }
 
 /** Generates every invoice this one schedule owes as of `now` (usually
- *  just one; more if the cron missed a stretch of time), then advances
- *  nextRunDate/occurrencesCount/status in a single recordRun call. Returns
- *  how many invoices were created. */
+ *  just one; more if the cron missed a stretch of time), advancing the
+ *  schedule after each. Returns how many invoices were created. */
 async function generateForOne(rec: DueRecurringInvoiceRow, now: Date): Promise<number> {
   const template = rec.template as RecurringInvoiceTemplate;
 
   let cursor = rec.nextRunDate;
   let occurrences = rec.occurrencesCount;
   let created = 0;
-  let lastGeneratedInvoiceId: string | undefined;
 
   while (cursor.getTime() <= now.getTime() && created < MAX_CATCHUP_RUNS_PER_SCHEDULE) {
     if (rec.maxOccurrences != null && occurrences >= rec.maxOccurrences) break;
-    if (rec.endDate != null && cursor.getTime() > rec.endDate.getTime()) break;
+    if (rec.endDate != null && cursor.getTime() > endOfDay(rec.endDate)) break;
 
     const totals = computeInvoiceTotals(template.lineItems, template.taxRate, template.discountAmount);
     const issueDate = cursor;
@@ -93,24 +95,22 @@ async function generateForOne(rec: DueRecurringInvoiceRow, now: Date): Promise<n
       rec.createdById ?? undefined
     );
 
-    lastGeneratedInvoiceId = invoice.id;
     occurrences += 1;
     created += 1;
     cursor = computeNextRunDate(cursor, rec.frequency, rec.interval, rec.dayOfMonth ?? undefined);
+
+    // Recorded after every invoice, not once at the end: if a later one in a
+    // catch-up fails, the retry must not bill the earlier periods again.
+    const reachedEnd =
+      (rec.maxOccurrences != null && occurrences >= rec.maxOccurrences) ||
+      (rec.endDate != null && cursor.getTime() > endOfDay(rec.endDate));
+    await recurringRepository.recordRun(rec.id, {
+      nextRunDate:      cursor,
+      occurrencesCount: occurrences,
+      status:           reachedEnd ? "completed" : rec.status,
+      lastGeneratedInvoiceId: invoice.id,
+    });
   }
-
-  if (created === 0) return 0; // shouldn't happen given findDueRecurringInvoices' WHERE, but safe
-
-  const reachedEnd =
-    (rec.maxOccurrences != null && occurrences >= rec.maxOccurrences) ||
-    (rec.endDate != null && cursor.getTime() > rec.endDate.getTime());
-
-  await recurringRepository.recordRun(rec.id, {
-    nextRunDate:      cursor,
-    occurrencesCount: occurrences,
-    status:           reachedEnd ? "completed" : rec.status,
-    lastGeneratedInvoiceId,
-  });
 
   return created;
 }

@@ -74,7 +74,9 @@ function recalc(inv: Invoice): Invoice {
 const FILTER_TABS: { value: InvoiceStatus | "all"; label: string }[] = [
   { value: "all",       label: "All" },
   { value: "draft",     label: "Draft" },
-  { value: "pending",   label: "Pending" },
+  { value: "pending",   label: "Sent" },
+  { value: "viewed",    label: "Viewed" },
+  { value: "partially_paid", label: "Part paid" },
   { value: "paid",      label: "Paid" },
   { value: "overdue",   label: "Overdue" },
   { value: "cancelled", label: "Cancelled" },
@@ -253,13 +255,13 @@ export default function InvoiceListPage() {
 
     setSendError(null);
 
-    const result = await sendInvoice(activeInvoice.id);
-
-    if (result) {
+    try {
+      const result = await sendInvoice(activeInvoice.id);
+      if (!result) return;
       setInvoices((prev) => prev.map((inv) => (inv.id === result.id ? result : inv)));
       setView({ name: "preview", invoice: result });
-    } else {
-      setSendError("Couldn't send this invoice. Please try again.");
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : "Couldn't send this invoice. Please try again.");
     }
   }, [activeInvoice, sendInvoice]);
 

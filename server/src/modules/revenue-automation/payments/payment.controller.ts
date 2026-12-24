@@ -1,4 +1,5 @@
 // server/src/modules/revenue-automation/payments/payment.controller.ts
+import { sendUnexpectedError } from "../../../shared/utils/httpError";
 import type { Request, Response } from "express";
 import * as paymentService from "./payment.service";
 import { NotFoundError, ValidationError } from "./payment.service";
@@ -16,7 +17,7 @@ export async function generatePaymentLink(req: Request, res: Response): Promise<
     );
     res.status(201).json(link);
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -29,7 +30,7 @@ export async function listPaymentLinks(req: Request, res: Response): Promise<voi
     const links = await paymentService.listPaymentLinks(organizationId);
     res.status(200).json(links);
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -43,11 +44,8 @@ export async function flutterwaveWebhook(req: Request, res: Response): Promise<v
   res.status(result.status).json(result.body);
 }
 
-function handleError(err: unknown, res: Response): void {
+function handleError(err: unknown, req: Request, res: Response): void {
   if (err instanceof NotFoundError)      res.status(404).json({ message: err.message });
   else if (err instanceof ValidationError) res.status(400).json({ message: err.message });
-  else {
-    console.error("[payment.controller]", err);
-    res.status(500).json({ message: err instanceof Error ? err.message : "Internal server error" });
-  }
+  else sendUnexpectedError(err, req, res);
 }

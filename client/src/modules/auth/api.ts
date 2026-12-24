@@ -1,4 +1,4 @@
-import { apiClient } from "../../shared/api/client"; // Path to your axios client
+import { apiClient, refreshSession } from "../../shared/api/client"; // Path to your axios client
 
 export const authService = {
   login: async (email: string, password: string) => {
@@ -36,15 +36,10 @@ export const authService = {
     return response.data;
   },
 
-  refresh: async () => {
-    const response = await apiClient.post("/auth/refresh");
-    console.log("Refresh API Response:", response.data);
-    return response.data;
-  },
+  refresh: () => refreshSession(),
 
   logout: async () => {
     const response = await apiClient.post("/auth/logout");
-    console.log("Logout API Response:", response.data);
     return response.data;
   },
 

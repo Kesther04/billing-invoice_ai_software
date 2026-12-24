@@ -94,20 +94,13 @@ export default function MainLayout(): React.ReactElement {
           />
         </div>
 
-        {/* Page content */}
-        <motion.main
-          animate={{ paddingLeft: sidebarWidth }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="hidden md:block pt-16 min-h-screen"
+        {/* Page content. One <Outlet />: rendering a desktop and a mobile copy
+            mounted every page twice and doubled every API call. */}
+        <main
+          style={{ "--sidebar-width": `${sidebarWidth}px` } as React.CSSProperties}
+          className="pt-16 min-h-screen transition-[padding] duration-300 md:pl-[var(--sidebar-width)]"
         >
-          <div className="p-6 lg:p-8">
-            <Outlet />
-          </div>
-        </motion.main>
-
-        {/* Mobile content */}
-        <main className="md:hidden pt-16 min-h-screen">
-          <div className="p-4">
+          <div className="p-4 md:p-6 lg:p-8">
             <Outlet />
           </div>
         </main>

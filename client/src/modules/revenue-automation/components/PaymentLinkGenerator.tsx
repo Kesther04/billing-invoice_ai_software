@@ -2,12 +2,14 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link2, Copy, Check, ExternalLink, Loader2 } from "lucide-react";
 import type { PaymentLink } from "../types";
+import type { Invoice } from "../../billing/types";
 
 interface Props {
   dark: boolean;
   links: PaymentLink[];
   generatingLink: boolean;
-  onGenerate: (invoiceId: string, invoiceNumber: string, clientName: string, amount: number) => void;
+  invoices: Invoice[];
+  onGenerate: (invoiceId: string) => void;
 }
 
 const statusConfig = {
@@ -37,20 +39,16 @@ function CopyButton({ text, dark }: { text: string; dark: boolean }) {
   );
 }
 
-export default function PaymentLinkGenerator({ dark, links, generatingLink, onGenerate }: Props) {
+export default function PaymentLinkGenerator({ dark, links, invoices, generatingLink, onGenerate }: Props) {
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ invoiceId: "", invoiceNumber: "", clientName: "", amount: "" });
+  const [invoiceId, setInvoiceId] = useState("");
+  const payable = invoices.filter((inv) => !["draft", "paid", "cancelled"].includes(inv.status) && inv.balanceDue > 0);
 
   const handleSubmit = () => {
-    if (!form.invoiceNumber || !form.clientName || !form.amount) return;
-    onGenerate(
-      form.invoiceId || `inv-${Date.now()}`,
-      form.invoiceNumber,
-      form.clientName,
-      parseFloat(form.amount) || 0,
-    );
+    if (!invoiceId) return;
+    onGenerate(invoiceId);
     setShowForm(false);
-    setForm({ invoiceId: "", invoiceNumber: "", clientName: "", amount: "" });
+    setInvoiceId("");
   };
 
   const cardBg = dark ? "bg-[#0f1117] border-slate-800" : "bg-white border-slate-200";
@@ -87,16 +85,22 @@ export default function PaymentLinkGenerator({ dark, links, generatingLink, onGe
             className="overflow-hidden"
           >
             <div className={`rounded-xl p-4 mb-4 border ${dark ? "bg-slate-900/50 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
-              <div className="grid grid-cols-2 gap-3 mb-3">
-                <input className={inputCls} placeholder="Invoice #" value={form.invoiceNumber} onChange={(e) => setForm((f) => ({ ...f, invoiceNumber: e.target.value }))} />
-                <input className={inputCls} placeholder="Client Name" value={form.clientName} onChange={(e) => setForm((f) => ({ ...f, clientName: e.target.value }))} />
-              </div>
-              <div className="grid grid-cols-2 gap-3 mb-3">
-                <input className={inputCls} type="number" placeholder="Amount (USD)" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} />
-                <input className={inputCls} placeholder="Invoice ID (optional)" value={form.invoiceId} onChange={(e) => setForm((f) => ({ ...f, invoiceId: e.target.value }))} />
-              </div>
+              {payable.length === 0 ? (
+                <p className={`text-xs mb-3 ${dark ? "text-slate-400" : "text-slate-500"}`}>
+                  No sent invoices are waiting for payment. Send an invoice first and it will appear here.
+                </p>
+              ) : (
+                <select aria-label="Invoice" className={`${inputCls} mb-3`} value={invoiceId} onChange={(e) => setInvoiceId(e.target.value)}>
+                  <option value="">Choose an unpaid invoice…</option>
+                  {payable.map((inv) => (
+                    <option key={inv.id} value={inv.id}>
+                      {inv.invoiceNumber} · {inv.to.name || inv.to.company || inv.to.email} · {fmt(inv.balanceDue, inv.currency)}
+                    </option>
+                  ))}
+                </select>
+              )}
               <div className="flex gap-2">
-                <button onClick={handleSubmit} disabled={generatingLink} className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors disabled:opacity-60">
+                <button onClick={handleSubmit} disabled={generatingLink || !invoiceId} className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors disabled:opacity-60">
                   {generatingLink ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
                   {generatingLink ? "Generating…" : "Generate"}
                 </button>

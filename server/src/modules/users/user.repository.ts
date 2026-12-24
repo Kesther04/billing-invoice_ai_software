@@ -178,11 +178,13 @@ export async function findValidResetToken(token: string): Promise<PasswordResetT
   });
 }
 
-export async function markResetTokenUsed(tokenId: string): Promise<void> {
-  await prisma.passwordResetToken.update({
-    where: { id: tokenId },
+/** False when another request used the token first. */
+export async function markResetTokenUsed(tokenId: string): Promise<boolean> {
+  const { count } = await prisma.passwordResetToken.updateMany({
+    where: { id: tokenId, usedAt: null },
     data:  { usedAt: new Date() },
   });
+  return count === 1;
 }
 
 export async function updateUserPassword(userId: string, passwordHash: string): Promise<void> {

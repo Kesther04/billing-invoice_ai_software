@@ -8,6 +8,8 @@ import type {
   UpdateRecurringInvoiceBody,
 } from "./recurring.types";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 type RecurringInvoiceRow = {
   id: string;
   clientId: string | null;
@@ -99,9 +101,13 @@ export async function updateRecurringInvoice(
   // Changing frequency/interval/dayOfMonth/startDate re-anchors the
   // schedule from today rather than silently leaving a stale nextRunDate
   // computed under the old settings in place.
+  // The edit form sends every field, so compare values: fixing a typo in a
+  // line item must not move the next invoice.
   const scheduleChanged =
-    body.frequency !== undefined || body.interval !== undefined ||
-    body.dayOfMonth !== undefined || body.startDate !== undefined;
+    (body.frequency !== undefined && body.frequency !== existing.frequency) ||
+    (body.interval !== undefined && body.interval !== existing.interval) ||
+    (body.dayOfMonth !== undefined && body.dayOfMonth !== existing.dayOfMonth) ||
+    (body.startDate !== undefined && body.startDate !== existing.startDate.toISOString().split("T")[0]);
 
   let nextRunDate = existing.nextRunDate;
   let dayOfMonth = existing.dayOfMonth;
@@ -110,7 +116,14 @@ export async function updateRecurringInvoice(
     const frequency = (body.frequency ?? existing.frequency) as CreateRecurringInvoiceBody["frequency"];
     const startDate = body.startDate ? new Date(body.startDate) : existing.startDate;
     dayOfMonth = frequency === "weekly" ? null : resolveAnchorDay(startDate, body.dayOfMonth ?? existing.dayOfMonth ?? undefined);
-    const base = startDate > new Date() ? startDate : new Date();
+    // Once a schedule has billed, never land on today again.
+    const earliest = new Date(Date.now() + (existing.occurrencesCount > 0 ? DAY_MS : 0));
+    let base = startDate > earliest ? startDate : earliest;
+    if (frequency === "weekly" && base !== startDate) {
+      // Stay on the start date's weekday.
+      const weeks = Math.ceil((earliest.getTime() - startDate.getTime()) / (7 * DAY_MS));
+      base = new Date(startDate.getTime() + weeks * 7 * DAY_MS);
+    }
     nextRunDate = computeFirstRunDate(base, frequency, dayOfMonth ?? undefined);
   }
 
@@ -158,9 +171,9 @@ export type DueRecurringInvoiceRow = {
   template: unknown;
 };
 
-export async function findDueRecurringInvoices(asOf: Date): Promise<DueRecurringInvoiceRow[]> {
+export async function findDueRecurringInvoices(asOf: Date, organizationId?: string): Promise<DueRecurringInvoiceRow[]> {
   const rows = await prisma.recurringInvoice.findMany({
-    where: { status: "active", nextRunDate: { lte: asOf } },
+    where: { status: "active", nextRunDate: { lte: asOf }, ...(organizationId ? { organizationId } : {}) },
   });
   return rows as unknown as DueRecurringInvoiceRow[];
 }

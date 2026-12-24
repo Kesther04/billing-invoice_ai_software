@@ -1,5 +1,6 @@
 // server/src/modules/revenue-automation/payments/payment.events.ts
 import { EventEmitter } from "node:events";
+import { logger } from "../../../shared/utils/logger";
 
 export interface InvoicePaymentEvent {
   invoiceId:  string;
@@ -39,9 +40,9 @@ export const paymentEvents = new PaymentEvents();
 // Baseline subscribers so neither event is a silent no-op before anything
 // else hooks in.
 paymentEvents.on("invoice.paid", (payload: InvoicePaymentEvent) => {
-  console.log("[payment.events] invoice.paid", payload);
+  logger.info(payload, "[payment.events] invoice.paid");
 });
 
 paymentEvents.on("invoice.partially_paid", (payload: InvoicePaymentEvent) => {
-  console.log("[payment.events] invoice.partially_paid", payload);
+  logger.info(payload, "[payment.events] invoice.partially_paid");
 });

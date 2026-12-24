@@ -1,10 +1,14 @@
 import Groq from "groq-sdk";
 import { env } from "../../../config/env";
+import { logger } from "../../../shared/utils/logger";
 import { getSystemPrompt, buildUserMessage } from "./ai.prompt";
 import { parseAIResponse, ParseError } from "./ai.parser";
 import * as aiRepository from "./ai.repository";
 import { linkRecipient } from "../invoices/invoice.service";
 import type { GenerateInvoiceResponse, PromptRunDTO } from "./ai.types";
+
+/** Safe to show the user as is. */
+export class AIDraftError extends Error {}
 
 const client = new Groq({
   apiKey: env.GROQ_API_KEY!,
@@ -13,7 +17,7 @@ const client = new Groq({
 /**
  * Generates a structured invoice draft from a natural language prompt.
  * Persists the PromptRun (success or failure) for history.
- * Returns the draft + promptRunId, never saves an Invoice itself.
+ * Saves the result as a draft invoice and returns it for review.
  */
 export async function generateInvoiceDraft(params: {
   prompt: string;
@@ -43,14 +47,14 @@ export async function generateInvoiceDraft(params: {
     }
     rawResponse = choice.message.content;
   } catch (err) {
-    const message = err instanceof Error ? err.message : "LLM call failed";
     await aiRepository.createErrorRun({
       prompt,
-      error: message,
+      error: "The AI assistant wasn't available.",
       organizationId,
       createdById,
     });
-    throw new Error("Failed to reach the AI service. Please try again.");
+    logger.error({ err, organizationId }, "[ai] invoice drafting call failed");
+    throw new AIDraftError("The AI assistant isn't responding right now. Try again shortly, or fill in the invoice yourself.");
   }
 
   let draft;
@@ -67,7 +71,7 @@ export async function generateInvoiceDraft(params: {
       organizationId,
       createdById,
     });
-    throw new Error(message);
+    throw new AIDraftError(message);
   }
 
   // The sender is always the logged-in user, never whatever the model

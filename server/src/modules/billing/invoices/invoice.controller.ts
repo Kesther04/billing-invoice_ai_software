@@ -1,6 +1,7 @@
+import { sendUnexpectedError } from "../../../shared/utils/httpError";
 import type { Request, Response } from "express";
 import * as invoiceService from "./invoice.service";
-import { NotFoundError, ValidationError } from "./invoice.service";
+import { NotFoundError, UpstreamError, ValidationError } from "./invoice.service";
 import type { CreateInvoiceBody, UpdateInvoiceBody } from "./invoice.types";
 
 /* ── POST /billing/invoices ──────────────────────────────────────────────────── */
@@ -21,7 +22,7 @@ export async function createInvoice(req: Request, res: Response): Promise<void> 
     );
     res.status(201).json(invoice);
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -39,7 +40,7 @@ export async function listInvoices(req: Request, res: Response): Promise<void> {
     const invoices = await invoiceService.listInvoices(organizationId, { status, clientId });
     res.status(200).json(invoices);
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -56,7 +57,7 @@ export async function getInvoice(req: Request, res: Response): Promise<void> {
     const invoice = await invoiceService.getInvoice((req as any).params.id, organizationId);
     res.status(200).json(invoice);
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -77,7 +78,7 @@ export async function updateInvoice(req: Request, res: Response): Promise<void> 
     );
     res.status(200).json(invoice);
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -94,7 +95,7 @@ export async function deleteInvoice(req: Request, res: Response): Promise<void> 
     await invoiceService.deleteInvoice((req as any).params.id, organizationId);
     res.status(204).send();
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -109,7 +110,7 @@ export async function sendInvoice(req: Request, res: Response): Promise<void> {
     const invoice = await invoiceService.sendInvoice((req as any).params.id, organizationId, senderEmail);
     res.status(200).json(invoice);
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -119,7 +120,7 @@ export async function getPublicInvoice(req: Request, res: Response): Promise<voi
     const invoice = await invoiceService.getPublicInvoice((req as any).params.token);
     res.status(200).json(invoice);
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -138,8 +139,9 @@ export async function trackInvoiceView(req: Request, res: Response): Promise<voi
   }
 }
 
-function handleError(err: unknown, res: Response): void {
+function handleError(err: unknown, req: Request, res: Response): void {
   if (err instanceof NotFoundError) res.status(404).json({ message: err.message });
   else if (err instanceof ValidationError) res.status(400).json({ message: err.message });
-  else res.status(500).json({ message: err instanceof Error ? err.message : "Internal server error" });
+  else if (err instanceof UpstreamError) res.status(502).json({ message: err.message });
+  else sendUnexpectedError(err, req, res);
 }

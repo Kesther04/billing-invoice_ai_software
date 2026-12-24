@@ -3,8 +3,8 @@
 
 import bcrypt    from "bcryptjs";
 import crypto    from "crypto";
-import nodemailer from "nodemailer";
-import { env } from "../../config/env";
+import { logger } from "../../shared/utils/logger";
+import { frontendUrl, mailer, senderAddress } from "../../shared/utils/mailer";
 import { hashToken } from "./hash";
 
 import {
@@ -40,6 +40,7 @@ import {
   findUserSessionByTokenHash,
   updateUserSession,
   revokeUserSession,
+  deleteAllUserSessions,
 } from "./user.repository";
 import { REFRESH_MAX_AGE } from "../../config/auth";
 
@@ -50,33 +51,21 @@ import { REFRESH_MAX_AGE } from "../../config/auth";
 const SALT_ROUNDS        = 12;
 const RESET_EXPIRY_MS    = 60 * 60 * 1000; // 1 hour
 
-// ─── Mailer setup ─────────────────────────────────────────────────────────────
-// Reads from the validated `env` object (not raw process.env) so a missing
-// or misspelled SMTP var fails the server at boot, not silently at send time.
-
-const mailer = nodemailer.createTransport({
-  host:   env.SMTP_HOST,
-  port:   Number(env.SMTP_PORT),
-  secure: env.SMTP_SECURE === "true",
-  auth: {
-    user: env.SMTP_USER,
-    pass: env.SMTP_PASS,
-  },
-});
+// ─── Mailer ───────────────────────────────────────────────────────────────────
 
 // Verify the SMTP connection once at startup so a bad host/credentials shows
 // up immediately in your deploy logs, instead of only on someone's first
 // password-reset attempt in production.
 mailer.verify().then(
-  () => console.log("[mailer] SMTP connection verified — ready to send"),
-  (err) => console.error("[mailer] SMTP verification failed — reset emails will NOT send:", err)
+  () => logger.info("[mailer] SMTP connection verified"),
+  (err) => logger.error({ err }, "[mailer] SMTP verification failed: no email will be sent until this is fixed")
 );
 
 async function sendResetEmail(toEmail: string, token: string): Promise<void> {
-  const url = `${env.FRONTEND_URL.replace(/\/+$/, "")}/auth/reset-password?token=${token}`;
+  const url = frontendUrl(`/auth/reset-password?token=${token}`);
 
   await mailer.sendMail({
-    from:    `"TraqBill" <${env.SMTP_FROM}>`,
+    from:    senderAddress(),
     to:      toEmail,
     subject: "Reset your TraqBill password",
     html: `
@@ -257,7 +246,7 @@ export async function forgotPassword(dto: ForgotPasswordDto): Promise<void> {
   await createPasswordResetToken({
     userId:         user.id,
     organizationId: user.organizationId,
-    token:          rawToken,
+    token:          hashToken(rawToken), // a leaked database can't be used to reset passwords
     expiresAt,
   });
 
@@ -269,7 +258,7 @@ export async function forgotPassword(dto: ForgotPasswordDto): Promise<void> {
   try {
     await sendResetEmail(user.email, rawToken);
   } catch (err) {
-    console.error("[auth.service] Reset email failed to send:", err);
+    logger.error({ err, userId: user.id }, "[auth] reset email failed to send");
     throw new Error("EMAIL_SEND_FAILED");
   }
 }
@@ -277,17 +266,24 @@ export async function forgotPassword(dto: ForgotPasswordDto): Promise<void> {
 // ─── Reset Password ───────────────────────────────────────────────────────────
 
 export async function resetPassword(dto: ResetPasswordDto): Promise<void> {
-  const record = await findValidResetToken(dto.token);
+  const record = await findValidResetToken(hashToken(dto.token));
   if (!record) throw new Error("INVALID_OR_EXPIRED_TOKEN");
 
   const passwordHash = await bcrypt.hash(dto.newPassword, SALT_ROUNDS);
 
+  // Claim the token first, so two simultaneous requests can't both use it.
+  if (!(await markResetTokenUsed(record.id))) throw new Error("INVALID_OR_EXPIRED_TOKEN");
   await updateUserPassword(record.userId, passwordHash);
-  await markResetTokenUsed(record.id);
+  // Whoever prompted the reset may be signed in: end every session.
+  await deleteAllUserSessions(record.userId);
 }
 
 export async function refreshSession(refreshToken: string) {
-  const payload = verifyRefreshToken(refreshToken);
+  try {
+    verifyRefreshToken(refreshToken);
+  } catch {
+    throw new Error("INVALID_REFRESH_TOKEN");
+  }
 
   const tokenHash = hashToken(refreshToken);
 
@@ -324,7 +320,7 @@ export async function refreshSession(refreshToken: string) {
   await updateUserSession(session.id, {
     tokenHash: hashToken(newRefreshToken),
     lastUsedAt: new Date(),
-    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    expiresAt: new Date(Date.now() + REFRESH_MAX_AGE),
   });
 
   return {

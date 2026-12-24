@@ -94,7 +94,7 @@ export function findDraftViolations(
   // Any currency-looking number in the draft must match the invoice's own
   // balance or total (format-tolerant) — anything else is an invented amount.
   const allowedAmounts = new Set([invoice.balanceDue, invoice.total].map((n) => n.toFixed(2)));
-  const amountMatches = text.match(/(?:[$£€₦]|usd|ngn|eur|gbp)\s?[\d,]+(?:\.\d{1,2})?/gi) ?? [];
+  const amountMatches = text.match(/(?:[$£€₦₵]|usd|ngn|eur|gbp|ghs|kes|ksh|zar|cad)\s?[\d,]+(?:\.\d{1,2})?/gi) ?? [];
   for (const raw of amountMatches) {
     const numeric = raw.replace(/[^\d.]/g, "");
     if (!numeric) continue;

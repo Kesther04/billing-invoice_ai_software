@@ -5,6 +5,9 @@ import {
   getPublicInvoice, trackInvoiceView,
 } from "./invoice.controller";
 import { authMiddleware } from "../../../shared/middlewares/auth.middleware";
+import { sendLimiter } from "../../../shared/middlewares/rate-limit.middleware";
+import { validateBody } from "../../../shared/middlewares/validate.middleware";
+import { createInvoiceSchema, updateInvoiceSchema } from "../../../shared/validators/invoice.validator";
 
 const router = Router();
 
@@ -18,11 +21,11 @@ router.post("/public/:token/view",  trackInvoiceView);
 
 router.use(authMiddleware);
 
-router.post("/",          createInvoice);
+router.post("/",          validateBody(createInvoiceSchema), createInvoice);
 router.get("/",           listInvoices);
 router.get("/:id",        getInvoice);
-router.patch("/:id",      updateInvoice);
+router.patch("/:id",      validateBody(updateInvoiceSchema), updateInvoice);
 router.delete("/:id",     deleteInvoice);
-router.post("/:id/send",  sendInvoice);
+router.post("/:id/send",  sendLimiter, sendInvoice);
 
 export default router;

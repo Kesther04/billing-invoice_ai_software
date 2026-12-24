@@ -6,10 +6,11 @@ import { DashboardPage } from "../modules/revenue-intelligence";
 import { AutomationSettingsPage } from "../modules/revenue-automation";
 import { ClientsPage, ClientRiskPage } from "../modules/clients";
 import HomeLandingPage from "./Home";
-
-
+import ErrorPage from "./ErrorPage";
 
 export const router = createBrowserRouter([
+  // One parent so a crash on any page shows ErrorPage, never a blank screen.
+  { errorElement: <ErrorPage />, children: [
   {
     path: "/",
     element: <HomeLandingPage />,
@@ -86,4 +87,5 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  ] },
 ]);

@@ -49,7 +49,11 @@ export function computeFirstRunDate(
   if (frequency === "weekly") {
     return new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), startDate.getUTCDate(), 12, 0, 0));
   }
-  return addMonthsClamped(startDate, 0, resolveAnchorDay(startDate, dayOfMonth));
+  const first = addMonthsClamped(startDate, 0, resolveAnchorDay(startDate, dayOfMonth));
+  // "The 5th, starting on the 24th" means the 5th of next month, not a
+  // 5th that has already gone by.
+  const startDay = Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), startDate.getUTCDate());
+  return first.getTime() < startDay ? addMonthsClamped(startDate, 1, resolveAnchorDay(startDate, dayOfMonth)) : first;
 }
 
 /**

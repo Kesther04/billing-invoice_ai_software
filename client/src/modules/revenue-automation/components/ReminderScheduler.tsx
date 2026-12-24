@@ -11,8 +11,8 @@ interface Props {
 
 const CHANNELS = [
   { value: "email", label: "Email" },
-  { value: "sms", label: "SMS" },
-  { value: "whatsapp", label: "WhatsApp" },
+  { value: "sms", label: "SMS (coming soon)" },
+  { value: "whatsapp", label: "WhatsApp (coming soon)" },
 ] as const;
 
 const STAGE_LABEL: Record<ReminderRule["stage"], { label: string; cls: string }> = {
@@ -52,7 +52,7 @@ export default function ReminderScheduler({ dark, rules, templates, onToggle, on
       <div className="mb-5">
         <h3 className={`text-sm font-semibold ${dark ? "text-slate-200" : "text-slate-800"}`}>Escalation Schedule</h3>
         <p className={`text-xs mt-0.5 ${dark ? "text-slate-500" : "text-slate-400"}`}>
-          A gentle nudge before the due date, escalating to a firm follow-up and finally a formal notice.
+          A gentle nudge before the due date, then a firm follow-up, then a formal notice. AI writes each one; if it can't, your backup template is sent.
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export default function ReminderScheduler({ dark, rules, templates, onToggle, on
                       className={selectCls}
                     >
                       {CHANNELS.map((c) => (
-                        <option key={c.value} value={c.value}>{c.label}</option>
+                        <option key={c.value} value={c.value} disabled={c.value !== "email"}>{c.label}</option>
                       ))}
                     </select>
 
@@ -91,9 +91,9 @@ export default function ReminderScheduler({ dark, rules, templates, onToggle, on
                       onChange={(e) => onUpdate(rule.id, { templateId: e.target.value || null })}
                       className={selectCls}
                     >
-                      <option value="">AI-drafted (default)</option>
+                      <option value="">Backup: standard message</option>
                       {templates.map((tpl) => (
-                        <option key={tpl.id} value={tpl.id}>{tpl.name}</option>
+                        <option key={tpl.id} value={tpl.id}>Backup: {tpl.name}</option>
                       ))}
                     </select>
                   </div>

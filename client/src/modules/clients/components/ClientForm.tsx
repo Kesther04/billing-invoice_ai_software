@@ -33,13 +33,14 @@ export function ClientForm({ initialValues, onSubmit, onCancel, submitting, dark
     try {
       await onSubmit({
         name:    name.trim(),
-        email:   email.trim()   || undefined,
-        phone:   phone.trim()   || undefined,
-        company: company.trim() || undefined,
-        address: address.trim() || undefined,
+        // Sent even when blank, so clearing a field actually clears it.
+        email:   email.trim(),
+        phone:   phone.trim(),
+        company: company.trim(),
+        address: address.trim(),
       });
     } catch (err: any) {
-      setFormError(err?.response?.data?.message ?? "Something went wrong");
+      setFormError(err?.message ?? "Couldn't save this client. Please try again.");
     }
   }
 

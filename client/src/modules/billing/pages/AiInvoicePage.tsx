@@ -8,6 +8,7 @@ import { invoiceBillingService } from "../api";
 import type { Invoice, LineItem, ParsedInvoiceDraft } from "../types";
 import InvoicePromptInput from "../components/InvoicePromptInput";
 import InvoicePreview from "../components/InvoicePreview";
+import ErrorBanner from "../../../shared/components/ErrorBanner";
 import InvoiceEditor from "../components/InvoiceEditor";
 import PromptHistoryList from "../components/PromptHistoryList";
 
@@ -28,11 +29,19 @@ function withDefaults(draft: Partial<ParsedInvoiceDraft>): Partial<Invoice> {
     currency: DEFAULT_CURRENCY,
     taxRate: 0,
     discountAmount: 0,
-    lineItems: draft.lineItems,
     from: draft.fromParty,
     to: draft.toParty,
     ...draft,
+    // Drafts arrive without ids. The editor finds a line by its id, so
+    // without these, editing one line changed all of them.
+    lineItems: (draft.lineItems ?? []).map((li) => ({ ...li, id: li.id ?? crypto.randomUUID() })),
   };
+}
+
+function recalc(d: Partial<Invoice>): Partial<Invoice> {
+  const subtotal = (d.lineItems ?? []).reduce((s, li) => s + li.total, 0);
+  const taxAmount = subtotal * ((d.taxRate ?? 0) / 100);
+  return { ...d, subtotal, taxAmount, total: subtotal + taxAmount - (d.discountAmount ?? 0) };
 }
 
 export default function AiInvoicePage() {
@@ -44,6 +53,7 @@ export default function AiInvoicePage() {
   const [draft, setDraft] = useState<Partial<Invoice> | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     loadHistory();
@@ -65,7 +75,7 @@ export default function AiInvoicePage() {
   };
 
   const updateInvoice = (updates: Partial<Invoice>) => {
-    setDraft((d) => ({ ...(d ?? {}), ...updates }));
+    setDraft((d) => recalc({ ...(d ?? {}), ...updates }));
   };
 
   const updateLineItem = (id: string, updates: Partial<LineItem>) => {
@@ -76,9 +86,7 @@ export default function AiInvoicePage() {
           ? { ...li, ...updates, total: (updates.quantity ?? li.quantity) * (updates.unitPrice ?? li.unitPrice) }
           : li
       );
-      const subtotal = lineItems.reduce((s, li) => s + li.total, 0);
-      const taxAmount = subtotal * ((d.taxRate ?? 0) / 100);
-      return { ...d, lineItems, subtotal, taxAmount, total: subtotal + taxAmount - (d.discountAmount ?? 0) };
+      return recalc({ ...d, lineItems });
     });
   };
 
@@ -93,9 +101,7 @@ export default function AiInvoicePage() {
     setDraft((d) => {
       if (!d) return d;
       const lineItems = (d.lineItems ?? []).filter((li) => li.id !== id);
-      const subtotal = lineItems.reduce((s, li) => s + li.total, 0);
-      const taxAmount = subtotal * ((d.taxRate ?? 0) / 100);
-      return { ...d, lineItems, subtotal, taxAmount, total: subtotal + taxAmount - (d.discountAmount ?? 0) };
+      return recalc({ ...d, lineItems });
     });
   };
 
@@ -105,6 +111,7 @@ export default function AiInvoicePage() {
   const handleSave = async () => {
     if (!draft) return;
     setIsSaving(true);
+    setSaveError(null);
     try {
       // The server already saved a draft invoice for this generation:
       // update that one so saving never leaves a duplicate behind.
@@ -118,12 +125,14 @@ export default function AiInvoicePage() {
         setSaved(false);
         navigate(`/billing/invoices/${saved.id}`);
       }, 900);
-    } catch {
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : "Couldn't save this invoice. Please try again.");
       setIsSaving(false);
     }
   };
 
   const reset = () => {
+    setSaveError(null);
     setDraft(null);
     setStep("describe");
   };
@@ -169,6 +178,8 @@ export default function AiInvoicePage() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {saveError && <ErrorBanner message={saveError} dark={dark} className="mb-5" />}
 
         {/* Step content */}
         <AnimatePresence mode="wait">

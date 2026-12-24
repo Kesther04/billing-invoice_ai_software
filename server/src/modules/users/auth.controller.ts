@@ -14,27 +14,28 @@ import {
   logout,
 } from "./auth.service";
 import { REFRESH_MAX_AGE } from "../../config/auth";
+import { sendUnexpectedError } from "../../shared/utils/httpError";
+import { logger } from "../../shared/utils/logger";
 
 // ─── Error map ────────────────────────────────────────────────────────────────
 
 const SERVICE_ERRORS: Record<string, { status: number; message: string }> = {
   EMAIL_TAKEN:              { status: 409, message: "An account with this email already exists" },
-  INVALID_INVITE_CODE:      { status: 400, message: "Invalid invite code — no matching organization found" },
+  INVALID_INVITE_CODE:      { status: 400, message: "That invite code doesn't match any organization. Check it with your admin." },
   INVALID_CREDENTIALS:      { status: 401, message: "Invalid email or password" },
-  INVALID_REFRESH_TOKEN:    { status: 401, message: "Invalid or expired refresh token" },
+  INVALID_REFRESH_TOKEN:    { status: 401, message: "Your session has expired. Please sign in again." },
   ORG_NOT_FOUND:            { status: 500, message: "Associated organization not found" },
   INVALID_OR_EXPIRED_TOKEN: { status: 400, message: "This reset link is invalid or has expired" },
   EMAIL_SEND_FAILED:        { status: 502, message: "We couldn't send the reset email right now. Please try again in a few minutes." },
 };
 
-function handleError(err: unknown, res: Response): void {
+function handleError(err: unknown, req: Request, res: Response): void {
   if (err instanceof Error && SERVICE_ERRORS[err.message]) {
     const { status, message } = SERVICE_ERRORS[err.message];
     res.status(status).json({ success: false, message });
     return;
   }
-  console.error("[auth.controller]", err);
-  res.status(500).json({ success: false, message: "Internal server error" });
+  sendUnexpectedError(err, req, res);
 }
 
 
@@ -48,7 +49,7 @@ export async function registerIndividualHandler(req: Request, res: Response): Pr
     const response = setRefreshTokenCookie(res, result);
     res.status(201).json({ success: true, data: response });
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -62,7 +63,7 @@ export async function registerCreateOrgHandler(req: Request, res: Response): Pro
     const response = setRefreshTokenCookie(res, result);
     res.status(201).json({ success: true, data: response });
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -76,7 +77,7 @@ export async function registerJoinOrgHandler(req: Request, res: Response): Promi
     const response = setRefreshTokenCookie(res, result);
     res.status(201).json({ success: true, data: response });
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -90,7 +91,7 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
     const response = setRefreshTokenCookie(res, result);
     res.status(200).json({ success: true, data: response });
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -110,7 +111,7 @@ export async function forgotPasswordHandler(req: Request, res: Response): Promis
       message: "If an account with that email exists, a reset link has been sent",
     });
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -123,7 +124,7 @@ export async function resetPasswordHandler(req: Request, res: Response): Promise
     await resetPassword({ token, newPassword });
     res.status(200).json({ success: true, message: "Password updated successfully" });
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -144,7 +145,7 @@ export async function refreshHandler(
   if (!refreshToken) {
     res.status(401).json({
       success: false,
-      message: "Refresh token missing",
+      message: "Please sign in to continue.",
     });
     return;
   }
@@ -158,7 +159,7 @@ export async function refreshHandler(
       data: response,
     });
   } catch (err) {
-    handleError(err, res);
+    handleError(err, req, res);
   }
 }
 
@@ -174,7 +175,7 @@ export async function logoutHandler(
     try {
      await logout(refreshToken);
     } catch (err) {
-      console.error("[logoutHandler]", err);
+      logger.warn({ err, requestId: req.id }, "[auth] logout could not revoke the session");
     }
   }
 

@@ -1,3 +1,4 @@
+import { sendUnexpectedError } from "../../../shared/utils/httpError";
 import type { Request, Response } from "express";
 import { getRevenueAnalytics } from "./analytics.service";
 
@@ -21,7 +22,6 @@ export async function getRevenueAnalyticsHandler(
     const analytics = await getRevenueAnalytics(organizationId);
     res.status(200).json(analytics);
   } catch (err) {
-    console.error("[analytics.controller]", err);
-    res.status(500).json({ message: "Failed to load analytics" });
+    sendUnexpectedError(err, req, res, "Couldn't load analytics. Please try again.");
   }
 }

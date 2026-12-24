@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { generateInvoice, getPromptHistory } from "./ai.controller";
 import { authMiddleware } from "../../../shared/middlewares/auth.middleware";
+import { aiLimiter } from "../../../shared/middlewares/rate-limit.middleware";
+import { validateBody } from "../../../shared/middlewares/validate.middleware";
+import { generateInvoiceSchema } from "../../../shared/validators/ai.validator";
 
 const router = Router();
 
@@ -10,9 +13,9 @@ router.use(authMiddleware);
 /**
  * POST /billing/ai/generate
  * Parses a natural language prompt into a structured invoice draft.
- * Does NOT save an invoice — that happens via POST /billing/invoices.
+ * The draft is saved too; the editor updates it via PATCH /billing/invoices/:id.
  */
-router.post("/generate", generateInvoice);
+router.post("/generate", aiLimiter, validateBody(generateInvoiceSchema, { firstErrorAsMessage: true }), generateInvoice);
 
 /**
  * GET /billing/ai/history

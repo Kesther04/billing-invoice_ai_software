@@ -26,7 +26,6 @@ export const useLogin = () => {
       
     } catch (err: any) {
       setError(err.response?.data?.message || "Login failed");
-      console.log(err);
     } finally {
       setIsLoading(false);
     }

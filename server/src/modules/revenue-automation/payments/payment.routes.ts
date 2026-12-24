@@ -2,6 +2,7 @@
 import { Router } from "express";
 import { generatePaymentLink, listPaymentLinks, flutterwaveWebhook } from "./payment.controller";
 import { authMiddleware } from "../../../shared/middlewares/auth.middleware";
+import { sendLimiter } from "../../../shared/middlewares/rate-limit.middleware";
 import { validateBody } from "../../../shared/middlewares/validate.middleware";
 import { createPaymentLinkSchema } from "../../../shared/validators/payment.validator";
 
@@ -16,7 +17,7 @@ router.post("/payments/webhook", flutterwaveWebhook);
 
 router.use(authMiddleware);
 
-router.post("/payment-links", validateBody(createPaymentLinkSchema), generatePaymentLink);
+router.post("/payment-links", sendLimiter, validateBody(createPaymentLinkSchema), generatePaymentLink);
 router.get("/payment-links",  listPaymentLinks);
 
 export default router;

@@ -1,5 +1,6 @@
 // server/src/modules/billing/invoices/invoice.events.ts
 import { EventEmitter } from "node:events";
+import { logger } from "../../../shared/utils/logger";
 
 export interface InvoiceSentEvent {
   invoiceId: string;
@@ -39,9 +40,9 @@ class InvoiceEvents extends EventEmitter {
 export const invoiceEvents = new InvoiceEvents();
 
 invoiceEvents.on("invoice.sent", (payload: InvoiceSentEvent) => {
-  console.log("[invoice.events] invoice.sent", payload);
+  logger.info(payload, "[invoice.events] invoice.sent");
 });
 
 invoiceEvents.on("invoice.settled", (payload: InvoiceSettledEvent) => {
-  console.log("[invoice.events] invoice.settled", payload);
+  logger.info(payload, "[invoice.events] invoice.settled");
 });

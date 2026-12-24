@@ -1,4 +1,5 @@
 // server/src/modules/revenue-intelligence/risk/risk.controller.ts
+import { sendUnexpectedError } from "../../../shared/utils/httpError";
 import type { Request, Response } from "express";
 import * as riskService from "./risk.service";
 
@@ -19,8 +20,7 @@ export async function getRiskSnapshotHandler(req: Request, res: Response): Promi
     const snapshot = await riskService.getRiskSnapshot(organizationId);
     res.status(200).json(snapshot);
   } catch (err) {
-    console.error("[risk.controller] snapshot", err);
-    res.status(500).json({ message: "Failed to load client risk scores" });
+    sendUnexpectedError(err, req, res, "Couldn't load client risk scores. Please try again.");
   }
 }
 
@@ -36,8 +36,7 @@ export async function getClientRiskHandler(req: Request, res: Response): Promise
     }
     res.status(200).json(score);
   } catch (err) {
-    console.error("[risk.controller] client", err);
-    res.status(500).json({ message: "Failed to load client risk score" });
+    sendUnexpectedError(err, req, res, "Couldn't load client risk score. Please try again.");
   }
 }
 
@@ -49,7 +48,6 @@ export async function recomputeRiskHandler(req: Request, res: Response): Promise
     const snapshot = await riskService.computeRiskForOrganization(organizationId);
     res.status(200).json(snapshot);
   } catch (err) {
-    console.error("[risk.controller] recompute", err);
-    res.status(500).json({ message: "Failed to recompute client risk scores" });
+    sendUnexpectedError(err, req, res, "Couldn't recompute client risk scores. Please try again.");
   }
 }

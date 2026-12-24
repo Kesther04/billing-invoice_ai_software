@@ -99,8 +99,8 @@ export default function ReminderTemplateEditor({ dark, templates, editingTemplat
                     <label className={labelCls}>Channel</label>
                     <select className={inputCls} value={form.channel ?? "email"} onChange={(e) => setForm((f) => ({ ...f, channel: e.target.value as ReminderTemplate["channel"] }))}>
                       <option value="email">Email</option>
-                      <option value="sms">SMS</option>
-                      <option value="whatsapp">WhatsApp</option>
+                      <option value="sms" disabled>SMS (coming soon)</option>
+                      <option value="whatsapp" disabled>WhatsApp (coming soon)</option>
                     </select>
                   </div>
                 </div>

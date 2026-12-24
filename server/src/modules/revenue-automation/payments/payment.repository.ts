@@ -3,7 +3,7 @@ import prisma from "../../../config/prisma";
 import { Prisma } from "../../../generated/client";
 import type { PaymentLinkDTO, PaymentKindValue } from "./payment.types";
 import type { PaymentStatusValue } from "../../../shared/constants/paymentStatus";
-import { recomputeBalanceDue, statusForBalance, type BalanceAffectingStatus } from "../../billing/invoices/invoice.balance";
+import { recomputeBalanceDue, round2, statusForBalance, type BalanceAffectingStatus } from "../../billing/invoices/invoice.balance";
 
 const INCLUDE_INVOICE = {
   invoice: { select: { invoiceNumber: true, toParty: true } },
@@ -78,114 +78,90 @@ export async function findByTxRef(txRef: string) {
   return prisma.payment.findUnique({ where: { txRef } });
 }
 
+export async function findByCheckoutUrl(invoiceId: string, checkoutUrl: string) {
+  return prisma.payment.findFirst({ where: { invoiceId, checkoutUrl }, select: { amount: true, status: true } });
+}
+
+/** Undoes createPayment when the invoice it was for never reached the client. */
+export async function deleteUnpaidPayment(id: string): Promise<void> {
+  await prisma.payment.deleteMany({ where: { id, status: "unpaid", webhookEvents: { none: {} } } });
+}
+
+export type PaymentOutcome =
+  | { applied: false }
+  | { applied: true; invoiceStatus?: BalanceAffectingStatus; amountPaid?: number; balanceDue?: number };
+
 /**
- * Idempotency gate. Inserts a ledger row keyed uniquely on Flutterwave's
- * own transaction id *before* any state is mutated. The DB's unique
- * constraint — not application logic — is what guarantees a repeated
- * webhook delivery (retry, or Flutterwave's at-least-once guarantee) can
- * never get past this twice, even under concurrent requests.
+ * Records a final result (paid or failed) for a Flutterwave transaction and,
+ * when it's paid, adds the money to the invoice.
  *
- * Returns true the first time this providerTransactionId is seen, false
- * on every subsequent delivery of the same event.
+ * Everything is one database transaction, starting with a ledger row that is
+ * unique per Flutterwave transaction id:
+ *  - a repeated delivery hits the unique index and changes nothing, even if
+ *    two arrive at the same moment;
+ *  - if anything later fails, the ledger row is rolled back too, so
+ *    Flutterwave's retry still counts instead of being called a duplicate.
+ *
+ * amountPaid moves by an atomic increment, never read-then-write, so a
+ * deposit and another payment confirming together can't lose one another.
+ * A cancelled invoice is never brought back to life by a late payment.
  */
-export async function recordWebhookEventIfNew(params: {
+export async function applyPaymentResult(params: {
   paymentId:             string;
+  invoiceId:             string;
   providerTransactionId: string;
   eventType:             string;
-  status:                string;
+  status:                Extract<PaymentStatusValue, "paid" | "failed">;
   payload:               unknown;
-}): Promise<boolean> {
+}): Promise<PaymentOutcome> {
   try {
-    await prisma.paymentWebhookEvent.create({
-      data: {
-        paymentId:             params.paymentId,
-        providerTransactionId: params.providerTransactionId,
-        eventType:             params.eventType,
-        status:                params.status,
-        payload:               params.payload as Prisma.InputJsonValue,
-      },
+    return await prisma.$transaction(async (tx) => {
+      await tx.paymentWebhookEvent.create({
+        data: {
+          paymentId:             params.paymentId,
+          providerTransactionId: params.providerTransactionId,
+          eventType:             params.eventType,
+          status:                params.status,
+          payload:               params.payload as Prisma.InputJsonValue,
+        },
+      });
+
+      if (params.status === "failed") {
+        // The client may retry on the same link; a failed attempt must not
+        // overwrite one that already went through.
+        await tx.payment.updateMany({
+          where: { id: params.paymentId, status: { not: "paid" } },
+          data:  { status: "failed", confirmedTransactionId: params.providerTransactionId },
+        });
+        return { applied: true as const };
+      }
+
+      const payment = await tx.payment.update({
+        where: { id: params.paymentId },
+        data:  { status: "paid", confirmedTransactionId: params.providerTransactionId, paidAt: new Date() },
+      });
+
+      const increment = await tx.invoice.updateMany({
+        where: { id: params.invoiceId, status: { not: "cancelled" } },
+        data:  { amountPaid: { increment: payment.amount } },
+      });
+      if (increment.count === 0) return { applied: true as const };
+
+      const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: params.invoiceId } });
+      const amountPaid = round2(invoice.amountPaid);
+      const balanceDue = recomputeBalanceDue(invoice.total, amountPaid);
+      const status = statusForBalance(balanceDue);
+      await tx.invoice.update({ where: { id: params.invoiceId }, data: { amountPaid, balanceDue, status } });
+
+      return { applied: true as const, invoiceStatus: status, amountPaid, balanceDue };
     });
-    return true;
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      return false; // duplicate delivery of an event we've already applied
-    }
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") return { applied: false };
     throw err;
   }
 }
 
-/**
- * Applies a confirmed/failed result to the Payment row and, when the
- * payment confirms as "paid", folds payment.amount into the invoice's
- * running balance — both writes in one transaction so they can never
- * disagree.
- *
- * Phase 10: a confirmed payment no longer always flips the invoice straight
- * to "paid". It adds payment.amount to the invoice's amountPaid and only
- * reaches "paid" once that covers the full total; anything less lands on
- * "partially_paid" — which is exactly what lets a deposit, a later partial
- * payment, and a final balance payment compose correctly (deposit → still
- * partially_paid with a reduced balance; final payment → paid, balance 0).
- *
- * The amountPaid bump is applied as an atomic DB-level `increment`
- * (guarded by `status: { not: "cancelled" }` via updateMany, since
- * Prisma's unique `update()` can't carry an extra WHERE condition) rather
- * than a read-then-write, so two payments confirming for the same invoice
- * concurrently (e.g. a deposit and a same-second manual partial payment)
- * can never lose one of the increments to a race. The resulting
- * status/balanceDue are then derived from the already-incremented value
- * via the same recomputeBalanceDue/statusForBalance helpers
- * invoice.balance.test.ts exercises directly.
- *
- * Only ever called once per Flutterwave transaction id, because the
- * caller (payment.service) gates on recordWebhookEventIfNew first.
- */
-export async function applyPaymentResult(params: {
-  paymentId:              string;
-  invoiceId:              string;
-  confirmedTransactionId: string;
-  status:                 PaymentStatusValue;
-}): Promise<{ invoiceMarkedPaid: boolean; invoiceStatus?: BalanceAffectingStatus; amountPaid?: number; balanceDue?: number }> {
-  return prisma.$transaction(async (tx) => {
-    const payment = await tx.payment.update({
-      where: { id: params.paymentId },
-      data: {
-        status:                 params.status,
-        confirmedTransactionId: params.confirmedTransactionId,
-        ...(params.status === "paid" ? { paidAt: new Date() } : {}),
-      },
-    });
-
-    if (params.status !== "paid") {
-      return { invoiceMarkedPaid: false };
-    }
-
-    // Atomic — never lost under concurrent confirmations for the same invoice.
-    const increment = await tx.invoice.updateMany({
-      where: { id: params.invoiceId, status: { not: "cancelled" } },
-      data:  { amountPaid: { increment: payment.amount } },
-    });
-
-    if (increment.count === 0) {
-      // Invoice missing, or already cancelled — a cancelled invoice is never
-      // automatically resurrected by a late/duplicate payment confirmation.
-      return { invoiceMarkedPaid: false };
-    }
-
-    const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: params.invoiceId } });
-    const balanceDue = recomputeBalanceDue(invoice.total, invoice.amountPaid);
-    const status = statusForBalance(balanceDue);
-
-    const updated = await tx.invoice.update({
-      where: { id: params.invoiceId },
-      data:  { balanceDue, status: status as any },
-    });
-
-    return {
-      invoiceMarkedPaid: status === "paid",
-      invoiceStatus:     updated.status as BalanceAffectingStatus,
-      amountPaid:        updated.amountPaid,
-      balanceDue:        updated.balanceDue,
-    };
-  });
+/** The bank is still processing it. Not final, so nothing goes in the ledger. */
+export async function markPending(paymentId: string): Promise<void> {
+  await prisma.payment.updateMany({ where: { id: paymentId, status: "unpaid" }, data: { status: "pending" } });
 }

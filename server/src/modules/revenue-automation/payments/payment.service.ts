@@ -2,7 +2,11 @@
 import { nanoid } from "nanoid";
 import * as paymentRepository from "./payment.repository";
 import * as invoiceRepository from "../../billing/invoices/invoice.repository";
-import { createPaymentLink } from "../../../config/payment";
+import { createPaymentLink, verifyTransaction } from "../../../config/payment";
+import { logger } from "../../../shared/utils/logger";
+import { captureError } from "../../../shared/utils/monitoring";
+import { frontendUrl } from "../../../shared/utils/mailer";
+import { safeEqual } from "../../../shared/utils/safeEqual";
 import { env } from "../../../config/env";
 import { flutterwaveWebhookSchema } from "../../../shared/validators/payment.validator";
 import { mapFlutterwaveStatus } from "../../../shared/constants/paymentStatus";
@@ -31,16 +35,17 @@ export async function generatePaymentLink(
   const invoice = await invoiceRepository.getInvoice(invoiceId, organizationId);
   if (!invoice) throw new NotFoundError("Invoice not found");
   if (invoice.status === "paid")      throw new ValidationError("This invoice is already paid");
-  if (invoice.status === "cancelled") throw new ValidationError("Cannot generate a payment link for a cancelled invoice");
+  if (invoice.status === "cancelled") throw new ValidationError("This invoice is cancelled, so it can't be paid");
+  if (invoice.status === "draft")     throw new ValidationError("Send this invoice first. Sending creates its payment link.");
   if (!invoice.to.email)              throw new ValidationError("This invoice has no recipient email address");
 
   const balanceDue = round2(invoice.balanceDue ?? invoice.total);
   if (balanceDue <= 0) throw new ValidationError("This invoice has no remaining balance");
 
   const amount = round2(requestedAmount ?? balanceDue);
-  if (amount <= 0) throw new ValidationError("amount must be greater than 0");
+  if (amount <= 0) throw new ValidationError("Enter an amount above zero");
   if (amount > balanceDue) {
-    throw new ValidationError(`amount cannot exceed the outstanding balance of ${balanceDue}`);
+    throw new ValidationError(`The most you can request is the remaining balance of ${balanceDue} ${invoice.currency}`);
   }
 
   let kind: PaymentKindValue = "full";
@@ -51,7 +56,7 @@ export async function generatePaymentLink(
   }
 
   const txRef = `${invoice.invoiceNumber}-${nanoid(8)}`;
-  const redirectUrl = `${env.FRONTEND_URL.replace(/\/+$/, "")}/invoice/${invoice.publicToken ?? invoice.id}`;
+  const redirectUrl = frontendUrl(`/invoice/${invoice.publicToken}`);
 
   const { link } = await createPaymentLink({
     email:            invoice.to.email,
@@ -63,7 +68,7 @@ export async function generatePaymentLink(
     meta: { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber, kind },
   });
 
-  return paymentRepository.createPayment({
+  const payment = await paymentRepository.createPayment({
     invoiceId:      invoice.id,
     organizationId,
     txRef,
@@ -72,6 +77,9 @@ export async function generatePaymentLink(
     checkoutUrl:    link,
     kind,
   });
+  // The public page and reminders should offer this link, not an older one.
+  await invoiceRepository.setPaymentLink(invoice.id, organizationId, link, txRef);
+  return payment;
 }
 
 /* ── GET /payment-links ──────────────────────────────────────────────────── */
@@ -80,82 +88,99 @@ export async function listPaymentLinks(organizationId: string): Promise<PaymentL
 }
 
 /* ── POST /payments/webhook — Flutterwave → us ───────────────────────────
-   Auth is the "verif-hash" header (a shared secret you set in the
-   Flutterwave dashboard), compared as a plain string — Flutterwave does
-   not HMAC-sign the body, it just echoes this header back verbatim. */
+   Two checks before any money is recorded:
+   1. The "verif-hash" header must match our secret. It's a fixed string that
+      doesn't sign the body, so it only proves the caller knows the secret.
+   2. We ask Flutterwave directly about the transaction and trust only that
+      answer for status, amount and currency.
+   A non-2xx reply asks Flutterwave to try again, so it's used only when a
+   retry could help. */
 export async function handleWebhook(
   rawBody: unknown,
   signatureHeader: string | undefined
 ): Promise<{ status: number; body: Record<string, unknown> }> {
-  if (!signatureHeader || signatureHeader !== env.FLUTTERWAVE_WEBHOOK_HASH) {
-    console.warn("[payment.service] Webhook rejected: missing/invalid verif-hash header");
+  if (!safeEqual(signatureHeader, env.FLUTTERWAVE_WEBHOOK_HASH)) {
+    logger.warn("[payment] webhook rejected: missing or wrong verif-hash");
     return { status: 401, body: { message: "Invalid signature" } };
   }
 
   const parsed = flutterwaveWebhookSchema.safeParse(rawBody);
   if (!parsed.success) {
-    console.warn("[payment.service] Webhook rejected: malformed payload", parsed.error.issues);
+    logger.warn({ issues: parsed.error.issues }, "[payment] webhook rejected: malformed payload");
     return { status: 400, body: { message: "Malformed payload" } };
   }
 
   const { event, data } = parsed.data;
-
-  // Only charge outcomes move an invoice. Everything else is acknowledged
-  // (200) so Flutterwave doesn't keep retrying an event we'll never act on.
   if (event !== "charge.completed") {
     return { status: 200, body: { message: "Ignored (unhandled event type)" } };
   }
 
-  const providerTransactionId = String(data.id);
-  const txRef  = data.tx_ref;
-  const status = mapFlutterwaveStatus(data.status);
-
-  const payment = await paymentRepository.findByTxRef(txRef);
+  const payment = await paymentRepository.findByTxRef(data.tx_ref);
   if (!payment) {
-    // Nothing on our side to reconcile — still 200, a 4xx/5xx here just
-    // makes Flutterwave retry forever for a tx_ref we'll never recognise.
-    console.warn(`[payment.service] Webhook for unknown tx_ref: ${txRef}`);
+    logger.warn({ txRef: data.tx_ref }, "[payment] webhook for an unknown reference");
     return { status: 200, body: { message: "No matching payment" } };
   }
+  const context = { paymentId: payment.id, invoiceId: payment.invoiceId, organizationId: payment.organizationId, transactionId: data.id };
 
-  // Idempotency gate — see payment.repository.recordWebhookEventIfNew.
-  const isNewEvent = await paymentRepository.recordWebhookEventIfNew({
-    paymentId: payment.id,
-    providerTransactionId,
-    eventType: event,
-    status:    data.status,
-    payload:   parsed.data,
-  });
-
-  if (!isNewEvent) {
-    return { status: 200, body: { message: "Already processed" } };
+  let verified;
+  try {
+    verified = await verifyTransaction(data.id);
+  } catch (err) {
+    captureError(err, { source: "payment:verify", ...context });
+    return { status: 503, body: { message: "Could not verify the payment yet" } };
   }
 
-  const { invoiceMarkedPaid, invoiceStatus, amountPaid, balanceDue } = await paymentRepository.applyPaymentResult({
-    paymentId:              payment.id,
-    invoiceId:              payment.invoiceId,
-    confirmedTransactionId: providerTransactionId,
-    status,
-  });
+  if (verified.tx_ref !== payment.txRef) {
+    captureError(new Error("Webhook transaction belongs to a different reference"), { source: "payment:mismatch", ...context });
+    return { status: 200, body: { message: "Payment does not match" } };
+  }
 
-  if (status === "paid" && invoiceStatus) {
+  const status = mapFlutterwaveStatus(verified.status);
+  if (status !== "paid" && status !== "failed") {
+    await paymentRepository.markPending(payment.id);
+    return { status: 200, body: { message: "Payment still pending" } };
+  }
+
+  if (status === "paid" && (verified.currency !== payment.currency || round2(verified.amount) < round2(payment.amount))) {
+    // Real money may have moved, so a person needs to look at this one.
+    captureError(new Error("Payment amount or currency doesn't match what was requested"), {
+      source: "payment:mismatch", ...context,
+      expected: { amount: payment.amount, currency: payment.currency },
+      received: { amount: verified.amount, currency: verified.currency },
+    });
+    return { status: 200, body: { message: "Payment does not match" } };
+  }
+
+  const outcome = await paymentRepository.applyPaymentResult({
+    paymentId:             payment.id,
+    invoiceId:             payment.invoiceId,
+    providerTransactionId: String(data.id),
+    eventType:             event,
+    status,
+    payload:               parsed.data,
+  });
+  if (!outcome.applied) return { status: 200, body: { message: "Already processed" } };
+
+  if (status === "paid" && outcome.invoiceStatus) {
     const eventPayload = {
-      invoiceId: payment.invoiceId,
+      invoiceId:      payment.invoiceId,
       organizationId: payment.organizationId,
-      paymentId: payment.id,
-      amount:    data.amount,
-      currency:  data.currency,
-      txRef,
-      amountPaid,
-      balanceDue,
+      paymentId:      payment.id,
+      amount:         payment.amount,
+      currency:       payment.currency,
+      txRef:          payment.txRef,
+      amountPaid:     outcome.amountPaid,
+      balanceDue:     outcome.balanceDue,
     };
-    if (invoiceMarkedPaid) {
+    if (outcome.invoiceStatus === "paid") {
       paymentEvents.emitInvoicePaid(eventPayload);
-    } else if (invoiceStatus === "partially_paid") {
-      // A deposit or other partial payment confirmed, but the invoice still
-      // has a balance — reminder-automation/analytics can listen for this
-      // separately from the fully-paid case.
+    } else {
       paymentEvents.emitInvoicePartiallyPaid(eventPayload);
+      // The link just paid is spent. Prepare one for the rest so the client
+      // can finish from the same page; not worth delaying the reply for.
+      generatePaymentLink(payment.invoiceId, payment.organizationId).catch((err) =>
+        logger.error({ err, ...context }, "[payment] could not create a link for the remaining balance")
+      );
     }
   }
 
