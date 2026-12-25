@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useState,
+  useCallback,
   useEffect,
   type ReactNode,
 } from "react";
@@ -43,6 +44,9 @@ interface AuthContextType {
   logout: () => Promise<void>;
 
   refresh: () => Promise<boolean>;
+
+  /** After Settings changes a name, so the rest of the app shows it too. */
+  updateAccount: (data: { user: User; organization: Organization }) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -97,6 +101,11 @@ export function AuthProvider({
       return false;
     }
   };
+
+  const updateAccount = useCallback((data: { user: User; organization: Organization }) => {
+    setUser(data.user);
+    setOrganization(data.organization);
+  }, []);
 
   /**
    * Logout.
@@ -162,6 +171,7 @@ export function AuthProvider({
         login,
         logout,
         refresh,
+        updateAccount,
       }}
     >
       {children}

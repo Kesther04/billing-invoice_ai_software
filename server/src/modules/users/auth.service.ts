@@ -48,7 +48,7 @@ import { REFRESH_MAX_AGE } from "../../config/auth";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const SALT_ROUNDS        = 12;
+export const SALT_ROUNDS = 12;
 const RESET_EXPIRY_MS    = 60 * 60 * 1000; // 1 hour
 
 // ─── Mailer ───────────────────────────────────────────────────────────────────
@@ -128,7 +128,7 @@ function buildPayload(
 }
 
 /** Generate a URL-safe random invite code for new orgs */
-function generateInviteCode(): string {
+export function generateInviteCode(): string {
   return crypto.randomBytes(6).toString("hex").toUpperCase(); // e.g. "A1B2C3D4E5F6"
 }
 

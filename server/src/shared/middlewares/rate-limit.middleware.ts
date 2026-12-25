@@ -55,6 +55,13 @@ export const passwordResetLimiter = rateLimitMiddleware({
   windowMs: 60 * MINUTE, max: 5, key: byIp, message: "Too many password reset requests. Please try again in an hour.",
 });
 
+/** Guessing the current password from a session someone left open. */
+export const changePasswordLimiter = rateLimitMiddleware({
+  windowMs: 15 * MINUTE, max: 10, failuresOnly: true,
+  key: (req) => req.user?.sub ?? byIp(req),
+  message: "Too many wrong passwords. Please try again in 15 minutes.",
+});
+
 export const aiLimiter = rateLimitMiddleware({
   windowMs: 10 * MINUTE, max: 20, message: "You've drafted a lot of invoices with AI in a short time. Please try again in 10 minutes.",
 });

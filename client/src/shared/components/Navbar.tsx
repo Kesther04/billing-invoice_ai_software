@@ -6,7 +6,6 @@ import {
   Users,
   Settings,
   Bell,
-  Search,
   ChevronLeft,
   ChevronRight,
   LogOut,
@@ -21,6 +20,7 @@ import {
 import { t } from "../../shared/utils/themeClasses";
 import ThemeToggle from "../themes/ThemeToggle";
 import Logo from "./Logo";
+import GlobalSearch from "./GlobalSearch";
 import { useAuth } from "../../modules/auth/context/AuthContext";
 
 /* ══════════════════════════════════════════
@@ -292,14 +292,7 @@ export function Topbar({
               </div>
 
               {/* Mobile Search Input */}
-              <div className="relative">
-                <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${t.textMuted(dark)}`} />
-                <input
-                  type="text"
-                  placeholder="Search invoices, clients…"
-                  className={`w-full rounded-xl border pl-9 pr-4 py-2 text-sm outline-none ${t.input(dark)}`}
-                />
-              </div>
+              <GlobalSearch dark={dark} inline onNavigate={() => setIsProfileOpen(false)} />
 
               {/* Mobile Notifications Info */}
               <button className={`flex items-center gap-3 w-full rounded-xl p-2 text-xs font-medium transition-colors ${t.notifBtn(dark)}`}>
@@ -333,17 +326,10 @@ export function Topbar({
       </div>
 
       {/* ================= DESKTOP VIEW ================= */}
-      <div className="ml-auto items-center gap-12 w-auto hidden md:flex">
+      <div className="ml-auto items-center gap-4 xl:gap-8 2xl:gap-12 w-auto hidden md:flex">
         {/* Search */}
-        <div className="w-96 hidden md:block mx-12">
-          <div className="relative">
-            <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${t.textMuted(dark)}`} />
-            <input
-              type="text"
-              placeholder="Search invoices, clients…"
-              className={`w-full rounded-xl border pl-9 pr-4 py-2 text-sm outline-none transition-all focus:ring-2 ${t.input(dark)}`}
-            />
-          </div>
+        <div className="w-44 lg:w-64 xl:w-96 2xl:mx-12">
+          <GlobalSearch dark={dark} />
         </div>      
 
         <ThemeToggle dark={dark} onToggle={toggleTheme} />
@@ -365,7 +351,7 @@ export function Topbar({
         {/* Avatar */}
         <div className="flex items-center gap-2.5 ml-1">
           <div className={`h-8 w-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-400 ring-2 shadow ${t.avatarRing(dark)}`} />
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <div className={`text-xs font-semibold leading-tight ${t.text(dark)}`}>
               {name}
             </div>
@@ -464,4 +450,4 @@ export function MobileSidebar({
       )}
     </AnimatePresence>
   );
-}
+}

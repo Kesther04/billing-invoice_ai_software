@@ -160,12 +160,16 @@ export async function createPasswordResetToken(data: {
   expiresAt:      Date;
 }): Promise<PasswordResetToken> {
   // Invalidate any live tokens for this user before issuing a new one
-  await prisma.passwordResetToken.updateMany({
-    where: { userId: data.userId, usedAt: null },
-    data:  { usedAt: new Date() },
-  });
+  await invalidateResetTokens(data.userId);
 
   return prisma.passwordResetToken.create({ data });
+}
+
+export async function invalidateResetTokens(userId: string): Promise<void> {
+  await prisma.passwordResetToken.updateMany({
+    where: { userId, usedAt: null },
+    data:  { usedAt: new Date() },
+  });
 }
 
 export async function findValidResetToken(token: string): Promise<PasswordResetToken | null> {
@@ -192,6 +196,16 @@ export async function updateUserPassword(userId: string, passwordHash: string): 
     where: { id: userId },
     data:  { password: passwordHash },
   });
+}
+
+// ─── Account settings ─────────────────────────────────────────────────────────
+
+export async function updateUserName(userId: string, name: string): Promise<void> {
+  await prisma.user.update({ where: { id: userId }, data: { name } });
+}
+
+export async function updateOrganization(id: string, data: { name?: string; inviteCode?: string }): Promise<void> {
+  await prisma.organization.update({ where: { id }, data });
 }
 
 // ─── User Sessions (Refresh Tokens) ──────────────────────────────────────────
@@ -242,6 +256,20 @@ export async function revokeUserSession(id: string): Promise<void> {
       revokedAt: new Date(),
     },
   });
+}
+
+/** Ends every live session except the one holding `keepTokenHash`. Returns how many ended. */
+export async function revokeOtherUserSessions(userId: string, keepTokenHash?: string): Promise<number> {
+  const { count } = await prisma.userSession.updateMany({
+    where: {
+      userId,
+      revokedAt: null,
+      expiresAt: { gt: new Date() },
+      ...(keepTokenHash ? { tokenHash: { not: keepTokenHash } } : {}),
+    },
+    data: { revokedAt: new Date() },
+  });
+  return count;
 }
 
 export async function deleteUserSession(id: string): Promise<void> {

@@ -40,3 +40,13 @@ export const resetPasswordSchema = z.object({
   token:       required("token"),
   newPassword,
 });
+
+/** Renaming yourself or your organization. */
+export const nameSchema = z.object({
+  name: z.string({ error: "Enter a name" }).trim().min(1, "Enter a name").max(100, "Keep the name under 100 characters"),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string({ error: "Enter your current password" }).min(1, "Enter your current password"),
+  newPassword,
+});

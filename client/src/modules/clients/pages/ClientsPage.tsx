@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTheme } from "../../../shared/themes/ThemeContext";
 import { useClients } from "../hooks/useClient";
+import { clientService } from "../api";
 import { useClientRisk } from "../hooks/useClientRisk";
 import { ClientRiskCard } from "../components/ClientRiskCard";
 import { ClientList } from "../components/ClientList";
@@ -9,6 +10,7 @@ import { ClientForm } from "../components/ClientForm";
 import { ClientDetailsCard } from "../components/ClientDetailsCard";
 import { SoftButton } from "../../../shared/components/Button";
 import { Modal } from "../../../shared/components/Modal";
+import ErrorBanner from "../../../shared/components/ErrorBanner";
 import { Input } from "../../../shared/components/Input";
 import { useDebounce } from "../../../shared/hooks/useDebounce";
 import type { Client } from "../types";
@@ -40,6 +42,26 @@ export function ClientsPage() {
   const [modal, setModal] = useState<ModalState>({ type: "none" });
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // The top bar search links here as /clients?client=<id>. The client may be
+  // on another page of the list, so it's fetched rather than looked up.
+  const [params, setParams] = useSearchParams();
+  const linkedId = params.get("client");
+  const [linkError, setLinkError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!linkedId) return;
+    let cancelled = false;
+    clientService.getById(linkedId).then(
+      (response) => {
+        if (cancelled) return;
+        setLinkError(null);
+        setSelectedClient(response.data);
+        setParams({}, { replace: true }); // so the same client can be opened again
+      },
+      (err) => { if (!cancelled) setLinkError(err.message); }
+    );
+    return () => { cancelled = true; };
+  }, [linkedId, setParams]);
 
   async function handleCreate(payload: Parameters<typeof createClient>[0]) {
     setSubmitting(true);
@@ -136,6 +158,8 @@ export function ClientsPage() {
           )}
         </div>
 
+        {linkError && <ErrorBanner message={linkError} dark={dark} className="mt-6" />}
+
         <div className={`mt-6 grid gap-6 ${selectedClient ? "lg:grid-cols-[1fr_340px]" : "lg:grid-cols-1"}`}>
           <ClientList
             clients={clients}
@@ -208,4 +232,4 @@ export function ClientsPage() {
       )}
     </div>
   );
-}
+}

@@ -40,6 +40,7 @@ export default function InvoiceDetailsPage() {
     if (!id) return;
     setLoading(true);
     setLoadError(null);
+    setView("preview"); // search can open another invoice while this one is being edited
     try {
       const result = await getInvoice(id);
       if (result) {
@@ -224,4 +225,4 @@ export default function InvoiceDetailsPage() {
       </div>
     </div>
   );
-}
+}

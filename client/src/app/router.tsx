@@ -5,6 +5,7 @@ import { AiInvoicePage, InvoiceDetailsPage, InvoiceListPage, RecurringInvoicesPa
 import { DashboardPage } from "../modules/revenue-intelligence";
 import { AutomationSettingsPage } from "../modules/revenue-automation";
 import { ClientsPage, ClientRiskPage } from "../modules/clients";
+import { SettingsPage } from "../modules/settings";
 import HomeLandingPage from "./Home";
 import ErrorPage from "./ErrorPage";
 import { PrivacyPage, TermsPage } from "./LegalPages";
@@ -86,7 +87,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "/settings",
-        element: <h1>Settings</h1>,
+        element: <SettingsPage />,
       },
     ],
   },

@@ -98,22 +98,28 @@ client/
     │   │   │   └── useRevenueAutomation.ts
     │   │   └── pages/
     │   │       └── AutomationSettingsPage.tsx
-    │   └── revenue-intelligence/   # dashboard + cash flow
-    │       ├── api.ts, index.ts, types.ts
+    │   ├── revenue-intelligence/   # dashboard + cash flow
+    │   │   ├── api.ts, index.ts, types.ts
+    │   │   ├── components/
+    │   │   │   └── AIInsightsSummary.tsx, CashFlowForecastCard.tsx, CashFlowSettingsDialog.tsx,
+    │   │   │       CashShortageAlert.tsx, CollectionMetricsCard.tsx, CollectionRateChart.tsx,
+    │   │   │       PendingPaymentsCard.tsx, RevenueOverviewCard.tsx, RevenueTrendChart.tsx,
+    │   │   │       TopClientsCard.tsx, WelcomeEmptyState.tsx
+    │   │   ├── hooks/
+    │   │   │   └── useRevenueAnalytics.ts
+    │   │   └── pages/
+    │   │       └── DashboardPage.tsx
+    │   └── settings/   # profile, organization, password, preferences
+    │       ├── api.ts, index.ts, useAction.ts
     │       ├── components/
-    │       │   └── AIInsightsSummary.tsx, CashFlowForecastCard.tsx, CashFlowSettingsDialog.tsx,
-    │       │       CashShortageAlert.tsx, CollectionMetricsCard.tsx, CollectionRateChart.tsx,
-    │       │       PendingPaymentsCard.tsx, RevenueOverviewCard.tsx, RevenueTrendChart.tsx,
-    │       │       TopClientsCard.tsx, WelcomeEmptyState.tsx
-    │       ├── hooks/
-    │       │   └── useRevenueAnalytics.ts
+    │       │   └── InviteCode.tsx, NameForm.tsx, SecuritySection.tsx, ui.tsx
     │       └── pages/
-    │           └── DashboardPage.tsx
+    │           └── SettingsPage.tsx
     └── shared/
         ├── api/
-        │   └── client.ts
+        │   └── client.ts, search.ts
         ├── components/
-        │   └── Button.tsx, ErrorBanner.tsx, Input.tsx, Loader.tsx, Logo.tsx, Modal.tsx,
+        │   └── Button.tsx, ErrorBanner.tsx, GlobalSearch.tsx, Input.tsx, Loader.tsx, Logo.tsx, Modal.tsx,
         │       Navbar.tsx, Table.tsx, TypeWriter.tsx
         ├── constants/
         │   └── http.ts, tokenStore.ts
@@ -192,10 +198,12 @@ server/
     │   │   └── risk/
     │   │       └── risk.controller.ts, risk.listeners.ts, risk.repository.ts, risk.routes.ts,
     │   │           risk.scoring.test.ts, risk.scoring.ts, risk.seed.ts, risk.service.ts, risk.types.ts
+    │   ├── search/   # top bar search
+    │   │   └── search.repository.ts, search.routes.ts
     │   ├── system/
     │   │   └── clientErrors.routes.ts, health.routes.ts, jobs.controller.ts, jobs.routes.ts
     │   └── users/
-    │       └── auth.controller.ts, auth.routes.ts, auth.service.ts, hash.ts, index.ts, jwt.strategy.ts,
+    │       └── account.controller.ts, account.routes.ts, account.service.ts, auth.controller.ts, auth.routes.ts, auth.service.ts, hash.ts, index.ts, jwt.strategy.ts,
     │           user.repository.ts, user.types.ts
     ├── scripts/
     │   └── seed-risk.ts
