@@ -39,9 +39,11 @@ export async function registerScheduledJobs(): Promise<void> {
     { name: "compute", data: {} }
   );
 
+  // Hourly, not at midnight: due dates end at midnight UTC, which isn't
+  // midnight here, and a server that was off at the time would miss the day.
   await reminderQueue.upsertJobScheduler(
     "reminders:detect-overdue",
-    { pattern: "0 0 * * *" },
+    { pattern: "0 * * * *" },
     { name: "detect-overdue", data: {} }
   );
 

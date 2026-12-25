@@ -239,7 +239,7 @@ export type CashFlowSettingsGroupByOutputType = {
   _max: CashFlowSettingsMaxAggregateOutputType | null
 }
 
-type GetCashFlowSettingsGroupByPayload<T extends CashFlowSettingsGroupByArgs> = Prisma.PrismaPromise<
+export type GetCashFlowSettingsGroupByPayload<T extends CashFlowSettingsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CashFlowSettingsGroupByOutputType, T['by']> &
       {
@@ -1294,6 +1294,11 @@ export type CashFlowSettingsFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` CashFlowSettings.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of CashFlowSettings.
+   */
   distinct?: Prisma.CashFlowSettingsScalarFieldEnum | Prisma.CashFlowSettingsScalarFieldEnum[]
 }
 

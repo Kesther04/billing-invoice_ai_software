@@ -261,12 +261,17 @@ export async function trackPublicView(
   const invoice = await invoiceRepository.findByPublicToken(token);
   if (!invoice) throw new NotFoundError("Invoice not found");
 
-  await invoiceTracker.recordView({
+  const viewed = await invoiceTracker.recordView({
     invoiceId: invoice.id,
     viewedAt:  new Date(),
     ip:        meta.ip,
     userAgent: meta.userAgent,
   });
+
+  if (viewed?.viewedAt && !invoice.viewedAt) {
+    const organizationId = await invoiceRepository.findOrganizationId(invoice.id);
+    if (organizationId) invoiceEvents.emitInvoiceViewed({ invoiceId: invoice.id, organizationId });
+  }
 }
 
 export class NotFoundError extends Error { constructor(message: string) { super(message); this.name = "NotFoundError"; } }

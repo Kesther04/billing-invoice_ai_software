@@ -4,6 +4,7 @@ import cors from "cors";
 import { env } from "./config/env";
 import { accountRouter, authRouter } from "./modules/users";
 import searchRouter from "./modules/search/search.routes";
+import notificationRouter from "./modules/notifications/notification.routes";
 import  billRouter  from "./modules/billing";
 import revRouter from "./modules/revenue-intelligence";
 import {clientRouter} from "./modules/clients";
@@ -73,6 +74,7 @@ app.get("/", (_, res) => {
 app.use("/auth", authRouter); // Mount all auth routes under /auth
 app.use("/account", accountRouter); // Settings page: profile, password, organization
 app.use("/search", searchRouter); // Top bar search across invoices and clients
+app.use("/notifications", notificationRouter); // The bell in the top bar
 app.use("/billing", billRouter ); // Mount all invoice and AI routes under /billing
 app.use("/revenue", revRouter); // Mount all revenue analytics routes under /revenue
 app.use("/clients", clientRouter); // Mount all client routes under /clients

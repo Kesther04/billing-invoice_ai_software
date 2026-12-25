@@ -175,7 +175,7 @@ export type PromptRunGroupByOutputType = {
   _max: PromptRunMaxAggregateOutputType | null
 }
 
-type GetPromptRunGroupByPayload<T extends PromptRunGroupByArgs> = Prisma.PrismaPromise<
+export type GetPromptRunGroupByPayload<T extends PromptRunGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PromptRunGroupByOutputType, T['by']> &
       {
@@ -1494,6 +1494,11 @@ export type PromptRunFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Skip the first `n` PromptRuns.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of PromptRuns.
+   */
   distinct?: Prisma.PromptRunScalarFieldEnum | Prisma.PromptRunScalarFieldEnum[]
 }
 

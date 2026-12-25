@@ -5,6 +5,7 @@ import { registerScheduledJobs } from "../config/scheduler";
 import { registerReminderListeners } from "../modules/revenue-automation/reminders/reminder.listeners";
 import { registerRiskListeners } from "../modules/revenue-intelligence/risk/risk.listeners";
 import { registerForecastListeners } from "../modules/revenue-intelligence/forecast/forecast.listeners";
+import { registerNotificationListeners } from "../modules/notifications/notification.listeners";
 import { createReminderWorker } from "./workers/reminder.worker";
 import { createRecurringInvoiceWorker } from "./workers/recurringInvoice.worker";
 import { createRiskScoringWorker } from "./workers/riskScoring.worker";
@@ -20,6 +21,7 @@ export async function startJobSystem(): Promise<void> {
   registerReminderListeners();
   registerRiskListeners();
   registerForecastListeners();
+  registerNotificationListeners();
 
   workers = [
     createReminderWorker(),

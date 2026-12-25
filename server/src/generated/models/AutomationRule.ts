@@ -165,7 +165,7 @@ export type AutomationRuleGroupByOutputType = {
   _max: AutomationRuleMaxAggregateOutputType | null
 }
 
-type GetAutomationRuleGroupByPayload<T extends AutomationRuleGroupByArgs> = Prisma.PrismaPromise<
+export type GetAutomationRuleGroupByPayload<T extends AutomationRuleGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AutomationRuleGroupByOutputType, T['by']> &
       {
@@ -1289,6 +1289,11 @@ export type AutomationRuleFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` AutomationRules.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AutomationRules.
+   */
   distinct?: Prisma.AutomationRuleScalarFieldEnum | Prisma.AutomationRuleScalarFieldEnum[]
 }
 

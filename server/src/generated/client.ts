@@ -119,3 +119,13 @@ export type ReminderTemplate = Prisma.ReminderTemplateModel
  * 
  */
 export type ReminderLog = Prisma.ReminderLogModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
+ * Model NotificationsSeen
+ * 
+ */
+export type NotificationsSeen = Prisma.NotificationsSeenModel

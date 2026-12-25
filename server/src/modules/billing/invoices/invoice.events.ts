@@ -17,11 +17,30 @@ export interface InvoiceSettledEvent {
 
 export interface InvoicesOverdueEvent {
   organizationId: string;
-  count: number;
+  invoices: { id: string; balanceDue: number }[];
+}
+
+export interface InvoiceViewedEvent {
+  invoiceId: string;
+  organizationId: string;
+}
+
+export interface RecurringDraftEvent {
+  invoiceId: string;
+  organizationId: string;
+  total: number;
 }
 
 class InvoiceEvents extends EventEmitter {
-  /** Fired once per organization by the daily overdue sweep, after it has
+  /** The client opened their invoice for the first time. */
+  emitInvoiceViewed(payload: InvoiceViewedEvent): void {
+    this.emit("invoice.viewed", payload);
+  }
+  /** A recurring schedule made a draft, which still has to be sent. */
+  emitRecurringDraft(payload: RecurringDraftEvent): void {
+    this.emit("invoice.recurring_draft", payload);
+  }
+  /** Fired once per organization by the hourly overdue sweep, after it has
    *  flipped that organization's past-due invoices to "overdue". */
   emitInvoicesOverdue(payload: InvoicesOverdueEvent): void {
     this.emit("invoices.overdue", payload);

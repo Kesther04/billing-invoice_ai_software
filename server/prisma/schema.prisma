@@ -103,6 +103,7 @@ model Organization {
   cashFlowSettings   CashFlowSettings?
   reminderLogs       ReminderLog[]
   passwordResetTokens PasswordResetToken[]
+  notifications      Notification[]
 }
 
 model User {
@@ -120,6 +121,7 @@ model User {
   invoices       Invoice[]
   promptRuns     PromptRun[]
   userSessions UserSession[]
+  notificationsSeen NotificationsSeen?
   recurringInvoices RecurringInvoice[]
 }
 
@@ -228,6 +230,7 @@ model Invoice {
   lineItems    LineItem[]
   payments  Payment[]
   reminderLogs ReminderLog[]
+  notifications Notification[]
 
 
   createdAt DateTime @default(now())
@@ -477,4 +480,41 @@ model ReminderLog {
   @@index([organizationId])
   @@index([invoiceId])
   @@index([sentAt])
+}
+
+// ─── Notifications (the bell in the top bar) ─────────────────────────────────
+// Things that happened without the user doing them. Shared by everyone in the
+// organization; the wording lives in the client, next to the rest of the UI.
+enum NotificationType {
+  invoice_viewed
+  payment_received
+  invoice_overdue
+  reminder_failed
+  draft_ready      // a recurring schedule made an invoice that needs sending
+}
+
+model Notification {
+  id             String           @id @default(uuid())
+  organizationId String
+  invoiceId      String
+  type           NotificationType
+  amount         Float?           // paid, owed or billed, depending on type
+  balanceDue     Float?           // payment_received only: what was left after it
+  dedupeKey      String           @unique // one event, one notification, however often it's reported
+  createdAt      DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invoice      Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([invoiceId])
+}
+
+// Everything up to seenAt has been seen by this user. Not a User column, so a
+// server started before its migration still lets people sign in.
+model NotificationsSeen {
+  userId String   @id
+  seenAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

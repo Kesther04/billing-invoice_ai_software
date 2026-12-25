@@ -186,7 +186,7 @@ export type ReminderTemplateGroupByOutputType = {
   _max: ReminderTemplateMaxAggregateOutputType | null
 }
 
-type GetReminderTemplateGroupByPayload<T extends ReminderTemplateGroupByArgs> = Prisma.PrismaPromise<
+export type GetReminderTemplateGroupByPayload<T extends ReminderTemplateGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ReminderTemplateGroupByOutputType, T['by']> &
       {
@@ -1393,6 +1393,11 @@ export type ReminderTemplateFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` ReminderTemplates.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of ReminderTemplates.
+   */
   distinct?: Prisma.ReminderTemplateScalarFieldEnum | Prisma.ReminderTemplateScalarFieldEnum[]
 }
 

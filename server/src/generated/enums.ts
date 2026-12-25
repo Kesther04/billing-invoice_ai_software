@@ -111,3 +111,14 @@ export const ReminderLogStatus = {
 } as const
 
 export type ReminderLogStatus = (typeof ReminderLogStatus)[keyof typeof ReminderLogStatus]
+
+
+export const NotificationType = {
+  invoice_viewed: 'invoice_viewed',
+  payment_received: 'payment_received',
+  invoice_overdue: 'invoice_overdue',
+  reminder_failed: 'reminder_failed',
+  draft_ready: 'draft_ready'
+} as const
+
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

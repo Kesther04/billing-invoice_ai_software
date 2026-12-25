@@ -284,7 +284,7 @@ export type RecurringInvoiceGroupByOutputType = {
   _max: RecurringInvoiceMaxAggregateOutputType | null
 }
 
-type GetRecurringInvoiceGroupByPayload<T extends RecurringInvoiceGroupByArgs> = Prisma.PrismaPromise<
+export type GetRecurringInvoiceGroupByPayload<T extends RecurringInvoiceGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<RecurringInvoiceGroupByOutputType, T['by']> &
       {
@@ -2177,6 +2177,11 @@ export type RecurringInvoiceFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` RecurringInvoices.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of RecurringInvoices.
+   */
   distinct?: Prisma.RecurringInvoiceScalarFieldEnum | Prisma.RecurringInvoiceScalarFieldEnum[]
 }
 

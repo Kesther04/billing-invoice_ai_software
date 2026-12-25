@@ -184,13 +184,13 @@ export async function runMissedReminderSweep(): Promise<{ scheduled: number }> {
   return { scheduled };
 }
 
-/** Daily job: flips any invoice whose due date has passed from
+/** Hourly job: flips any invoice whose due date has passed from
  *  pending/viewed/partially_paid to overdue, so the status column reflects
  *  reality without waiting for someone to open the invoice. */
 export async function runOverdueDetection(): Promise<{ markedOverdue: number }> {
   const { count, byOrganization } = await invoiceRepository.markOverdueInvoices();
-  for (const [organizationId, orgCount] of byOrganization) {
-    invoiceEvents.emitInvoicesOverdue({ organizationId, count: orgCount });
+  for (const [organizationId, invoices] of byOrganization) {
+    invoiceEvents.emitInvoicesOverdue({ organizationId, invoices });
   }
   return { markedOverdue: count };
 }

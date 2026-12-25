@@ -3,11 +3,12 @@ import { Worker, type Job } from "bullmq";
 import { redisConnection } from "../../config/redis";
 import { QUEUE_NAMES } from "../../config/queues";
 import * as reminderService from "../../modules/revenue-automation/reminders/reminder.service";
+import { reminderEvents } from "../../modules/revenue-automation/reminders/reminder.events";
 import type { ReminderJobData } from "../../modules/revenue-automation/reminders/reminder.types";
 import { logger } from "../../shared/utils/logger";
 
 export function createReminderWorker(): Worker {
-  return new Worker(
+  const worker = new Worker(
     QUEUE_NAMES.REMINDERS,
     async (job: Job) => {
       if (job.name === "send") {
@@ -32,4 +33,11 @@ export function createReminderWorker(): Worker {
     },
     { connection: redisConnection, concurrency: 5 }
   );
+
+  worker.on("failed", (job) => {
+    if (job?.name === "send" && job.attemptsMade >= (job.opts.attempts ?? 1)) {
+      reminderEvents.emitReminderGaveUp(job.data as ReminderJobData);
+    }
+  });
+  return worker;
 }

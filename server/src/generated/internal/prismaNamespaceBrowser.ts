@@ -66,7 +66,9 @@ export const ModelName = {
   AutomationSettings: 'AutomationSettings',
   AutomationRule: 'AutomationRule',
   ReminderTemplate: 'ReminderTemplate',
-  ReminderLog: 'ReminderLog'
+  ReminderLog: 'ReminderLog',
+  Notification: 'Notification',
+  NotificationsSeen: 'NotificationsSeen'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -344,6 +346,28 @@ export const ReminderLogScalarFieldEnum = {
 } as const
 
 export type ReminderLogScalarFieldEnum = (typeof ReminderLogScalarFieldEnum)[keyof typeof ReminderLogScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  invoiceId: 'invoiceId',
+  type: 'type',
+  amount: 'amount',
+  balanceDue: 'balanceDue',
+  dedupeKey: 'dedupeKey',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NotificationsSeenScalarFieldEnum = {
+  userId: 'userId',
+  seenAt: 'seenAt'
+} as const
+
+export type NotificationsSeenScalarFieldEnum = (typeof NotificationsSeenScalarFieldEnum)[keyof typeof NotificationsSeenScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { t } from "../shared/utils/themeClasses";
 import { useTheme } from "../shared/themes/ThemeContext";
 import { MobileSidebar, Sidebar, Topbar } from "../shared/components/Navbar";
+import { useNotifications } from "../shared/hooks/useNotifications";
 import {  useAuth } from "../modules/auth/context/AuthContext";
 
 
@@ -21,6 +22,8 @@ export default function MainLayout(): React.ReactElement {
   
   const { accessToken, user, loading } = useAuth();
   const wasSignedIn = useRef(false);
+  // Held here because the top bar is rendered twice, for desktop and mobile.
+  const notifications = useNotifications(!!accessToken);
 
   // check if user is logged in, if not redirect to login page
   const useRequireAuth = () => {
@@ -85,6 +88,7 @@ export default function MainLayout(): React.ReactElement {
             toggleTheme={toggleTheme}
             sidebarCollapsed={sidebarCollapsed}
             name ={user?.name || null}
+            notifications={notifications}
             onMobileMenuToggle={() => setMobileMenuOpen(true)}
           />
         </motion.div>
@@ -96,6 +100,7 @@ export default function MainLayout(): React.ReactElement {
             toggleTheme={toggleTheme}
             sidebarCollapsed={false}
             name={user?.name || null}
+            notifications={notifications}
             onMobileMenuToggle={() => setMobileMenuOpen(true)}
           />
         </div>

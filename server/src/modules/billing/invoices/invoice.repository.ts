@@ -146,7 +146,7 @@ export async function listInvoices(
     orderBy: { createdAt: "desc" },
   });
   // Filtered on the shown status: "overdue" depends on today's date, and the
-  // stored column only catches up at the nightly sweep.
+  // stored column only catches up at the hourly sweep.
   const dtos = invoices.map(toDTO);
   return filters?.status ? dtos.filter((i) => i.status === filters.status) : dtos;
 }
@@ -256,6 +256,10 @@ export async function findByPublicToken(token: string): Promise<InvoiceDTO | nul
   return invoice ? toDTO(invoice) : null;
 }
 
+export async function findOrganizationId(id: string): Promise<string | undefined> {
+  return (await prisma.invoice.findUnique({ where: { id }, select: { organizationId: true } }))?.organizationId;
+}
+
 /* ── Mark viewed (status: pending → viewed) ───────────────────────────────
    Idempotent: a second, third, nth open updates nothing once viewedAt is
    already set, and never downgrades a paid/partially_paid/cancelled invoice. */
@@ -280,23 +284,23 @@ export async function markViewed(id: string): Promise<InvoiceDTO | null> {
 }
 
 /** Bulk-flips anything whose due date has passed and is still sitting in
- *  pending/viewed/partially_paid over to overdue. Driven by a daily cron,
- *  not by someone opening the invoice. Returns how many invoices flipped
+ *  pending/viewed/partially_paid over to overdue. Driven by an hourly job,
+ *  not by someone opening the invoice. Returns which invoices flipped
  *  per organization, so callers can react (e.g. rescore client risk) only
  *  for the organizations that changed. */
-export async function markOverdueInvoices(): Promise<{ count: number; byOrganization: Map<string, number> }> {
+export async function markOverdueInvoices(): Promise<{ count: number; byOrganization: Map<string, { id: string; balanceDue: number }[]> }> {
   const updated = await prisma.invoice.updateManyAndReturn({
     where: {
       status: { in: ["pending", "viewed", "partially_paid"] } as any,
       dueDate: { lt: startOfToday() },
     },
     data: { status: "overdue" as any },
-    select: { organizationId: true },
+    select: { id: true, organizationId: true, balanceDue: true },
   });
 
-  const byOrganization = new Map<string, number>();
-  for (const { organizationId } of updated) {
-    byOrganization.set(organizationId, (byOrganization.get(organizationId) ?? 0) + 1);
+  const byOrganization = new Map<string, { id: string; balanceDue: number }[]>();
+  for (const { organizationId, ...invoice } of updated) {
+    byOrganization.set(organizationId, [...(byOrganization.get(organizationId) ?? []), invoice]);
   }
   return { count: updated.length, byOrganization };
 }

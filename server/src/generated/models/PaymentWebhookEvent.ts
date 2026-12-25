@@ -175,7 +175,7 @@ export type PaymentWebhookEventGroupByOutputType = {
   _max: PaymentWebhookEventMaxAggregateOutputType | null
 }
 
-type GetPaymentWebhookEventGroupByPayload<T extends PaymentWebhookEventGroupByArgs> = Prisma.PrismaPromise<
+export type GetPaymentWebhookEventGroupByPayload<T extends PaymentWebhookEventGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PaymentWebhookEventGroupByOutputType, T['by']> &
       {
@@ -1221,6 +1221,11 @@ export type PaymentWebhookEventFindManyArgs<ExtArgs extends runtime.Types.Extens
    * Skip the first `n` PaymentWebhookEvents.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of PaymentWebhookEvents.
+   */
   distinct?: Prisma.PaymentWebhookEventScalarFieldEnum | Prisma.PaymentWebhookEventScalarFieldEnum[]
 }
 

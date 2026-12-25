@@ -172,7 +172,7 @@ export type UserGroupByOutputType = {
   _max: UserMaxAggregateOutputType | null
 }
 
-type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
+export type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<UserGroupByOutputType, T['by']> &
       {
@@ -203,6 +203,7 @@ export type UserWhereInput = {
   invoices?: Prisma.InvoiceListRelationFilter
   promptRuns?: Prisma.PromptRunListRelationFilter
   userSessions?: Prisma.UserSessionListRelationFilter
+  notificationsSeen?: Prisma.XOR<Prisma.NotificationsSeenNullableScalarRelationFilter, Prisma.NotificationsSeenWhereInput> | null
   recurringInvoices?: Prisma.RecurringInvoiceListRelationFilter
 }
 
@@ -219,6 +220,7 @@ export type UserOrderByWithRelationInput = {
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
   promptRuns?: Prisma.PromptRunOrderByRelationAggregateInput
   userSessions?: Prisma.UserSessionOrderByRelationAggregateInput
+  notificationsSeen?: Prisma.NotificationsSeenOrderByWithRelationInput
   recurringInvoices?: Prisma.RecurringInvoiceOrderByRelationAggregateInput
 }
 
@@ -238,6 +240,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   invoices?: Prisma.InvoiceListRelationFilter
   promptRuns?: Prisma.PromptRunListRelationFilter
   userSessions?: Prisma.UserSessionListRelationFilter
+  notificationsSeen?: Prisma.XOR<Prisma.NotificationsSeenNullableScalarRelationFilter, Prisma.NotificationsSeenWhereInput> | null
   recurringInvoices?: Prisma.RecurringInvoiceListRelationFilter
 }, "id" | "email">
 
@@ -279,6 +282,7 @@ export type UserCreateInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutCreatedByInput
 }
 
@@ -294,6 +298,7 @@ export type UserUncheckedCreateInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -309,6 +314,7 @@ export type UserUpdateInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -324,6 +330,7 @@ export type UserUncheckedUpdateInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -528,6 +535,20 @@ export type UserUpdateOneWithoutRecurringInvoicesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRecurringInvoicesInput, Prisma.UserUpdateWithoutRecurringInvoicesInput>, Prisma.UserUncheckedUpdateWithoutRecurringInvoicesInput>
 }
 
+export type UserCreateNestedOneWithoutNotificationsSeenInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsSeenInput, Prisma.UserUncheckedCreateWithoutNotificationsSeenInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsSeenInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationsSeenNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsSeenInput, Prisma.UserUncheckedCreateWithoutNotificationsSeenInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsSeenInput
+  upsert?: Prisma.UserUpsertWithoutNotificationsSeenInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsSeenInput, Prisma.UserUpdateWithoutNotificationsSeenInput>, Prisma.UserUncheckedUpdateWithoutNotificationsSeenInput>
+}
+
 export type UserCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -539,6 +560,7 @@ export type UserCreateWithoutOrganizationInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutCreatedByInput
 }
 
@@ -553,6 +575,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -606,6 +629,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutCreatedByInput
 }
 
@@ -620,6 +644,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -650,6 +675,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -664,6 +690,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -678,6 +705,7 @@ export type UserCreateWithoutInvoicesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutCreatedByInput
 }
 
@@ -692,6 +720,7 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -722,6 +751,7 @@ export type UserUpdateWithoutInvoicesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   promptRuns?: Prisma.PromptRunUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -736,6 +766,7 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -750,6 +781,7 @@ export type UserCreateWithoutPromptRunsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutCreatedByInput
 }
 
@@ -764,6 +796,7 @@ export type UserUncheckedCreateWithoutPromptRunsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -794,6 +827,7 @@ export type UserUpdateWithoutPromptRunsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -808,6 +842,7 @@ export type UserUncheckedUpdateWithoutPromptRunsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -822,6 +857,7 @@ export type UserCreateWithoutUserSessionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutCreatedByInput
+  notificationsSeen?: Prisma.NotificationsSeenCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutCreatedByInput
 }
 
@@ -836,6 +872,7 @@ export type UserUncheckedCreateWithoutUserSessionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutCreatedByInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedCreateNestedOneWithoutUserInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -866,6 +903,7 @@ export type UserUpdateWithoutUserSessionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUpdateManyWithoutCreatedByNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -880,6 +918,7 @@ export type UserUncheckedUpdateWithoutUserSessionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -895,6 +934,7 @@ export type UserCreateWithoutRecurringInvoicesInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRecurringInvoicesInput = {
@@ -909,6 +949,7 @@ export type UserUncheckedCreateWithoutRecurringInvoicesInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutCreatedByInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRecurringInvoicesInput = {
@@ -939,6 +980,7 @@ export type UserUpdateWithoutRecurringInvoicesInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecurringInvoicesInput = {
@@ -953,6 +995,83 @@ export type UserUncheckedUpdateWithoutRecurringInvoicesInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutNotificationsSeenInput = {
+  id?: string
+  name: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  createdAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
+  promptRuns?: Prisma.PromptRunCreateNestedManyWithoutCreatedByInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  recurringInvoices?: Prisma.RecurringInvoiceCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutNotificationsSeenInput = {
+  id?: string
+  name: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  organizationId: string
+  createdAt?: Date | string
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+  promptRuns?: Prisma.PromptRunUncheckedCreateNestedManyWithoutCreatedByInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  recurringInvoices?: Prisma.RecurringInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutNotificationsSeenInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsSeenInput, Prisma.UserUncheckedCreateWithoutNotificationsSeenInput>
+}
+
+export type UserUpsertWithoutNotificationsSeenInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsSeenInput, Prisma.UserUncheckedUpdateWithoutNotificationsSeenInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsSeenInput, Prisma.UserUncheckedCreateWithoutNotificationsSeenInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationsSeenInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsSeenInput, Prisma.UserUncheckedUpdateWithoutNotificationsSeenInput>
+}
+
+export type UserUpdateWithoutNotificationsSeenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
+  promptRuns?: Prisma.PromptRunUpdateManyWithoutCreatedByNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationsSeenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
+  promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -975,6 +1094,7 @@ export type UserUpdateWithoutOrganizationInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -989,6 +1109,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   promptRuns?: Prisma.PromptRunUncheckedUpdateManyWithoutCreatedByNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  notificationsSeen?: Prisma.NotificationsSeenUncheckedUpdateOneWithoutUserNestedInput
   recurringInvoices?: Prisma.RecurringInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1081,6 +1202,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   invoices?: boolean | Prisma.User$invoicesArgs<ExtArgs>
   promptRuns?: boolean | Prisma.User$promptRunsArgs<ExtArgs>
   userSessions?: boolean | Prisma.User$userSessionsArgs<ExtArgs>
+  notificationsSeen?: boolean | Prisma.User$notificationsSeenArgs<ExtArgs>
   recurringInvoices?: boolean | Prisma.User$recurringInvoicesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -1124,6 +1246,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   invoices?: boolean | Prisma.User$invoicesArgs<ExtArgs>
   promptRuns?: boolean | Prisma.User$promptRunsArgs<ExtArgs>
   userSessions?: boolean | Prisma.User$userSessionsArgs<ExtArgs>
+  notificationsSeen?: boolean | Prisma.User$notificationsSeenArgs<ExtArgs>
   recurringInvoices?: boolean | Prisma.User$recurringInvoicesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1142,6 +1265,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
     promptRuns: Prisma.$PromptRunPayload<ExtArgs>[]
     userSessions: Prisma.$UserSessionPayload<ExtArgs>[]
+    notificationsSeen: Prisma.$NotificationsSeenPayload<ExtArgs> | null
     recurringInvoices: Prisma.$RecurringInvoicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1551,6 +1675,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   invoices<T extends Prisma.User$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promptRuns<T extends Prisma.User$promptRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$promptRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromptRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userSessions<T extends Prisma.User$userSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notificationsSeen<T extends Prisma.User$notificationsSeenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsSeenArgs<ExtArgs>>): Prisma.Prisma__NotificationsSeenClient<runtime.Types.Result.GetResult<Prisma.$NotificationsSeenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   recurringInvoices<T extends Prisma.User$recurringInvoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recurringInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecurringInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1784,6 +1909,11 @@ export type UserFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Skip the first `n` Users.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Users.
+   */
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
@@ -2077,6 +2207,25 @@ export type User$userSessionsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.UserSessionScalarFieldEnum | Prisma.UserSessionScalarFieldEnum[]
+}
+
+/**
+ * User.notificationsSeen
+ */
+export type User$notificationsSeenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NotificationsSeen
+   */
+  select?: Prisma.NotificationsSeenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NotificationsSeen
+   */
+  omit?: Prisma.NotificationsSeenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationsSeenInclude<ExtArgs> | null
+  where?: Prisma.NotificationsSeenWhereInput
 }
 
 /**

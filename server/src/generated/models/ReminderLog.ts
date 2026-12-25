@@ -200,7 +200,7 @@ export type ReminderLogGroupByOutputType = {
   _max: ReminderLogMaxAggregateOutputType | null
 }
 
-type GetReminderLogGroupByPayload<T extends ReminderLogGroupByArgs> = Prisma.PrismaPromise<
+export type GetReminderLogGroupByPayload<T extends ReminderLogGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ReminderLogGroupByOutputType, T['by']> &
       {
@@ -1496,6 +1496,11 @@ export type ReminderLogFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` ReminderLogs.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of ReminderLogs.
+   */
   distinct?: Prisma.ReminderLogScalarFieldEnum | Prisma.ReminderLogScalarFieldEnum[]
 }
 

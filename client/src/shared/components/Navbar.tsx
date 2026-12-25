@@ -21,6 +21,9 @@ import { t } from "../../shared/utils/themeClasses";
 import ThemeToggle from "../themes/ThemeToggle";
 import Logo from "./Logo";
 import GlobalSearch from "./GlobalSearch";
+import NotificationBell, { UnreadBadge } from "./NotificationBell";
+import NotificationList from "./NotificationList";
+import type { Notifications } from "../hooks/useNotifications";
 import { useAuth } from "../../modules/auth/context/AuthContext";
 
 /* ══════════════════════════════════════════
@@ -216,16 +219,22 @@ export function Topbar({
   dark,
   toggleTheme,
   name,
+  notifications,
   onMobileMenuToggle
 }: {
   dark: boolean;
   toggleTheme: () => void;
   sidebarCollapsed: boolean;
   name: string | null;
+  notifications: Notifications;
   onMobileMenuToggle: () => void;
 }) {
-  const [notifications] = useState(primaryNav[1]?.badge ? parseInt(primaryNav[1].badge) : 0);
+  const unread = notifications.feed?.unread ?? 0;
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const closeProfile = () => {
+    setIsProfileOpen(false);
+    notifications.setOpen(false);
+  };
 
   // const { logout, isLoading, error } = useLogout();
   // const handleLogout = async () => {
@@ -256,10 +265,11 @@ export function Topbar({
 
           {/* Mobile Profile Trigger */}
           <button
-            onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className={`h-8 w-8 rounded-full bg-gradient-to-br text-center items-center flex justify-center from-emerald-500 to-teal-400 ring-2 shadow ${t.avatarRing(dark)}`}
-            aria-label="Toggle profile menu"
+            onClick={() => (isProfileOpen ? closeProfile() : setIsProfileOpen(true))}
+            className={`relative h-8 w-8 rounded-full bg-gradient-to-br text-center items-center flex justify-center from-emerald-500 to-teal-400 ring-2 shadow ${t.avatarRing(dark)}`}
+            aria-label={unread > 0 ? `Toggle profile menu, ${unread} new notifications` : "Toggle profile menu"}
           > <User className="h-4 w-4 text-white" />
+            <UnreadBadge count={unread} />
           </button>
 
           
@@ -273,7 +283,7 @@ export function Topbar({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setIsProfileOpen(false)}
+              onClick={closeProfile}
               className="fixed inset-0 z-70 h-screen bg-black/50 backdrop-blur-sm md:hidden"
             />
 
@@ -292,20 +302,27 @@ export function Topbar({
               </div>
 
               {/* Mobile Search Input */}
-              <GlobalSearch dark={dark} inline onNavigate={() => setIsProfileOpen(false)} />
+              <GlobalSearch dark={dark} inline onNavigate={closeProfile} />
 
-              {/* Mobile Notifications Info */}
-              <button className={`flex items-center gap-3 w-full rounded-xl p-2 text-xs font-medium transition-colors ${t.notifBtn(dark)}`}>
-                <div className="relative">
-                  <Bell className="h-4 w-4" />
-                  {notifications > 0 && (
-                    <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-emerald-500 text-[8px] font-bold text-white grid place-items-center">
-                      {notifications}
-                    </span>
-                  )}
-                </div>
-                <span>Notifications ({notifications})</span>
-              </button>
+              {/* Mobile Notifications */}
+              <div>
+                <button
+                  onClick={() => notifications.setOpen(!notifications.open)}
+                  aria-expanded={notifications.open}
+                  className={`flex items-center gap-3 w-full rounded-xl p-2 text-xs font-medium transition-colors ${t.notifBtn(dark)}`}
+                >
+                  <span className="relative">
+                    <Bell className="h-4 w-4" />
+                    <UnreadBadge count={unread} />
+                  </span>
+                  <span>{unread > 0 ? `Notifications (${unread} new)` : "Notifications"}</span>
+                </button>
+                {notifications.open && (
+                  <div className="mt-2 max-h-[45vh] overflow-y-auto">
+                    <NotificationList dark={dark} notifications={notifications} onNavigate={closeProfile} />
+                  </div>
+                )}
+              </div>
 
               {/* Mobile Actions - Sign Out */}
               <Link to="/" className="w-full">
@@ -313,7 +330,7 @@ export function Topbar({
                   className="flex items-center gap-3 w-full rounded-xl p-2 text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                   onClick={async () => {
                     await logout()
-                    setIsProfileOpen(false);
+                    closeProfile();
                   }}
                 >
                   <LogOut className="h-4 w-4" />
@@ -334,19 +351,7 @@ export function Topbar({
 
         <ThemeToggle dark={dark} onToggle={toggleTheme} />
 
-        {/* Notifications */}
-        <button className={`relative rounded-xl p-2 transition-colors ${t.notifBtn(dark)}`}>
-          <Bell className="h-4 w-4" />
-          {notifications > 0 && (
-            <motion.span
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-emerald-500 text-[9px] font-bold text-white grid place-items-center"
-            >
-              {notifications}
-            </motion.span>
-          )}
-        </button>
+        <NotificationBell dark={dark} notifications={notifications} />
 
         {/* Avatar */}
         <div className="flex items-center gap-2.5 ml-1">

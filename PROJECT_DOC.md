@@ -37,6 +37,9 @@ What happens when an invoice changes:
    Invoice overdue   →  rescore client risk, refresh forecast
    Part payment      →  rescore client risk, refresh forecast
    Fully paid        →  cancel reminders, rescore client risk, refresh forecast
+
+   The bell is told when:  a client opens an invoice, a payment arrives, an invoice
+   goes overdue, a reminder fails for good, or a recurring draft is ready to send
 ```
 
 
@@ -117,16 +120,16 @@ client/
     │           └── SettingsPage.tsx
     └── shared/
         ├── api/
-        │   └── client.ts, search.ts
+        │   └── client.ts, notifications.ts, search.ts
         ├── components/
         │   └── Button.tsx, ErrorBanner.tsx, GlobalSearch.tsx, Input.tsx, Loader.tsx, Logo.tsx, Modal.tsx,
-        │       Navbar.tsx, Table.tsx, TypeWriter.tsx
+        │       Navbar.tsx, NotificationBell.tsx, NotificationList.tsx, Table.tsx, TypeWriter.tsx
         ├── constants/
         │   └── http.ts, tokenStore.ts
         ├── currency/
         │   └── currencyContext.tsx, currencySelect.tsx
         ├── hooks/
-        │   └── useDebounce.ts
+        │   └── useDebounce.ts, useNotifications.ts
         ├── themes/
         │   └── ThemeContext.tsx, ThemeToggle.tsx
         └── utils/
@@ -198,6 +201,8 @@ server/
     │   │   └── risk/
     │   │       └── risk.controller.ts, risk.listeners.ts, risk.repository.ts, risk.routes.ts,
     │   │           risk.scoring.test.ts, risk.scoring.ts, risk.seed.ts, risk.service.ts, risk.types.ts
+    │   ├── notifications/   # the bell: listens for events, saves them, serves the list
+    │   │   └── notification.listeners.ts, notification.repository.ts, notification.routes.ts
     │   ├── search/   # top bar search
     │   │   └── search.repository.ts, search.routes.ts
     │   ├── system/

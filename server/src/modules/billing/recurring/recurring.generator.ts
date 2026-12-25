@@ -6,6 +6,7 @@
 import * as recurringRepository from "./recurring.repository";
 import * as invoiceRepository from "../invoices/invoice.repository";
 import { linkRecipient } from "../invoices/invoice.service";
+import { invoiceEvents } from "../invoices/invoice.events";
 import { computeInvoiceTotals } from "../invoices/invoice.calculations";
 import { round2 } from "../invoices/invoice.balance";
 import { computeNextRunDate } from "./recurring.dates";
@@ -110,6 +111,7 @@ async function generateForOne(rec: DueRecurringInvoiceRow, now: Date): Promise<n
       status:           reachedEnd ? "completed" : rec.status,
       lastGeneratedInvoiceId: invoice.id,
     });
+    invoiceEvents.emitRecurringDraft({ invoiceId: invoice.id, organizationId: rec.organizationId, total: invoice.total });
   }
 
   return created;

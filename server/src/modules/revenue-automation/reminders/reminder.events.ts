@@ -26,6 +26,10 @@ class ReminderEvents extends EventEmitter {
   emitReminderSkipped(payload: ReminderSkippedEvent): void {
     this.emit("reminder.skipped", payload);
   }
+  /** Every retry failed too. "reminder.failed" fires on each attempt. */
+  emitReminderGaveUp(payload: ReminderOutcomeEvent): void {
+    this.emit("reminder.gave_up", payload);
+  }
   emitReminderFailed(payload: ReminderFailedEvent): void {
     this.emit("reminder.failed", payload);
   }
